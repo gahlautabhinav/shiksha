@@ -1,0 +1,160 @@
+# Preregistration
+
+Written on 2026-12-22, before any engine code. The git tag `preregistration` marks this version. Later changes are allowed only as dated entries in the log at the end, and the README must report the results against the targets below, met or not.
+
+## What is being tested
+
+An engine takes the padapāṭha of a Ṛgveda mantra (Śākala śākhā) and produces the 11 pāṭhas by the rules in `docs/rules.md`. No machine learning is used. The 11 structures, their sources and confidence are in part 1 of that file.
+
+**The text.** Saṃhitā and padapāṭha come from वेद.com: 10,552 mantras and about 163,000 padapāṭha words. By decision of the project owner this text is the authority. A suspected typing error is listed and shown to the owner; it is never corrected silently.
+
+## Test 1. Order
+
+The order layer handles only numbers. It must match exactly:
+
+- all pāṭhas and named options as printed for RV 10.97.22 in Sātavaḷekar 1940, pp. 792-805, with the differences listed in part 3 of `docs/rules.md`;
+- these properties for every n from 1 to 40: every word appears, the start and end are right, reversed runs are true reversals, and ratha returns "not established" for unequal wheels.
+
+**Target:** 100%. Anything less is a bug.
+
+## Test 2. Rebuild exam
+
+Join each half-verse's padapāṭha in natural order and compare it with the saṃhitā.
+
+**Split, by maṇḍala:**
+
+| Part | Maṇḍalas | Mantras |
+|---|---|---|
+| Development | 1, 2, 3, 5, 6, 7, 9, 10 | 8,247 |
+| Hold-out | 4, 8 | 2,305 (21.8%) |
+
+Maṇḍala 4 is a family book and 8 is a mixed one. The printed test mantras are in maṇḍalas 1, 3 and 10, so none is in the hold-out.
+
+**What has already been seen of the hold-out.** Word counts, half-verse counts and character counts were made over the whole text. Two spelling habits were also counted over the whole text (visarga or स् before a sibilant, and anusvāra or nasal before a stop). The Prātiśākhya describes the whole Ṛgveda, so its word lists already contain irregular words of maṇḍalas 4 and 8. The hold-out therefore tests how well the rules were turned into code. It does not test the discovery of unknown exceptions. No joining engine has been run on any part.
+
+**Rules for the hold-out:**
+
+- It is opened once, after the development score is final and the code is tagged `holdout-ready`.
+- Normalising code may run on it earlier, but only to report characters it does not know.
+- After it is opened, its first score is the reported score. Later fixes are reported separately.
+
+**Compared after normalising.** Only these differences are ignored:
+
+1. spaces, daṇḍas, verse numbers and references;
+2. `:` typed for visarga, and other encoding slips, each on a published list that is frozen with the `holdout-ready` tag;
+3. anusvāra or the matching nasal for a word-final म् before a stop;
+4. ऽ written or not where अ is absorbed.
+
+The digits १ and ३ that carry svara marks for kampa are part of the text and are **not** removed as verse numbers. Any further difference to be ignored must be added to the log with the score before and after.
+
+**Scores.** Each is given for letters only, and for letters with svara:
+
+- half-verses that match completely;
+- joins between two words that match.
+
+How they are counted:
+
+- **Everything stays in the score.** Suspected data errors, irregular words and half-verses the engine cannot handle count as mismatches.
+- **A join** is the place where word i meets word i+1. It matches when the last syllable of word i and the first syllable of word i+1, after joining, equal the saṃhitā. The two texts are aligned by a script that is frozen with the `holdout-ready` tag. If a join cannot be aligned, it counts as a mismatch.
+- **Two baselines** are reported next to the engine: the words written one after another with no change, and the score only on joins where the saṃhitā differs from the separate words. Many joins need no change, so the plain join score alone looks better than it is.
+
+**Targets on the hold-out:**
+
+| Score | Letters | Letters with svara |
+|---|---|---|
+| Joins | 99% | 98% |
+| Half-verses | 95% | 90% |
+
+These are goals, not predictions.
+
+**No memorising.**
+
+- An exception needs a cited source, normally a Prātiśākhya sūtra. A word is never added because the exam failed.
+- An **exception** is any rule or list entry that names particular words, hymns or seers, including the word lists of the Prātiśākhya. The report gives the number used, and the score without them.
+- Every mismatch in the development part is sorted into: our bug, irregular word without a source, or suspected data error. In the hold-out, a random sample of 100 mismatches (seed 108) is sorted, or all of them if there are fewer.
+
+**What this exam cannot show.** It tests joins in natural order only. It says nothing about reversed joins or इति repetitions.
+
+## Test 3. Printed pāṭhas
+
+This is the only test here of reversed joins. It is a **consistency check, not an independent test**: these pages were read before the rules were written, and several rules on pauses, reversed joins and इति cite them. The pages are typed by hand into the test files, and the project owner checks the typing against the page images before they count.
+
+| Text | Pāṭhas | Pages |
+|---|---|---|
+| RV 10.97.22 | all 11, with all kinds | 792, 794-801, 804-805 |
+| RV 1.1.1 with 1.20.1 | ratha of two mantras | 802-803 |
+| RV 1.22.19 | ratha, three wheels | 804 |
+| RV 1.10.1 | ghana | 806 |
+
+Pages 793, 807 and 808 print forms outside the 11 (pañcasandhi and ghana-vallabha). Their two-word joins may be used as extra join tests and are reported separately.
+
+**Target:** every printed unit matches in letters and svara. Two scores are given, always together:
+
+1. **Raw:** against the page exactly as printed.
+2. **Corrected:** after setting aside slips of the print.
+
+A mismatch may be called a slip only if another printed page shows the engine's form for the same words, or if the project owner rules on it from the page image. A rule that the engine itself uses is not evidence. Every slip is published with its evidence. The ones listed in part 3 of `docs/rules.md` need the same evidence.
+
+For print only, two more spelling differences are ignored: anusvāra or the matching nasal inside a word, and ं or ँ before स् where न् was changed.
+
+**Limit.** This is one book and five passages. Passing it does not prove the reversed joins of the whole Ṛgveda. An independent test needs reversed joins that were not read while the rules were written: another printed Ṛgveda jaṭā or ghana text, or a reciter's marking of a sample sheet (planned for P3). If neither is found, the README says so.
+
+## Trust levels of the corpus
+
+| Level | Meaning |
+|---|---|
+| `printed` | matches a printed source |
+| `reviewed` | marked correct by a reciter |
+| `rebuild-pass` | every join is in natural order and matches the saṃhitā |
+| `generated` | made by the rules only |
+
+A row takes the level of its weakest join. A `generated` row is never published without that label. Rows whose structure is an extension or an open question say so. Output is described as "generated by the cited rules", never as certified or authentic.
+
+## Test 4. AI models
+
+**Question.** How well do current AI models produce and correct the pāṭhas?
+
+**Items.** Only items whose answer is confirmed by the printed pages in test 3. There are 25:
+
+| Text | Items |
+|---|---|
+| RV 10.97.22, each half | krama, jaṭā, krama-mālā, puṣpa-mālā, śikhā, rekhā, daṇḍa, ghana first kind, ghana second kind: 9 × 2 = 18 |
+| RV 10.97.22, whole | dhvaja, ratha dvicakra, ratha catuścakra: 3 |
+| RV 1.10.1, each half | ghana second kind: 2 |
+| RV 1.22.19 | ratha tricakra: 1 |
+| RV 1.1.1 with 1.20.1 | ratha of two mantras: 1 |
+
+Where the page has a listed slip, both the printed and the corrected form are accepted. The test is small, so results are given as counts. No claim is made about all mantras.
+
+**Tasks:**
+
+1. **Produce.** Given the padapāṭha of a half-verse, the saṃhitā, and the name of the pāṭha, write the pāṭha with svara.
+2. **Produce with the order.** The same, with the word-number order also given. This separates knowing the pattern from making the joins.
+3. **Correct.** Given a printed pāṭha with one planted error, name the wrong word and correct it. There are 16 items, drawn from the 25 by a script (seed 108): 12 with one error, 4 each of order, letters and svara, and 4 with none.
+
+**Models.** The strongest model available on the test day through each of the command-line tools `claude`, `codex` and `agy`. Names, versions and dates are recorded.
+
+**Conditions.** A new session for each item, an empty folder, no project files, and no tools or web access. If a tool cannot switch web access off, that is reported. Each item is run 3 times, and all runs are reported. The exact prompts are committed before the first run.
+
+**Main score.** Task 1, letters with svara: the number of the 25 items that are completely right in at least 2 of the 3 runs. Everything else is secondary.
+
+**Scoring.** By script, unit by unit, after the same normalising as in test 2: order correct, letters correct, letters with svara correct. For task 3: right word found, right correction, and false alarms on clean items.
+
+**Known weakness.** The printed book is on the internet, so a model may have seen it. High scores would not prove understanding. The engine is built by the same project that runs the test, so the prompts, raw answers and scoring script are published for others to check.
+
+## Things we will not do
+
+- Change a target after seeing a hold-out result.
+- Leave out a failed test from the README.
+- Use a rule from another Veda without saying so.
+- Call this the first engine of its kind without a proper search.
+
+## AI assistance
+
+These documents were written with an AI assistant (Claude). It read the page images and the scanned texts named in `docs/rules.md`, and the project owner approved the 11 structures.
+
+## Change log
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-22 | First version | |
