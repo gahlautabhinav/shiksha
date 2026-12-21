@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiksha-vedanga"
+version = "0.1.0.dev0"
+description = "The Vedanga of Vedic sound and recitation: the 11 pathas of the Rgveda (Sakala) by cited rules"
+requires-python = ">=3.10"
+authors = [{ name = "Abhinav Gahlaut" }]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["shiksha_vedanga"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -158,3 +158,7 @@ These documents were written with an AI assistant (Claude). It read the page ima
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-22 | First version | |
+| 2026-12-22 | Half-verse ends in the padapāṭha are found by comparing it with the daṇḍas of the saṃhitā | The padapāṭha does not mark them. Only the place of the pause is taken from the saṃhitā, never a spelling or a svara |
+| 2026-12-22 | Three more print slips added to `docs/rules.md`, part 3 (pp. 796, 804, 806) | Found while typing the pages, before any join rule was written |
+| 2026-12-22 | SAT p. 802 is not typed yet. It is to be typed in P3, for its joins only | It speaks two mantras wheel by wheel; the engine speaks step by step (`docs/rules.md`, part 1) |
+| 2026-12-22 | Hold-out opened for characters only, as allowed: one unknown private-use character, U+F131, in the saṃhitā and one comma in the padapāṭha (both reported, left in place) | No other output on the hold-out was looked at |

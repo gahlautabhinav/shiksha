@@ -223,10 +223,12 @@ SAT is a printed book with slips. These were seen on the page images. They matte
 |---|---|---|
 | 794 | ओष॑धय॒स् सं in jaṭā, but ओष॑धय॒ः सं on pp. 792-805. RPr 4.32-34 allows both | visarga |
 | 795 | the last पारयामसि is numbered 11 | 12 |
-| 796 | no इति in puṣpa-mālā unit 11; समोषधय॒ः with a final anudātta before a pause, but without it on p. 795 | इति in every unit; no anudātta mark |
+| 796 | no इति in puṣpa-mālā unit 11; समोषधय॒ः with a final anudātta before a pause, but without it on p. 795; राजँ॒स्तं without the first anudātta, but रा॒जँ॒स्तं on p. 795 | इति in every unit; no anudātta mark before a pause; रा॒जँ॒स्तं |
 | 798 | सं व॑दन्ते॒ ‖ once, सं व॑दन्ते ‖ once; in the 4-word group the last part has वदन्ते सोमे॑न without the anudātta under न्ते that the same words have at the start of the line | no anudātta before a pause; anudātta before सोमे॑न |
 | 801 | in the last ratha round the pairs are said once, with no full reversed run and no repeated pairs | both included, as on pp. 802-804 |
+| 804 | कर्माणि॒ विष्णोः॑ once without the svarita, but कर्मा॑णि॒ two lines below | कर्मा॑णि॒ (same page only: needs the owner's ruling) |
 | 805 | व॒द॒न्ते॒ सं after सं व॑दन्ते in a continuous unit, but वदन्ते॒ सं on pp. 794 and 797 | the second |
+| 806 | ये॒मि॒र॒ इति॑ येमि॒रे॒, but on pp. 792-805 unaccented syllables after इति॑ have no mark (पा॒र॒या॒म॒सीति॑ पारयामसि) | ये॒मि॒र॒ इति॑ येमिरे (other words only: needs the owner's ruling) |
 
 The list may not be complete. Anusvāra for a nasal inside words (वदंते, इंद्रस्य, गायंति) and राजंस्तं beside राजँस्तं are spelling habits of the print, not slips.
 
