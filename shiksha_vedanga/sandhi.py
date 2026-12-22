@@ -25,7 +25,7 @@ FOURTH = {"g": "G", "j": "J", "q": "Q", "d": "D", "b": "B"}
 # Listed without their conditions only where the condition is not about accent or neighbours.
 RHOTIC = set(
     # 1.81, 1.85, 1.91, 1.95 (first members of compounds are tested by the same forms)
-    "prAtaH atsAH aBiBaH "
+    "prAtaH atsAH abiBaH "
     # 1.101
     "hotaH sanitaH potaH nezwaH sotaH savitaH netaH tvazwaH mAtaH janitaH BrAtaH trAtaH "
     "sTAtaH jaritaH DAtaH DartaH "
@@ -155,8 +155,9 @@ def _form(tokens):
     if len(parts) > 1:
         _retroflex_n(out.tokens, len(parts[0]), parts[0])
     last = _letters(parts[-1])
-    # 1.102: प्रयन्तः only as the divided word प्रऽयन्तः, not inside उपऽप्रयन्तः
-    rhotic = is_rhotic(out.tokens, whole) or (last != "prayantaH" and is_rhotic(parts[-1], last))
+    # 1.102: प्रयन्तः only as the divided word प्रऽयन्तः, not inside उपऽप्रयन्तः. 1.94: स्वः not as last member, प्रऽस्वः
+    alone = len(parts) == 1 or last not in ("prayantaH", "svaH")
+    rhotic = is_rhotic(out.tokens, whole) or (alone and is_rhotic(parts[-1], last))
     return Form(out.tokens, False, rhotic, whole)
 
 
@@ -346,6 +347,9 @@ class Joined:
         if compound and left.whole == "pari" and _letters(new).startswith("kf"):  # 4.85
             new.insert(0, ["z", None])
             return 0
+        if compound and left.whole == "kakut" and _letters(new) == "mAn":  # 4.22
+            out[-1][0] = "d"
+            return 0
         if b == "C" and a in VOWELS and (a in "aiufA" and (a != "A" or left.whole in ("A", "mA"))):
             new.insert(0, ["c", None])  # 6.3, 6.13
             rules.append("RV-SK-CON-14")
@@ -368,7 +372,7 @@ class Joined:
             self._n(out, new, compound, rules)
         elif a in THIRD:
             self._stop(out, new, rules)
-        elif a == "N" and b in VOWELS and out[-2][0] in "aiu":
+        elif a == "N" and b in VOWELS and out[-2][0] in "aiuf":
             out.append(["N", None])
             rules.append("RV-SK-CON-12")
         return 0
@@ -541,7 +545,7 @@ class Joined:
 
     def _n(self, out, new, compound, rules):
         b, v = new[0][0], out[-2][0]
-        if not compound and self._listed("keep-n"):
+        if not compound and b in VOWELS and self._listed("keep-n"):  # 4.73, against 4.65-71 only
             return
         if not compound and v in "IUF" and self._listed("n-r"):  # 4.69-71
             out[-1:] = [["~", None], ["r", None]]

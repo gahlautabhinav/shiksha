@@ -70,6 +70,15 @@ def test_visarga_from_r_is_known():
         # 1.102: a real r in प्रऽयन्तः only when it is the divided word (RV 1.76.4, 1.74.1)
         ("प्र॒ऽय॒न्तः॒ । ज॒नि॒तः॒", "प्र॒य॒न्त॒र्ज॒नि॒तः॒", None),
         ("उ॒प॒ऽप्र॒यन्तः॑ । अ॒ध्व॒रम्", "उ॒प॒प्र॒यन्तो॑अध्व॒रम्", None),
+        # Uvaṭa's examples for 1.85, 1.94, 2.76, 4.22 and 6.15 (RV 10.69.10, 2.13.7, 5.12.4, 10.8.2, 10.108.3)
+        ("अ॒बि॒भः॒ । उ॒पऽस्थे॑", "अ॒बि॒भ॒रु॒पस्थे॑", None),
+        ("प्र॒ऽस्वः॑ । घृ॒तेन॑", "प्र॒स्वो॑घृ॒तेन॑", None),
+        ("के । अस॑तः । वच॑सः", "कआस॑तो॒वच॑सः", "RV-SK-LEN-01"),
+        ("क॒कुत्ऽमा॑न्", "क॒कुद्मा॑न्", None),
+        ("की॒दृङ् । इन्द्रः॑", "की॒दृङ्ङिन्द्रः॑", "RV-SK-CON-12"),
+        ("पु॒रु॒ऽसन्त्योः॑", "पु॒रु॒षन्त्योः॑", None),  # 5.30, RV 9.58.3
+        # 4.73 keeps the n of अविद्वान् before a vowel only (RV 5.30.3)
+        ("अवि॑द्वान् । शृ॒णव॑त्", "अवि॑द्वाञ्छृ॒णव॑त्", "RV-SK-CON-04"),
         ("ब्रा॒ह्म॒णः । अ॒स्य॒ । मुख॑म्", "ब्रा॒ह्म॒णो॑ऽस्य॒मुख॑म्", "RV-SK-VOW-06"),
         ("दि॒वः । पु॒त्रः", "दि॒वस्पु॒त्रः", "RV-SK-CON-15"),
         ("प्र । नो॒नु॒मः॒", "प्रणो॑नुमः", "RV-SK-RTR-02"),
@@ -206,13 +215,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115574, changed=58615,
-    half_letters=15828, half_svara=15339, join_letters=115053, join_svara=114473,
-    base_letters=57505, base_svara=56959, changed_letters=58192, changed_svara=57620,
+    halves=16438, joins=115574, changed=58614,
+    half_letters=15837, half_svara=15347, join_letters=115062, join_svara=114482,
+    base_letters=57506, base_svara=56960, changed_letters=58199, changed_svara=57627,
 )
 # without the owner's 302 svara and 300 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    changed=58802,
-    half_letters=15530, half_svara=14758, join_letters=114818, join_svara=113897,
-    base_letters=57449, base_svara=56772, changed_letters=58162, changed_svara=57261,
+    changed=58801,
+    half_letters=15539, half_svara=14766, join_letters=114827, join_svara=113906,
+    base_letters=57450, base_svara=56773, changed_letters=58169, changed_svara=57268,
 )

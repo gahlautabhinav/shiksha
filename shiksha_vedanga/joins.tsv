@@ -489,7 +489,7 @@
 5.30	word	nArsad.*	rs>rz				
 5.30	word	paryasvajat	sv>zv				
 5.30	word	svAdusaMsad.*	dus>duz				
-5.30	word	purusanti.*	rus>ruz				
+5.30	word	purusant[iy].*	rus>ruz				
 5.30	word	sus[aA][mM]sad.*	sus>suz				
 5.30	word	susamiDA	sus>suz				
 5.30	word	anusesiDat	.*>anuseziDat				
@@ -629,7 +629,7 @@
 2.73	word	etayaH	^e>i	uzasAmiva			
 2.73	word	stotave	e$>a		ambyam		
 2.73	hiatus	stotave	ambyam				
-2.76	long	kaH	asataH				
+2.76	long	ke	asataH				
 4.40	to-r	uzaH	vasuyavaH				
 4.40	no-r	akzAH	induH				
 4.40	word	BUmiH	iH$>i		A dade		
