@@ -114,8 +114,8 @@ def test_development_scores():
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=14619, half_svara=13873,
-    joins=115574, join_letters=113990, join_svara=113020,
+    halves=16438, half_letters=14623, half_svara=13876,
+    joins=115574, join_letters=114000, join_svara=113029,
     base_letters=57454, base_svara=56772,
-    changed=58802, changed_letters=57523, changed_svara=56574,
+    changed=58802, changed_letters=57533, changed_svara=56583,
 )
