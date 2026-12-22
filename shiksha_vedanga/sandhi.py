@@ -3,11 +3,12 @@
 Rule ids are those of docs/rules.md, part 2. Numbers such as 2.21 are sūtras of the
 Ṛgveda-Prātiśākhya. Only general rules live here; word lists carry their sūtra number.
 """
+from functools import lru_cache
 import re
 from typing import NamedTuple
 
 from .join import decode
-from .lengthen import LONG as TO_LONG, is_absolutive, lengthen_inside, lengthens_final, places
+from .lengthen import LONG as TO_LONG, is_absolutive, lengthen_inside, lengthens_final, openings, places
 from .listed import listed, rewrite
 from .text import phonemes
 
@@ -244,7 +245,7 @@ def _merge_accent(a, b, short_i=False):
 
 def _absorbs_inside(left, right, compound):
     """2.35-37: अ absorbed inside a pāda."""
-    if re.search("(aye|ayaH|ave|avaH)$", left):  # 2.37
+    if re.search(".(aye|ayaH|ave|avaH)$", left):  # 2.37; "ending in", so not the words अयः and अवः alone
         return True
     # light a + light syllable; 2.35: it begins with y or v
     return bool(re.match("a[yv][aiuf]([^aAiIuUfFxeEoOMH]?[aAiIuUfFxeEoO]|$)", right))
@@ -560,17 +561,19 @@ class Joined:
             rules.append("RV-SK-CON-01")
 
 
-def samhita(words, lengthen=True, mantra=""):
+def samhita(words, lengthen=True, mantra="", stanza=()):
     """Join the Words of one half-verse in natural order. Returns a Joined.
 
     mantra: its id, for the sūtras limited to the hymns of one seer (7.41, 7.55, 8.22, 8.26).
+    stanza: the Words of every half-verse of the mantra, to find its metre (17.25).
     `joins[i]` is the join between words i and i+1; X इव counts as one word.
     """
     if not words:
         return Joined()
-    plain = [word_forms(w) for w in words]
-    draft = _fold(plain, set())
-    place = places(draft.tokens, [0] + [j[0] for j in draft.joins])
+    plain, draft, opens = _draft(tuple(words))
+    begin = lambda d: [0] + [j[0] for j in d.joins]
+    others = [_draft(tuple(h))[1:] for h in stanza if h]
+    place = places(draft.tokens, begin(draft), opens, [(d.tokens, begin(d), o) for d, o in others])
     starts = {i for i, p in enumerate(place) if p.start and i}
     if not lengthen:
         return _fold(plain, starts)
@@ -601,6 +604,15 @@ def samhita(words, lengthen=True, mantra=""):
     for i in longer:
         out.joins[i][2].append("RV-SK-LEN-01")
     return out
+
+
+@lru_cache(maxsize=64)  # the halves of a stanza are asked for again with each half
+def _draft(words):
+    """The words joined without lengthening, and whether each may begin a pāda (17.27)."""
+    plain = [word_forms(w) for w in words]
+    bare = [not any(t[1] in ("U", "S") for t in group[0].tokens) for group in plain]
+    names = ["u" if w.letters == "U~" else w.letters for w in words]
+    return plain, _fold(plain, set()), openings(names, bare)
 
 
 def _respell(tokens, letters):

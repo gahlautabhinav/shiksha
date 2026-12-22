@@ -81,13 +81,13 @@ def unchanged(words):
 
 
 def score(halves):
-    """halves: (id, words, saṃhitā half). Returns (counts, mismatches)."""
+    """halves: (id, words, saṃhitā half, padapāṭha of the mantra). Returns (counts, mismatches)."""
     n = dict.fromkeys(
         "halves half_letters half_svara joins join_letters join_svara base_letters base_svara "
         "changed changed_letters changed_svara".split(), 0)
     wrong = []
-    for id, words, target in halves:
-        joined = samhita(words, mantra=id)
+    for id, words, target, stanza in halves:
+        joined = samhita(words, mantra=id, stanza=stanza)
         letters, svara, joins = compare(joined, target)
         base = compare(unchanged(words), target)[2]
         n["halves"] += 1
@@ -118,7 +118,7 @@ def halves(path, mandalas, svara_fixes=True):
 
     for m in load(path, mandalas, svara_fixes):
         for i, (words, target) in enumerate(zip(m.pada, m.samhita)):
-            yield f"{m.id}/{i + 1}", words, target
+            yield f"{m.id}/{i + 1}", words, target, m.pada
 
 
 def _score_mandala(job):

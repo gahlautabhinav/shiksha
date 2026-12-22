@@ -10,7 +10,6 @@ from typing import NamedTuple
 
 VOWELS = set("aAiIuUfFxeEoO")
 LONG = {"a": "A", "i": "I", "u": "U", "f": "F"}
-METRES = ((8,), (11,), (12,), (8, 8), (11, 11), (12, 12), (12, 8), (8, 12), (8, 8, 8), (12, 12, 12))
 
 
 class Entry(NamedTuple):
@@ -28,6 +27,7 @@ for _line in Path(__file__).with_name("lengthening.tsv").read_text(encoding="utf
     if _line and not _line.startswith("#"):
         _e = Entry(*_line.split("\t"))
         TABLE[_e.kind, _e.word].append(_e)
+TABLE_P = [e for es in TABLE.values() for e in es if e.kind == "p"]
 FIRST = [e.word for es in TABLE.values() for e in es if e.kind == "i"]
 MEMBERS = defaultdict(set)
 for _es in TABLE.values():
@@ -50,6 +50,8 @@ def _fits(entry, before, after, mantra=""):
     if entry.hymns and not re.match(entry.hymns, mantra):
         return False
     follow, prev = entry.next.split(), entry.prev
+    if entry.sutra == "7.14":  # सु that becomes स्व्, also as the first member of a compound
+        return bool(after) and (re.match("su[aAiIeEoO]", after[0]) is not None or after[0] == "su" and _glide(after))
     if follow and after[: len(follow)] != follow:
         return False
     if prev == "1":  # 8.16: after a word of one syllable
@@ -135,6 +137,16 @@ def lengthen_inside(tokens, before, after, place):
         for t, new in zip(letters, e.extra):
             t[0] = new
         return True
+    where = {"": True, "end": place.end, "end11": place.end and place.size == 11, "half": not after,
+             "edge": not after or not before}
+    for e in TABLE_P:  # all forms of a word (प्रवाद)
+        new, _, at = e.extra.partition(" ")
+        if whole.startswith(e.word) and _fits(e, before, after) and where[at] and not _find(("wx",), whole, before, after):
+            if e.sutra == "9.39" and any(t[0] == "+" for t in tokens):
+                continue
+            for t, c in zip([t for t in tokens if t[0] not in "+3"], new):
+                t[0] = c
+            return True
     parts, part = [], []
     for t in tokens + [["+", None]]:
         if t[0] == "+":
@@ -162,6 +174,8 @@ def lengthen_inside(tokens, before, after, place):
             and not (place.end and place.size == 12 and first != "aBimAti")  # 9.29
         ):
             _long_first(parts[-1])
+        elif first in ("nf", "aBimAti", "pftanA") and names[-1].startswith("sahy"):  # 9.30: at any place
+            _long_first(parts[-1])
     return old != [t[0] for t in tokens]
 
 
@@ -170,6 +184,8 @@ def _member(name, rest):
     inside = lambda sutra: name in MEMBERS[sutra]
     if re.match("vas[uUo]|vasav|maG", rest) and rest != "maGasya":
         return True
+    if re.match("B(i|y)|su$", rest):  # a case ending, not a second member
+        return False
     if inside("9.8") or (inside("9.2") and rest.startswith("rav")):
         return True
     if (inside("9.3") or inside("9.4")) and re.match("s[aA]h", rest):
@@ -185,33 +201,75 @@ def _member(name, rest):
     return False
 
 
-def places(tokens, starts):
-    """A Place for each word. tokens: the half-verse joined without lengthening; starts: the index
-    of each word's first token. The best division into pādas is the one nearest a known metre,
-    where a missing syllable may come from a resolved semivowel or contraction (8.40)."""
+UNACCENTED = {("aDAyi", "stomaH"), ("sriDat", "ftayoH"), ("huve", "turARAm"), ("marutaH", "vAvaSAnAH")}
+W_OPENING, W_PREVAILING, W_RHYTHM = 10, 1.5, 0.5
+
+
+def openings(names, unaccented):
+    """17.27: no unaccented word but उ begins a pāda; 17.31-35: exceptions."""
+    return [
+        not bare or name in ("u", "ftAvfDO") or (name, after) in UNACCENTED
+        for name, bare, after in zip(names, unaccented, names[1:] + [""])
+    ]
+
+
+def _divide(tokens, starts, opens, prevailing):
+    """(cost, [(first word, end, size)]): the cheapest division of a half-verse into pādas.
+
+    17.25-26: the prevailing metre of the stanza goes before rhythm. 17.39: the last syllable but
+    one is light in pādas of 8 and 12, heavy in one of 11. 17.22-23, 8.40: a missing syllable may
+    come from a resolved semivowel or contraction. Sense, the second means of 17.25, is not used.
+    """
     vowels = [i for i, t in enumerate(tokens) if t[0] in VOWELS]
     count = [sum(v < s for v in vowels) for s in starts] + [len(vowels)]
-    loose = [
+    heavy = []
+    for i, v in enumerate(vowels):
+        coda = [t[0] for t in tokens[v + 1 : vowels[i + 1] if i + 1 < len(vowels) else None]]
+        heavy.append(tokens[v][0] not in "aiufx" or len(coda) > 1 or coda[:1] in (["M"], ["H"]))
+    loose = _loose(tokens, starts)
+    n = len(starts)
+    best = [(0, [])] + [None] * n
+    for a in range(n):
+        if best[a] is None:
+            continue
+        for b in range(a + 1, n + 1):
+            have = count[b] - count[a]
+            if have > 14:
+                break
+            for size in (8, 11, 12):
+                short = size - have
+                if short > 4 or short < -2:
+                    continue
+                cost = best[a][0] + (short * (1 if loose[b] - loose[a] >= short else 2) if short >= 0 else -3 * short)
+                cost += W_OPENING * (not opens[a]) + W_PREVAILING * (size != prevailing)
+                if have > 1:
+                    cost += W_RHYTHM * (heavy[count[b] - 2] != (size == 11))
+                if best[b] is None or cost < best[b][0]:
+                    best[b] = cost, best[a][1] + [(a, b, size)]
+    return best[n] or (99, [(0, n, 0)])
+
+
+def _loose(tokens, starts):
+    """For each word, how many syllables before it could come from resolving (17.22-23)."""
+    return [
         sum(1 for v in range(1, s) if tokens[v][0] in "yv" and tokens[v - 1][0] not in VOWELS | set("~MH"))
         + sum(1 for s2 in starts[1:] if s2 < s and tokens[s2][0] in VOWELS)
         for s in starts + [len(tokens)]
     ]
-    n, best = len(starts), None
-    for metre in METRES:
-        if abs(sum(metre) - count[-1]) > 4:
-            continue
-        for cuts in _cuts(metre, count, n):
-            edges = [0, *cuts, n]
-            cost = 0
-            for size, a, b in zip(metre, edges, edges[1:]):
-                short = size - (count[b] - count[a])
-                cost += short * (1 if loose[b] - loose[a] >= short else 2) if short >= 0 else -3 * short
-            if best is None or cost < best[0]:
-                best = cost, metre, edges
-    if best is None:
-        best = 0, (0,), [0, n]
+
+
+def places(tokens, starts, opens=None, stanza=()):
+    """A Place for each word. tokens: the half-verse joined without lengthening; starts: the index
+    of each word's first token; opens: may the word begin a pāda? stanza: (tokens, starts, opens)
+    of every half-verse of the mantra, from which the prevailing metre is taken (17.25)."""
+    opens = opens or [True] * len(starts)
+    halves = stanza or [(tokens, starts, opens)]
+    prevailing = min((8, 11, 12), key=lambda size: sum(_divide(*h, size)[0] for h in halves))
+    vowels = [i for i, t in enumerate(tokens) if t[0] in VOWELS]
+    count = [sum(v < s for v in vowels) for s in starts] + [len(vowels)]
+    loose = _loose(tokens, starts)
     out = []
-    for size, a, b in zip(best[1], best[2], best[2][1:]):
+    for a, b, size in _divide(tokens, starts, opens, prevailing)[1]:
         missing = max(0, size - (count[b] - count[a]))
         for w in range(a, b):
             base = count[w + 1] - count[a]
@@ -219,13 +277,3 @@ def places(tokens, starts):
             sure = missing - (loose[b] - loose[w + 1])  # resolutions that must lie before here
             out.append(Place(w == a, w == b - 1, size, tuple(range(base + max(0, min(sure, extra)), base + extra + 1))))
     return out
-
-
-def _cuts(metre, count, n):
-    if len(metre) == 1:
-        yield ()
-        return
-    for i in range(1, n - len(metre) + 2):
-        if abs(count[i] - metre[0]) <= 2:
-            for more in _cuts(metre[1:], [c - count[i] for c in count[i:]], n - i):
-                yield (i, *(i + m for m in more))

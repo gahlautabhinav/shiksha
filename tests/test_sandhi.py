@@ -6,7 +6,7 @@ import pytest
 from shiksha_vedanga import exam, lengthen
 from shiksha_vedanga.join import render
 from shiksha_vedanga.listed import RULES
-from shiksha_vedanga.sandhi import samhita, word_forms
+from shiksha_vedanga.sandhi import _draft, samhita, word_forms
 from shiksha_vedanga.text import pada_words
 
 SOURCE = os.environ.get("SHIKSHA_RV_CSV")
@@ -69,6 +69,9 @@ def test_visarga_from_r_is_known():
         # 5.10, 5.20, 7.33 (no lengthening before a conjunct, but एव is free of that), 8.15
         ("उत् । ऊँ॒ इति॑ । स्यः", "उदु॒ष्यः", "RV-SK-RTR-01"),
         ("सिस॑क्ति", "सिष॑क्ति", ""),
+        # 2.37 needs a word that ends in अवः, not अवः itself; 9.33 holds for every form of अननु-
+        ("अवः॑ । अ॒द्य", "अवो॑अ॒द्य", ""),
+        ("अ॒न॒नु॒ऽदः", "अ॒ना॒नु॒दः", ""),
         ("यदि॑ । त्वम्", "यदि॒त्वम्", ""),
         ("ए॒व । त्वम्", "ए॒वात्वम्", "RV-SK-LEN-01"),
         ("वः॒ । च॒कृ॒म । भूरि॑", "व॒श्च॒कृ॒माभूरि॑", "RV-SK-LEN-01"),
@@ -88,6 +91,14 @@ def test_metrical_lengthening():
     assert final("vfRuta", True)
     assert not final("vfRuta", False)  # heavy syllable next
     assert not final("soma", True)  # listed in 8.45
+
+
+def test_no_pada_begins_with_an_unaccented_word():
+    """RPr 17.27: in RV 5.35.8 the unaccented नः ends the first pāda; it cannot open the second."""
+    words = pada_words("अ॒स्माक॑म् । इ॒न्द्र॒ । आ । इ॒हि॒ । नः॒ । रथ॑म् । अ॒व॒ । पुर॑म्ऽध्या ॥")[0]
+    plain, draft, opens = _draft(tuple(words))
+    place = lengthen.places(draft.tokens, [0] + [j[0] for j in draft.joins], opens)
+    assert [i for i, p in enumerate(place) if p.start] == [0, 5]
 
 
 def test_entry_limited_to_the_hymns_of_a_seer():
@@ -128,13 +139,12 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=15096, half_svara=14634,
-    joins=115574, join_letters=114390, join_svara=113754,
+    halves=16438, half_letters=15319, half_svara=14849,
+    joins=115574, join_letters=114579, join_svara=113969,
     base_letters=57475, base_svara=56923,
-    changed=58651, changed_letters=57682, changed_svara=57067,
+    changed=58651, changed_letters=57815, changed_svara=57228,
 )
 # without the owner's 302 svara corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    half_svara=14332, join_svara=113430, base_svara=56798,
-    changed=58776, changed_letters=57807, changed_svara=56868,
+    half_letters=15315, half_svara=14547, join_letters=114576, join_svara=113641, base_svara=56798, changed=58776, changed_letters=57937, changed_svara=57025,
 )
