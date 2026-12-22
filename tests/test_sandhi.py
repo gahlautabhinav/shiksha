@@ -31,6 +31,8 @@ def word(raw):
         ("उ॒प॒धी इ॒वेत्यु॑प॒धीऽइ॑व", ["उ॒प॒धी", "इ॒व॒"], [True, False]),
         ("पु॒रःऽहि॑तम्", ["पु॒रोहि॑तम्"], [False]),
         ("सु॒ऽस्तु॒तिम्", ["सु॒ष्टु॒तिम्"], [False]),
+        ("वी॒ळुऽअ॑ङ्गः", ["वी॒ड्व॑ङ्गः"], [False]),  # 1.52: ḷ only between vowels
+        ("प्रा॒तः॒ऽसा॒वे", ["प्रा॒तः॒सा॒वे"], [False]),  # 5.22 needs a real r
     ],
 )
 def test_word_forms(raw, forms, pragrhya):
@@ -101,6 +103,12 @@ def test_metrical_lengthening():
     assert final("vfRuta", True)
     assert not final("vfRuta", False)  # heavy syllable next
     assert not final("soma", True)  # listed in 8.45
+
+
+def test_words_shown_with_iti_are_lengthened_inside():
+    """9.1: the avagraha is only in the repeated form, पुरुवसो इति पुरुऽवसो."""
+    words = pada_words("पु॒रु॒ह॒त॒ । पु॒रु॒व॒सो॒ इति॑ पुरुऽवसो । अ॒सु॒र॒ऽघ्नः॒ ॥")[0]
+    assert "पु॒रू॒व॒सो॒" in render(samhita(words).tokens)
 
 
 def test_no_pada_begins_with_an_unaccented_word():
@@ -174,13 +182,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115574, changed=58636,
-    half_letters=15509, half_svara=15035, join_letters=114815, join_svara=114216,
-    base_letters=57489, base_svara=56938, changed_letters=58013, changed_svara=57435,
+    halves=16438, joins=115574, changed=58634,
+    half_letters=15631, half_svara=15153, join_letters=114894, join_svara=114299,
+    base_letters=57491, base_svara=56940, changed_letters=58070, changed_svara=57495,
 )
 # without the owner's 302 svara and 107 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    changed=58804,
-    half_letters=15405, half_svara=14637, join_letters=114732, join_svara=113806,
-    base_letters=57447, base_svara=56770, changed_letters=58098, changed_svara=57193,
+    changed=58802,
+    half_letters=15525, half_svara=14753, join_letters=114810, join_svara=113888,
+    base_letters=57449, base_svara=56772, changed_letters=58154, changed_svara=57252,
 )

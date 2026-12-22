@@ -113,6 +113,14 @@ def word_forms(word, inside=None):
     elif letters != word.letters:  # त इति ते: only the last vowel was changed by sandhi
         tokens[-1][0] = word.letters[-1]
         letters = word.letters
+    if inside:
+        if word.repeat and not any(t[0] == "+" for t in tokens):  # पुरुवसो इति पुरुऽवसो
+            shown = [t[0] for t in decode(word.repeat)]
+            shown = shown[len(shown) - shown.count("+") - len(tokens) :]  # without a fused इति
+            if [c for c in shown if c != "+"][:-1] == [t[0] for t in tokens][:-1]:
+                for i in (i for i, c in enumerate(shown) if c == "+" and shown[i - 1] != "m"):  # दम्पती stays
+                    tokens.insert(i, ["+", None])
+        inside(tokens)
     form = _form(tokens)
     last = letters[-1]
     pragrhya = last in "IUe" or (last == "o" and letters in WITH_U)
@@ -213,9 +221,9 @@ def _retroflex_n(tokens, start, first, undivided=False):
     if re.match("karmani[zH]|dIrGanITe|.*hinomi$", _letters(tokens)):  # 5.48, 5.50
         return
     if not undivided:
-        if re.match("nir[nR]ij", rest):
+        if re.match("nir[nR]i[jkg]", rest):
             start += 1
-        elif name in ("tri", "SuBra", "yuzmA") or re.match("nABi|BAnu", rest):  # 5.46, 5.49, 5.52
+        elif name in ("tri", "SuBra", "yuzmA") or re.match("nABi|BAn(u|av|o)", rest):  # 5.46, 5.49, 5.52
             return
         if name in ("tveza", "puru") and re.match("n[^aAiIuUfFeEoO]*[aiuf]", rest):  # 5.51
             return
@@ -228,9 +236,9 @@ def _retroflex_n(tokens, start, first, undivided=False):
         block |= set("pPbBm")
     armed = False
     for i, t in enumerate(tokens):
-        if t[0] in "fFrz":
-            armed = True
-        elif t[0] == "n" and tokens[i - 1][0] in STOPS and not undivided:
+        if t[0] in "fFrz":  # 5.40: not after k
+            armed |= undivided or i == 0 or tokens[i - 1][0] != "k"
+        elif t[0] == "n" and tokens[i - 1][0] in STOPS:
             armed = False
         elif t[0] == "n" and armed and i >= start and i + 1 < len(tokens) and tokens[i + 1][0] in VOWELS | {"v"}:
             t[0] = "R"
@@ -319,7 +327,7 @@ class Joined:
                     rules.append("RV-SK-RTR-02")
         if not out or not new:
             return 0
-        if compound and not self.plain and new[0][0] == "s" and out[-1][0] in NAMIN | {"H", "A"} and _retroflex_s(out, new, left.rhotic):
+        if compound and not self.plain and new[0][0] == "s" and out[-1][0] in NAMIN | {"H", "A"} and _retroflex_s(out, new, left.whole in KEEP_R):
             rules.append("RV-SK-RTR-01")
             if out[-1][0] == "H" and left.whole not in KEEP_R:
                 out[-1][0] = "z"
@@ -410,6 +418,8 @@ class Joined:
             return 0
         elif a in SEMIVOWEL:
             out[-1] = [SEMIVOWEL[a], None]
+            if len(out) > 1 and out[-2][0] == "L":  # 1.52: ḷ only between vowels, वीड्वङ्गः
+                out[-2][0] = "q"
             if x in "US" and y == "A":
                 new[0][1] = "S"
             rules += ["RV-SK-VOW-02", "RV-SK-SVR-05"]
@@ -466,7 +476,7 @@ class Joined:
         if self._listed("contract", rules, "RV-SK-VOW-08"):
             del out[-1]
             return self._vowels(out, new, left._replace(whole="sa"), Form(new), compound, rules)
-        if b in "kKpP" and self._sibilant(left, new, compound):
+        if b in "kKpP" and not (compound and left.whole in KEEP_R) and self._sibilant(left, new, compound):
             out[-1][0] = "z" if v[0] in NAMIN else "s"
             rules.append("RV-SK-CON-15")
             return 0
@@ -512,21 +522,25 @@ class Joined:
             if left.whole == "antaH":  # 4.41: not a visarga that stands for r; 4.62 names अन्तस्पथाः
                 return _letters(new).startswith("paTA")
             return left.whole not in ("pUrvaH", "puraH", "pUH")
+        if self.pada_end:  # 4.42: inside a pāda
+            return False
+        if self.after[:1] == ["kaH"] and new[1][1] != "A":  # 4.43 means the verb कः, 1.84, not "who"
+            return False
         return self._listed("sib") and not self._listed("nosib")
 
     def _t(self, new, compound):
         if compound:  # 5.31
             return new[1][0] != "r"
-        found = self._listed("t")
-        if found == "5.32" and next(t[1] for t in new if t[0] in VOWELS) != "A":  # unaccented only
+        if self.pada_end or self._listed("keep-t"):  # 5.1: inside a pāda
             return False
-        return found and not self._listed("keep-t")
+        unaccented = next(t[1] for t in new if t[0] in VOWELS) == "A"
+        return self._listed("t") or unaccented and self._listed("t-unaccented")  # 5.32
 
     def _n(self, out, new, compound, rules):
         b, v = new[0][0], out[-2][0]
         if not compound and self._listed("keep-n"):
             return
-        if not compound and v in "AIUF" and self._listed("n-r"):  # 4.69-71
+        if not compound and v in "IUF" and self._listed("n-r"):  # 4.69-71
             out[-1:] = [["~", None], ["r", None]]
             rules.append("RV-SK-CON-08")
         elif not compound and self._listed("n-H"):  # 4.78-79

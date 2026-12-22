@@ -56,7 +56,6 @@
 5.18	s	divi	san				
 5.18	s	sUriBiH	syAm				
 5.18	s	fcCanti	sma				
-5.18	s	nU	sTiram				
 5.18	s	vaMsu	sIdati				
 5.18	s	mahI	sA				
 5.18	s	vi	sA				
@@ -79,17 +78,14 @@
 5.27	keep-s-c		sAre.*				
 5.27	keep-s-c		sAyaka.*				
 5.27	keep-s-c		sADanI.*				
-5.27	keep-s-c		saha.*				
 5.27	keep-s-c		sanita.*				
 5.27	keep-s-c		spazwa.*				
-5.27	keep-s-c		saKAya.*				
 5.27	keep-s-c		saptE.*				
 5.27	keep-s-c		sAnu.*				
 5.28	keep-s-c	sute					
 5.28	keep-s-c	some					
 5.28	keep-s-c	vakzaRe					
 5.28	keep-s-c	aprAmi					
-5.28	keep-s-c	carzaRi					
 5.28	keep-s-c	svaBizwi					
 5.29	plain-s	aBisatvA					
 5.29	plain-s	rayisTAnaH					
@@ -99,8 +95,8 @@
 5.29	plain-s	tistirARA					
 5.29	plain-s	sisice					
 5.29	plain-s	sisicuH					
-5.32	t		tvA				
-5.32	t		te				
+5.32	t-unaccented		tvA				
+5.32	t-unaccented		te				
 5.33	t	agniH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*				
 5.34	t	nakiH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*				
 5.35	t	nakiH	tanUzu				
@@ -129,7 +125,6 @@
 5.57	n	(pra|pari)	AnIt				
 5.57	n	(pra|pari)	nonuvuH				
 5.57	n	(pra|pari)	nonumaH				
-5.57	n	(pra|pari)	n(ay|I|eza|ezI|inA|inI).*				
 5.58	n	purupriyA	naH				
 5.58	n	brahmA	naH				
 5.58	n	sutezu	naH				
@@ -152,8 +147,6 @@
 5.59	keep-n-n		naH		vAjAn		
 5.59	keep-n-n		naH		kfRota		
 5.59	keep-n-n		naH		naya prataram		
-5.60	n	indra	enAH				
-5.60	n	indra	enam				
 5.60	n	parA	nudasva				
 5.60	n	Sakra	enam				
 2.38	abs	vaH		A			
@@ -339,9 +332,6 @@
 4.43	sib	.*aH	kaH			in	
 4.44	sib	.*aH	pari			right-end	
 4.45	sib	[^rfF]*asaH	pAr.*				
-4.45	sib	[^rfF]*asaH	pari.*				
-4.45	sib	[^rfF]*asaH	kft.*				
-4.45	sib	[^rfF]*asaH	karat.*				
 4.46	sib	vAstoH	pat.*				
 4.47	sib	AviH	k.*				
 4.47	sib	haviH	k.*				
@@ -352,7 +342,6 @@
 4.49	sib	gAH	pad.*				
 4.49	sib	namasaH	pad.*				
 4.49	sib	devayuH	pad.*				
-4.49	sib	duhaH	pad.*				
 4.49	sib	mAtuH	pad.*				
 4.49	sib	iLaH	pad.*				
 4.51	nosib	somaH					
@@ -581,6 +570,10 @@
 4.91	word	asurA	A$>a		dASati		
 4.91	word	asurA	A$>a		SavasA		
 4.91	word	asurA	A$>a		BizajyaTaH		
+5.27	keep-s-c		saha				
+5.27	keep-s-c		saKAyam				
+5.28	keep-s-c	carzaR[iI]					
+5.57	n	(pra|pari)	n(ay|I(?![cl])|e[zt]|inA|inI).*				
 1.82	r	BAH		devam			
 1.86	r	AdaH		tat			
 1.87	r	staH					8\.3\.
@@ -678,6 +671,13 @@
 5.36	t	niH	tatakzuH				
 5.38	t	IyuH	te				
 5.38	t	vavfDuH	te				
+4.45	sib	[^rfF]*asaH	pari				
+4.45	sib	[^rfF]*asaH	kftAni				
+4.45	sib	[^rfF]*asaH	karati				
+4.49	sib	druhaH	pad.*				
+5.18	s	n[uU]	sTiram				
+5.60	n	indraH?	enAH				
+5.60	n	indraH?	enam				
 5.54	word	susAmne	mn>mR				
 5.57	n	(pra|pari)	nu		tyam		
 5.58	n	brahma	naH				

@@ -84,6 +84,9 @@ class Word(NamedTuple):
         if self.iti and not self.repeat and _plain(self.first).endswith("रिति"):
             return phonemes(self.first)[: -len("riti")] + "H"
         text = phonemes(self.repeat or self.first)
+        twice = re.fullmatch(r"(.+)rity\1H", text)  # आवरित्यावः
+        if twice:
+            return twice[1] + "H"
         fused = re.match("(ivet|it)[yI]", text) if self.repeat and self.iti else None
         return phonemes(self.first) + fused[1][:-2].replace("iv", "iva") if fused else text
 
