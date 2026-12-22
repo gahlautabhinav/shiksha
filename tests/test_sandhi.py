@@ -188,7 +188,7 @@ def test_holdout_report_rehearsal(monkeypatch, tmp_path):
     exam.main(["none.csv", "--holdout", "--mismatches", str(tmp_path / "m.tsv")])
     assert asked == [({4, 8}, True, True), ({4, 8}, True, False), ({4, 8}, False, True)]
     text = exam.OPENED.read_text(encoding="utf-8")
-    assert "optimistic" in text and text.count("half_letters") == 3
+    assert "optimistic" in text and "17.25" in text and text.count("half_letters") == 3
 
 
 def test_the_metre_of_the_hymn_divides_a_short_half_verse():
@@ -223,11 +223,11 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115596, changed=58584,
-    half_letters=16052, half_svara=15550, join_letters=115257, join_svara=114696,
-    base_letters=57553, base_svara=57012, changed_letters=58313, changed_svara=57756,
+    halves=16438, joins=115596, changed=58586,
+    half_letters=16054, half_svara=15552, join_letters=115258, join_svara=114697,
+    base_letters=57551, base_svara=57010, changed_letters=58315, changed_svara=57758,
 )
-# without the owner's 302 svara and 503 letter corrections, which rest on the saṃhitā
+# without the owner's 302 svara and 506 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
     joins=115574, changed=58801,
     half_letters=15559, half_svara=14783, join_letters=114850, join_svara=113933,

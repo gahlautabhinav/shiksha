@@ -215,6 +215,8 @@ def holdout_closed():
 
 NOTE = """Hold-out: maṇḍalas 4 and 8, opened once. This is the score to quote. The development scores are
 optimistic, because rules and lists were improved by looking at the development mismatches.
+The weight of the hymn's metre in dividing pādas (RPr 17.25) was chosen by testing on the
+development part; the sūtra gives the principle, not the number.
 """
 
 
