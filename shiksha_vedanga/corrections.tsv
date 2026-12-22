@@ -313,8 +313,8 @@
 10.174.5	pada	ए॒षाम्	ए॒षा॒म्	svara: written so 110 times, as here 4; fits the saṃhitā
 10.175.3	pada	वृ॒ष्णे॒	वृष्णे॑	svara: written so 27 times, as here 1; fits the saṃhitā
 10.176.2	pada	आनु॒षक्	आ॒नु॒षक्	svara: written so 21 times, as here 1; fits the saṃhitā
-# Letters in the padapāṭha, approved by the project owner on 2026-12-22 from a list of 107; two were left out as
-# wrong suggestions (10.65.1, 10.74.1). Found like the svara group: one change that the saṃhitā shows turns a
+# Letters in the padapāṭha, approved by the project owner on 2026-12-22 from a list of 107; for 10.65.1 and 10.74.1
+# the listed suggestion was wrong, and the owner approved the ones below separately. Found like the svara group: one change that the saṃhitā shows turns a
 # word found at most twice into one found at least 5 times. Typed svara marks are kept where they fit the word.
 # Not checked in print. The exam can be run without them (--as-typed).
 1.13.4	pada	इ॒ळि॒तः	ई॒ळि॒तः	letters: the word typed occurs 1 times, the corrected word 8; the saṃhitā shows the change
@@ -422,3 +422,5 @@
 10.191.3	pada	अमि	अ॒भि	letters: the word typed occurs 1 times, the corrected word 622; the saṃhitā shows the change
 1.43.1	pada	ह्द॒े	हृ॒दे	letters: the word typed occurs 1 times, the corrected word 7; the saṃhitā shows the change
 1.49.4	pada	व्यि॒उच्छन्ती॑	वि॒ऽउ॒च्छन्ती॑	letters: the word typed occurs 1 times, the corrected word 5; the saṃhitā shows the change
+10.65.1	pada	आ॒र्य॒मा	अ॒र्य॒मा	letters: the saṃhitā has अर्य॒मा
+10.74.1	samhita	व॒नंअ वा॒	व॒नुं वा॒	letters: the padapāṭha has व॒नुम्; वनंअ is no word
