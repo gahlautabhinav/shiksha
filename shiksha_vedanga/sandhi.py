@@ -7,6 +7,8 @@ import re
 from typing import NamedTuple
 
 from .join import decode
+from .lengthen import LONG as TO_LONG, is_absolutive, lengthen_inside, lengthens_final, places
+from .listed import listed
 from .text import phonemes
 
 VOWELS = set("aAiIuUfFxeEoO")
@@ -82,14 +84,17 @@ def is_rhotic(tokens, word):
     return word in RHOTIC
 
 
-def word_forms(word):
-    """The Forms of one padapāṭha word: one, or two for X इव."""
+def word_forms(word, inside=None):
+    """The Forms of one padapāṭha word: one, or two for X इव. `inside` may change its tokens."""
     if not word.iti:
         fused = re.fullmatch(r"(.+)rity\1H", phonemes(word.first))  # आवरित्यावः
         if fused:
             text = re.sub("रि[॒॑]*त्य.*$", "ः", word.first)
             return [_form(decode(text))._replace(rhotic=True)]
-        return [_form(decode(word.first))]
+        tokens = decode(word.first)
+        if inside:
+            inside(tokens)
+        return [_form(tokens)]
     first = re.sub(" ?इ[॒॑]*वे[॒॑]*ति[॒॑]*$", "", word.first)
     iva = first != word.first or _bare(word.repeat).startswith("इवेत")
     text, from_r = (first, False) if iva else _cut_iti(word.first)
@@ -146,6 +151,8 @@ def _retroflex_s(left, new):
     if word[0] != "s" or before not in NAMIN | {"r"} or word[1:2] in ("r", "f", "F"):
         return False
     if re.match("sam|spf|svar|sar|saM|sa[NYRnm][^aAiIuUfFeEoO]", word):  # 5.24-26
+        return False
+    if listed("keep-s-c", [_letters(left)], [word]):  # 5.27-28
         return False
     new[0][0] = "z"
     if word[1] in "tTn":  # 5.11
@@ -220,17 +227,46 @@ class Joined:
         self.last = form
         return self
 
+    def _n_after_s(self, left):
+        """5.58: नः after षु, ष्म, and a word with ṣ whose last vowel was lengthened to ā."""
+        if self.after[:1] != ["naH"] or self._listed("keep-n-n"):
+            return False
+        letters = _letters(self.tokens[-len(left.tokens) :])
+        if left.whole in ("su", "sma"):
+            return letters[0] == "z"
+        return "z" in letters and letters[-1] == "A" and left.whole[-1] == "a"
+
     # `_join` changes the end of self.tokens and the start of `new`.
     # It returns 1 when the first vowel of the new word is now inside the old last token.
+    before, after = [], []  # padapāṭha letters of the words around this join
+    left_start = right_end = False
+
+    def _listed(self, kind, rules=None, id=""):
+        """The sūtra of a listed join that fits here, or ""."""
+        if not self.after:
+            return ""
+        found = listed(kind, self.before, self.after, self.pada_end, self.left_start, self.right_end)
+        if found and rules is not None:
+            rules.append(id)
+        return found
+
     def _join(self, new, right, compound, rules):
         out, left = self.tokens, self.last
+        if new and not compound:
+            if self._listed("long", rules, "RV-SK-LEN-01") and new[0][0] == "a":
+                new[0][0] = "A"
+            if self._listed("n") and not self._listed("keep-n-n") or self._n_after_s(left):
+                i = next((i for i, t in enumerate(new) if t[0] == "n"), None)
+                if i is not None:
+                    new[i][0] = "R"
+                    rules.append("RV-SK-RTR-02")
         if not out or not new:
             return 0
         if compound and new[0][0] == "s" and out[-1][0] in NAMIN | {"H"} and _retroflex_s(out, new):
             rules.append("RV-SK-RTR-01")
             if out[-1][0] == "H" and left.whole not in KEEP_R:
                 out[-1][0] = "z"
-        if not compound and not self.pada_end and _external_s(left, right, new):
+        if not compound and self._s(left, right, new):
             new[0][0] = "z"
             if new[1][0] in "tTn":
                 new[1][0] = {"t": "w", "T": "W", "n": "R"}[new[1][0]]
@@ -246,6 +282,9 @@ class Joined:
             return 0
         if a == "H":
             return self._visarga(out, new, left, compound, rules)
+        if a == "m" and self._listed("drop-m", rules, "RV-SK-CON-09"):  # 4.83
+            del out[-1]
+            return 0
         if a == "m":
             samraj = compound and left.whole == "sam" and _letters(new).startswith("rA")  # 4.23
             if b not in VOWELS and not samraj:
@@ -260,8 +299,18 @@ class Joined:
             rules.append("RV-SK-CON-12")
         return 0
 
+    def _s(self, left, right, new):
+        if new[0][0] != "s" or len(new) < 2 or self._listed("keep-s"):
+            return False
+        return bool(self._listed("s")) or not self.pada_end and _external_s(left, right, new)
+
     def _vowels(self, out, new, left, right, compound, rules):
         (a, x), (b, y) = out[-1], new[0]
+        if self._listed("hiatus", rules, "RV-SK-VOW-08"):
+            return 0
+        if self._listed("hiatus~", rules, "RV-SK-VOW-08"):
+            out.append(["~", None])
+            return 0
         if left.pragrhya:
             # 2.55: at the end of a three-syllable word it does not stay before इव
             three = sum(t[0] in VOWELS for t in left.tokens) == 3
@@ -307,7 +356,9 @@ class Joined:
 
     def _absorb(self, out, new, left, compound, rules):
         rules.append("RV-SK-VOW-06")
-        if not (self.absorb or _absorbs_inside(left.whole, _letters(new), compound)):
+        if self._listed("noabs"):
+            return 0
+        if not (self.absorb or self._listed("abs") or _absorbs_inside(left.whole, _letters(new), compound)):
             return 0
         x, y = out[-1][1], new[0][1]
         out[-1][1] = "U" if y == "U" else ("S" if x in "US" else "A")
@@ -320,6 +371,18 @@ class Joined:
         if left.whole == "UDaH" and (b in VOWELS or b not in VOICELESS):  # 1.97-98
             word = _letters(new)
             left = left._replace(rhotic=b != "r" and not re.match("aruzAs|atfRat|mahI", word))
+        if self._listed("contract", rules, "RV-SK-VOW-08"):
+            del out[-1]
+            return self._vowels(out, new, left._replace(whole="sa"), Form(new), compound, rules)
+        if b in "kKpP" and self._sibilant(left, new, compound):
+            out[-1][0] = "z" if v[0] in NAMIN else "s"
+            rules.append("RV-SK-CON-15")
+            return 0
+        if b in "tT" and v[0] in NAMIN and self._t(new, compound):
+            out[-1][0] = "z"
+            new[0][0] = {"t": "w", "T": "W"}[b]
+            rules.append("RV-SK-RTR-01")
+            return 0
         if left.whole in ("saH", "syaH", "ezaH") and b not in VOWELS and not compound:
             del out[-1]
             rules.append("RV-SK-CON-13")  # 2.8, 2.11-12
@@ -352,9 +415,30 @@ class Joined:
                 return self._absorb(out, new, left, compound, rules)
         return 0
 
+    def _sibilant(self, left, new, compound):
+        if compound:  # 4.41, 4.50
+            return left.whole not in ("pUrvaH", "puraH", "pUH")
+        return self._listed("sib") and not self._listed("nosib")
+
+    def _t(self, new, compound):
+        if compound:  # 5.31
+            return new[1][0] != "r"
+        return self._listed("t") and not self._listed("keep-t")
+
     def _n(self, out, new, compound, rules):
         b, v = new[0][0], out[-2][0]
-        if b in VOWELS:
+        if not compound and self._listed("keep-n"):
+            return
+        if not compound and v in "AIUF" and self._listed("n-r"):  # 4.69-71
+            out[-1:] = [["~", None], ["r", None]]
+            rules.append("RV-SK-CON-08")
+        elif not compound and v == "A" and self._listed("drop-n"):  # 4.66, 4.68
+            out[-1][0] = "~"
+            rules.append("RV-SK-CON-08")
+        elif v in "AIUF" and b in "ct" and self._listed("n-s") and not self._listed("keep-n-s"):
+            out[-1:] = [["~", None], [{"c": "S", "t": "s"}[b], None]]  # 4.74, 4.76
+            rules.append("RV-SK-CON-08")
+        elif b in VOWELS:
             if v == "A" and not self.pada_end:  # 4.65, 4.80
                 out[-1][0] = "~"
                 rules.append("RV-SK-CON-08")
@@ -402,44 +486,63 @@ class Joined:
             rules.append("RV-SK-CON-01")
 
 
-def samhita(words):
+def samhita(words, lengthen=True):
     """Join the Words of one half-verse in natural order. Returns a Joined.
 
     `joins[i]` is the join between words i and i+1; X इव counts as one word.
     """
-    forms = [word_forms(w) for w in words]
-    ends = pada_ends(forms)
+    if not words:
+        return Joined()
+    plain = [word_forms(w) for w in words]
+    draft = _fold(plain, set())
+    place = places(draft.tokens, [0] + [j[0] for j in draft.joins])
+    starts = {i for i, p in enumerate(place) if p.start and i}
+    if not lengthen:
+        return _fold(plain, starts)
+    names = ["u" if w.letters == "U~" else w.letters for w in words]
+    forms = []
+    for i, w in enumerate(words):
+        before, after = names[:i], names[i + 1 :]
+        forms.append(word_forms(w, lambda t: lengthen_inside(t, before, after, place[i])))
+    longer = set()
+    for i, group in enumerate(forms[:-1]):
+        last, following = group[-1], forms[i + 1][0].tokens
+        if following[0][0] in VOWELS or last.pragrhya:
+            continue
+        light, single = _next_syllable(draft.tokens, draft.joins[i][0])
+        absolutive = not words[i].iti and is_absolutive(decode(words[i].first))
+        name = names[i] if last.whole != "u" else "u"
+        if lengthens_final(name, names[:i], names[i + 1 :], place[i], light, single, absolutive):
+            tokens = [t[:] for t in last.tokens]
+            tokens[-1][0] = TO_LONG.get(tokens[-1][0], tokens[-1][0])
+            group[-1] = last._replace(tokens=tokens)
+            longer.add(i)
+    out = _fold(forms, starts, names)
+    for i in longer:
+        out.joins[i][2].append("RV-SK-LEN-01")
+    return out
+
+
+def _fold(forms, starts, names=None):
     out = Joined()
     for i, group in enumerate(forms):
         for k, form in enumerate(group):
-            out.pada_end = out.absorb = k == 0 and i in ends
+            out.pada_end = out.absorb = k == 0 and i in starts
+            out.before, out.after = (names[:i], names[i:]) if names and i and k == 0 else ([], [])
+            out.left_start = i - 1 in starts or i == 1
+            out.right_end = i + 1 in starts or i + 1 == len(forms)
             out.add(form)
             if k:
                 out.joins.pop()
     return out
 
 
-def pada_ends(forms):
-    """Word numbers at which a pāda probably begins. The text does not mark pādas, so this
-    counts syllables: one pāda up to 13, else 8+8, 11+11, 12+12, 8+8+8, 12+8, 8+12."""
-    syllables, total = [], 0
-    for i, group in enumerate(forms):
-        syllables.append(total)
-        for form in group:
-            total += sum(t[0] in VOWELS for t in form.tokens)
-    if total < 14:
-        return set()
-    best = min(
-        ((8,), (11,), (12,), (8, 16), (12, 20), (8, 20), (12, 24)),
-        key=lambda cuts: _misfit(cuts, syllables, total),
-    )
-    return {_near(c, syllables)[1] for c in best}
-
-
-def _near(cut, syllables):
-    return min((abs(s - cut) + (0.1 if s < cut else 0), i) for i, s in enumerate(syllables))
-
-
-def _misfit(cuts, syllables, total):
-    last = {(8,): 16, (11,): 22, (12,): 24, (8, 16): 24, (12, 20): 28, (8, 20): 28, (12, 24): 36}[cuts]
-    return abs(total - last) + 1.5 * sum(_near(c, syllables)[0] for c in cuts)
+def _next_syllable(tokens, start):
+    """(is the syllable that begins at `start` light, is there one consonant before its vowel)"""
+    v = next((i for i in range(start, len(tokens)) if tokens[i][0] in VOWELS), len(tokens))
+    after = 0
+    for t in tokens[v + 1 :]:
+        if t[0] in VOWELS:
+            break
+        after += 2 if t[0] in "MH" else 1
+    return v < len(tokens) and tokens[v][0] in "aiufx" and after < 2, v - start == 1

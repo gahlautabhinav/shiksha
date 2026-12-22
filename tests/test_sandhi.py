@@ -3,8 +3,9 @@ import os
 
 import pytest
 
-from shiksha_vedanga import exam
+from shiksha_vedanga import exam, lengthen
 from shiksha_vedanga.join import render
+from shiksha_vedanga.listed import RULES
 from shiksha_vedanga.sandhi import samhita, word_forms
 from shiksha_vedanga.text import pada_words
 
@@ -58,6 +59,13 @@ def test_visarga_from_r_is_known():
         ("वायो॒ इति॑ । आ", "वाय॒वा", "RV-SK-VOW-04"),
         ("हरी॒ इति॑ । इन्द्र॑", "हरी॒इन्द्र॑", "RV-SK-VOW-07"),
         ("सर्वा॑न् । इन्द्र॑", "सर्वाँ॒इन्द्र॑", "RV-SK-CON-08"),
+        # listed joins, with the examples of Uvaṭa: 2.69, 2.47, 4.61, 5.57, 7.33, 4.74
+        ("सः । इत् । अ॒ग्ने॒ । अ॒स्तु॒", "सेद॑ग्नेअस्तु", "RV-SK-VOW-08"),
+        ("ब्रा॒ह्म॒णः । अ॒स्य॒ । मुख॑म्", "ब्रा॒ह्म॒णो॑ऽस्य॒मुख॑म्", "RV-SK-VOW-06"),
+        ("दि॒वः । पु॒त्रः", "दि॒वस्पु॒त्रः", "RV-SK-CON-15"),
+        ("प्र । नो॒नु॒मः॒", "प्रणो॑नुमः", "RV-SK-RTR-02"),
+        ("वि॒द्म । हि । त्वा॒", "वि॒द्माहित्वा॑", "RV-SK-LEN-01"),
+        ("तान् । च॒", "ताँश्च॑", "RV-SK-CON-08"),
     ],
 )
 def test_joins(pada, text, rule):
@@ -65,6 +73,22 @@ def test_joins(pada, text, rule):
     assert exam.units(render(joined.tokens)) == exam.units(text)
     if rule:
         assert rule in [r for _, _, rules in joined.joins for r in rules]
+
+
+def test_metrical_lengthening():
+    """RPr 8.39: sixth syllable of eight, before a light syllable; 8.41-47 list the exceptions."""
+    place = lengthen.Place(False, False, 8, (6,))
+    final = lambda word, light: lengthen.lengthens_final(word, ["x"], ["giraH"], place, light, True)
+    assert final("vfRuta", True)
+    assert not final("vfRuta", False)  # heavy syllable next
+    assert not final("soma", True)  # listed in 8.45
+
+
+def test_every_listed_rule_names_its_sutra():
+    entries = [e.sutra for es in lengthen.TABLE.values() for e in es]
+    entries += [r[0] for rules in RULES.values() for r in rules]
+    assert len(entries) > 1300
+    assert all(s.split(".")[0] in "245789" and s.split(".")[1].isdigit() for s in entries)
 
 
 def test_exam_notices_a_wrong_join():
@@ -84,14 +108,14 @@ def test_holdout_is_guarded(capsys, monkeypatch, tmp_path):
 
 @pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
 def test_development_scores():
-    n, _ = exam.score(exam.halves(SOURCE, exam.DEVELOPMENT))
+    n, _ = exam.run(SOURCE, exam.DEVELOPMENT)
     assert n == SCORES
 
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=12434, half_svara=11809,
-    joins=115574, join_letters=111555, join_svara=110563,
-    base_letters=57425, base_svara=56743,
-    changed=58831, changed_letters=54952, changed_svara=53982,
+    halves=16438, half_letters=14619, half_svara=13873,
+    joins=115574, join_letters=113990, join_svara=113020,
+    base_letters=57454, base_svara=56772,
+    changed=58802, changed_letters=57523, changed_svara=56574,
 )

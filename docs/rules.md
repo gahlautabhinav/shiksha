@@ -187,6 +187,7 @@ These are the RPr rules in outline. The word lists stay in the source and are en
 | `RV-SK-CON-03` | म् becomes the nasal of a following stop, the nasal semivowel before य् ल् व्, and anusvāra before र् and breathings | RPr 4.6-7, 4.15 |
 | `RV-SK-CON-04` | Changes of त् and न् before palatals and ल्. After the resulting ञ् or च्, initial श् becomes छ्. Śākalya does not make this last change (4.13), but **the default is छ्**, because the project's text always writes it: ञ्छ 61 times and ञ्श or च्श never in the development part. SAT 806 also has उदुच्छतक्रतो | RPr 4.4, 4.8-13 |
 | `RV-SK-CON-05` | Inserted क्, त्, च् are the teaching of some. **Default: only त् between न् and स् is inserted,** because the project's text writes it so (न्त्स 242 times, न्स 3 times in the development part). The others are off | RPr 4.16-19 |
+| `RV-SK-CON-15` | Visarga becomes स् or ष् before क् and प् in compounds and in the listed words | RPr 4.41-64 |
 | `RV-SK-CON-12` | Final ङ् and न् after a short vowel are doubled before a vowel | RPr 6.15 |
 | `RV-SK-CON-13` | सः, स्यः and एषः lose their visarga before a consonant | RPr 2.8, 2.11-12 |
 | `RV-SK-CON-14` | Initial छ् becomes च्छ् after a short vowel, and after the long vowel of मा and आ | RPr 6.3, 6.13 |
@@ -196,17 +197,19 @@ These are the RPr rules in outline. The word lists stay in the source and are en
 | `RV-SK-CON-11` | Between two vowels ड् becomes ळ् and ढ् becomes ळ्ह्. This also holds in reversed joins | RPr 1.52; JPK 10 |
 | `RV-SK-CON-08` | न् is lost, or becomes र् or a breathing, under the listed conditions, and the vowel before it is nasalized | RPr 4.65-80 |
 | `RV-SK-CON-09` | Listed insertions and irregular joins | RPr 4.83-98 |
-| `RV-SK-RTR-01` | ṣatva under the listed conditions. In the code so far: the general rules 5.5-7, 5.9-11 and 5.21-26. The word lists are not entered yet | RPr paṭala 5 |
-| `RV-SK-RTR-02` | ṇatva under the listed conditions. In the code so far: the general rules for compounds, 5.40-44 and 5.47. The word lists are not entered yet | RPr paṭala 5 (T) |
-| `RV-SK-LEN-01` | Lengthening of finals and initials in the listed words | RPr paṭalas 7-9, L |
+| `RV-SK-RTR-01` | ṣatva under the listed conditions. | RPr paṭala 5 |
+| `RV-SK-RTR-02` | ṇatva under the listed conditions. | RPr paṭala 5 (T) |
+| `RV-SK-LEN-01` | Lengthening of finals and initials, by metre and in the listed words | RPr paṭalas 7-9 (T) |
 
 Except where marked L, these were read in the scanned text (**T**), and confidence is high for the general rules. Which visargas are rhotacized is given in RPr 1.76-103 (T).
 
 **Status of the code (`shiksha_vedanga/sandhi.py`).**
 
 - The general rules were coded from the scanned text (**T**). Their Sanskrit wording has **not** yet been checked on the page images. That check must be done before the tag `holdout-ready`.
-- Word lists entered: rhotacized visarga, RPr 1.78-103, without the conditions of 1.79, 1.82, 1.85-90, 1.92, 1.96, 1.99 and 1.100. The lists for lengthening, ṣatva, ṇatva, sibilants before क् and प्, absorbed अ and irregular joins are not entered.
-- The text does not mark pādas, which RPr 2.34, 4.65 and 4.70 need. The engine guesses them by counting syllables.
+- **Word lists** are in `lengthening.tsv` (paṭalas 7-9, 933 entries) and `joins.tsv` (paṭalas 2, 4 and 5, 508 entries), each entry with its sūtra. The rhotacized visargas of RPr 1.78-103 are in `sandhi.py`, without the conditions of 1.79, 1.82, 1.85-90, 1.92, 1.96, 1.99 and 1.100.
+- **How the lists were made.** An AI model (Gemini, through Antigravity) copied them from the scanned text of vol. 2 (**T**), without being shown the exam's mistakes. A script accepted an entry when the word stands at the scan line given, or in the example that Uvaṭa quotes. The other readable entries were read one by one by a second AI model (Claude). Unreadable entries, and those that need the seer of the hymn, were left out: about 230 in all, among them the list of 8.1. In a few places the project's own development text also served to confirm a quoted example.
+- **Metrical lengthening** (RPr 8.36-40) is coded as a general rule: a short final vowel is long as the 8th or 10th syllable of a pāda of 11 or 12, and as the 6th of a pāda of 8, before a light syllable, except in the words of 8.41-47.
+- The text does not mark pādas, which RPr 2.34, 4.65 and 4.70 need. The engine divides the half-verse by syllable count into the nearest known metre.
 - उ written ऊँ इति is the particle उ in the saṃhitā (RPr 1.75).
 - A pragṛhya ओ is that of a vocative, which joins normally (RPr 2.53), or that of a word fused with उ, such as अथो, which stays. The padapāṭha does not tell them apart. The list of the second kind was collected from the development part, not from a source.
 

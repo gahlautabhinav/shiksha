@@ -121,6 +121,23 @@ def halves(path, mandalas):
             yield f"{m.id}/{i + 1}", words, target
 
 
+def _score_mandala(job):
+    path, mandala = job
+    return score(halves(path, {mandala}))
+
+
+def run(path, mandalas):
+    """score() for these maṇḍalas, one process for each, at most four at a time."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    total, wrong = {}, []
+    with ProcessPoolExecutor(4) as pool:
+        for n, w in pool.map(_score_mandala, [(path, m) for m in sorted(mandalas)]):
+            total = {k: total.get(k, 0) + v for k, v in n.items()}
+            wrong += w
+    return total, wrong
+
+
 def main(argv=None):
     import argparse
     import subprocess
@@ -134,7 +151,7 @@ def main(argv=None):
         ["git", "tag", "--list", "holdout-ready"], capture_output=True, text=True
     ).stdout.strip():
         p.error("the hold-out stays closed until the tag holdout-ready exists")
-    n, wrong = score(halves(args.csv, HOLDOUT if args.holdout else DEVELOPMENT))
+    n, wrong = run(args.csv, HOLDOUT if args.holdout else DEVELOPMENT)
     for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
         for kind in ("letters", "svara"):
             k = n[f"{name}_{kind}"]
