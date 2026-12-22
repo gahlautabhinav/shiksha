@@ -107,15 +107,21 @@ def test_holdout_is_guarded(capsys, monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
-def test_development_scores():
-    n, _ = exam.run(SOURCE, exam.DEVELOPMENT)
-    assert n == SCORES
+@pytest.mark.parametrize("svara_fixes", [True, False])
+def test_development_scores(svara_fixes):
+    n, _ = exam.run(SOURCE, exam.DEVELOPMENT, svara_fixes)
+    assert n == (SCORES if svara_fixes else SCORES | AS_TYPED)
 
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=14623, half_svara=13876,
-    joins=115574, join_letters=114000, join_svara=113029,
-    base_letters=57454, base_svara=56772,
+    halves=16438, half_letters=14623, half_svara=14178,
+    joins=115574, join_letters=114000, join_svara=113353,
+    base_letters=57454, base_svara=56897,
+    changed=58677, changed_letters=57408, changed_svara=56782,
+)
+# without the owner's 302 svara corrections, which rest on the saṃhitā
+AS_TYPED = dict(
+    half_svara=13876, join_svara=113029, base_svara=56772,
     changed=58802, changed_letters=57533, changed_svara=56583,
 )

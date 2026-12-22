@@ -240,13 +240,15 @@ def read_mantra(id, samhita, pada, which=0):
     return Mantra(id, halves, split, issues + more + last)
 
 
-def _corrections():
+def _corrections(svara=True):
+    """The owner's corrections. svara=False leaves out the group that rests on the saṃhitā."""
     rows = (Path(__file__).with_name("corrections.tsv")).read_text(encoding="utf-8").splitlines()
     fixes = {}
     for row in rows:
         if row and not row.startswith("#"):
             id, field, old, new, why = row.split("\t")
-            fixes.setdefault((id, field), []).append((old, new))
+            if svara or not why.startswith("svara: "):
+                fixes.setdefault((id, field), []).append((old, new))
     return fixes
 
 
@@ -261,10 +263,10 @@ def correct(id, field, text, fixes):
     return text, issues
 
 
-def load(path, mandalas=None):
+def load(path, mandalas=None, svara_fixes=True):
     """Read the source CSV. `mandalas` limits the read, so the hold-out can stay closed."""
     with open(path, encoding="utf-8-sig", newline="") as f:
-        previous, which, fixes = None, 0, _corrections()
+        previous, which, fixes = None, 0, _corrections(svara_fixes)
         for row in csv.DictReader(f):
             id = ".".join((row["Mandal"], row["Sukta"], row["Mantra"]))
             samhita, fixed = correct(id, "samhita", row["MantraText"], fixes)

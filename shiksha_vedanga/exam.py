@@ -113,26 +113,26 @@ def score(halves):
 DEVELOPMENT, HOLDOUT = {1, 2, 3, 5, 6, 7, 9, 10}, {4, 8}
 
 
-def halves(path, mandalas):
+def halves(path, mandalas, svara_fixes=True):
     from .text import load
 
-    for m in load(path, mandalas):
+    for m in load(path, mandalas, svara_fixes):
         for i, (words, target) in enumerate(zip(m.pada, m.samhita)):
             yield f"{m.id}/{i + 1}", words, target
 
 
 def _score_mandala(job):
-    path, mandala = job
-    return score(halves(path, {mandala}))
+    path, mandala, svara_fixes = job
+    return score(halves(path, {mandala}, svara_fixes))
 
 
-def run(path, mandalas):
+def run(path, mandalas, svara_fixes=True):
     """score() for these maṇḍalas, one process for each, at most four at a time."""
     from concurrent.futures import ProcessPoolExecutor
 
     total, wrong = {}, []
     with ProcessPoolExecutor(4) as pool:
-        for n, w in pool.map(_score_mandala, [(path, m) for m in sorted(mandalas)]):
+        for n, w in pool.map(_score_mandala, [(path, m, svara_fixes) for m in sorted(mandalas)]):
             total = {k: total.get(k, 0) + v for k, v in n.items()}
             wrong += w
     return total, wrong
@@ -146,12 +146,13 @@ def main(argv=None):
     p.add_argument("csv")
     p.add_argument("--mismatches", help="write every mismatch to this TSV file")
     p.add_argument("--holdout", action="store_true", help="only once, after the tag holdout-ready")
+    p.add_argument("--as-typed", action="store_true", help="without the svara corrections")
     args = p.parse_args(argv)
     if args.holdout and not subprocess.run(
         ["git", "tag", "--list", "holdout-ready"], capture_output=True, text=True
     ).stdout.strip():
         p.error("the hold-out stays closed until the tag holdout-ready exists")
-    n, wrong = run(args.csv, HOLDOUT if args.holdout else DEVELOPMENT)
+    n, wrong = run(args.csv, HOLDOUT if args.holdout else DEVELOPMENT, not args.as_typed)
     for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
         for kind in ("letters", "svara"):
             k = n[f"{name}_{kind}"]
