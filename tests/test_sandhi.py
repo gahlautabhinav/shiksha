@@ -66,6 +66,12 @@ def test_visarga_from_r_is_known():
         ("प्र । नो॒नु॒मः॒", "प्रणो॑नुमः", "RV-SK-RTR-02"),
         ("वि॒द्म । हि । त्वा॒", "वि॒द्माहित्वा॑", "RV-SK-LEN-01"),
         ("तान् । च॒", "ताँश्च॑", "RV-SK-CON-08"),
+        # 5.10, 5.20, 7.33 (no lengthening before a conjunct, but एव is free of that), 8.15
+        ("उत् । ऊँ॒ इति॑ । स्यः", "उदु॒ष्यः", "RV-SK-RTR-01"),
+        ("सिस॑क्ति", "सिष॑क्ति", ""),
+        ("यदि॑ । त्वम्", "यदि॒त्वम्", ""),
+        ("ए॒व । त्वम्", "ए॒वात्वम्", "RV-SK-LEN-01"),
+        ("वः॒ । च॒कृ॒म । भूरि॑", "व॒श्च॒कृ॒माभूरि॑", "RV-SK-LEN-01"),
     ],
 )
 def test_joins(pada, text, rule):
@@ -82,6 +88,13 @@ def test_metrical_lengthening():
     assert final("vfRuta", True)
     assert not final("vfRuta", False)  # heavy syllable next
     assert not final("soma", True)  # listed in 8.45
+
+
+def test_entry_limited_to_the_hymns_of_a_seer():
+    """RPr 8.22: घ is not lengthened before सः in the hymns of Vimada."""
+    place = lengthen.Place(False, False, 8, (3,))
+    final = lambda mantra: lengthen.lengthens_final("Ga", ["x"], ["saH"], place, False, True, mantra=mantra)
+    assert final("2.1.1/1") and not final("10.25.10/1")
 
 
 def test_every_listed_rule_names_its_sutra():
@@ -115,13 +128,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=14623, half_svara=14178,
-    joins=115574, join_letters=114000, join_svara=113353,
-    base_letters=57454, base_svara=56897,
-    changed=58677, changed_letters=57408, changed_svara=56782,
+    halves=16438, half_letters=15096, half_svara=14634,
+    joins=115574, join_letters=114390, join_svara=113754,
+    base_letters=57475, base_svara=56923,
+    changed=58651, changed_letters=57682, changed_svara=57067,
 )
 # without the owner's 302 svara corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    half_svara=13876, join_svara=113029, base_svara=56772,
-    changed=58802, changed_letters=57533, changed_svara=56583,
+    half_svara=14332, join_svara=113430, base_svara=56798,
+    changed=58776, changed_letters=57807, changed_svara=56868,
 )

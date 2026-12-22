@@ -20,6 +20,7 @@ class Entry(NamedTuple):
     next: str
     prev: str
     extra: str
+    hymns: str  # pattern of the mantra ids an entry is limited to
 
 
 TABLE = defaultdict(list)  # (kind, word) -> entries
@@ -44,8 +45,10 @@ class Place(NamedTuple):
     last: tuple  # possible numbers of the word's last syllable (8.40)
 
 
-def _fits(entry, before, after):
+def _fits(entry, before, after, mantra=""):
     """Do the neighbours of a word match the entry?"""
+    if entry.hymns and not re.match(entry.hymns, mantra):
+        return False
     follow, prev = entry.next.split(), entry.prev
     if follow and after[: len(follow)] != follow:
         return False
@@ -64,11 +67,19 @@ def _glide(after):
     )
 
 
-def _find(kinds, word, before, after):
-    return [e for k in kinds for e in TABLE.get((k, word), ()) if _fits(e, before, after)]
+def _find(kinds, word, before, after, mantra=""):
+    return [e for k in kinds for e in TABLE.get((k, word), ()) if _fits(e, before, after, mantra)]
 
 
-def lengthens_final(word, before, after, place, light_next, single, absolutive=False):
+def _needs_single(entry):
+    """7.33: no lengthening before a conjunct, there and in the later sūtras, when the word that
+    follows is not named; नु and एव are free of this."""
+    if entry.next or entry.extra in ("any", "glide"):
+        return False
+    return tuple(map(int, entry.sutra.split("."))) >= (7, 33) and entry.word not in ("nu", "eva")
+
+
+def lengthens_final(word, before, after, place, light_next, single, absolutive=False, mantra=""):
     """Is the final vowel of this word long here? `word`, `before`, `after`: padapāṭha letters.
 
     light_next: the next syllable is light. single: one consonant only stands before its vowel.
@@ -77,11 +88,11 @@ def lengthens_final(word, before, after, place, light_next, single, absolutive=F
         return False
     at = {"any": True, "": not place.end, "in": not place.end, "end": place.end, "start": place.start,
           "glide": _glide(after)}
-    if any(at[e.extra] for e in _find("x", word, before, after)):
+    if any(at[e.extra] for e in _find("x", word, before, after, mantra)):
         return False
     if word == "u" and _find("u", after[1] if len(after) > 1 else "", [], after[2:]):  # 8.2-3
         return False
-    if any(at[e.extra] and (e.extra != "start" or single) for e in _find("l", word, before, after)):
+    if any(at[e.extra] and (single or not _needs_single(e)) for e in _find("l", word, before, after, mantra)):
         return True
     if absolutive and not _find(("x",), word, before, after):  # 7.7-9, at any place
         return True

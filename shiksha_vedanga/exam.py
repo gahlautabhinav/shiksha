@@ -87,7 +87,7 @@ def score(halves):
         "changed changed_letters changed_svara".split(), 0)
     wrong = []
     for id, words, target in halves:
-        joined = samhita(words)
+        joined = samhita(words, mantra=id)
         letters, svara, joins = compare(joined, target)
         base = compare(unchanged(words), target)[2]
         n["halves"] += 1
