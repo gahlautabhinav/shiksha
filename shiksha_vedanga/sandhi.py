@@ -154,7 +154,10 @@ def _form(tokens):
         out.add(Form(p, False, rhotic, name), compound=True)
     if len(parts) > 1:
         _retroflex_n(out.tokens, len(parts[0]), parts[0])
-    return Form(out.tokens, False, is_rhotic(out.tokens, whole) or is_rhotic(parts[-1], _letters(parts[-1])), whole)
+    last = _letters(parts[-1])
+    # 1.102: प्रयन्तः only as the divided word प्रऽयन्तः, not inside उपऽप्रयन्तः
+    rhotic = is_rhotic(out.tokens, whole) or (last != "prayantaH" and is_rhotic(parts[-1], last))
+    return Form(out.tokens, False, rhotic, whole)
 
 
 def _inside(part):

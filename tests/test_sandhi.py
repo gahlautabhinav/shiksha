@@ -63,6 +63,13 @@ def test_visarga_from_r_is_known():
         ("सर्वा॑न् । इन्द्र॑", "सर्वाँ॒इन्द्र॑", "RV-SK-CON-08"),
         # listed joins, with the examples of Uvaṭa: 2.69, 2.47, 4.61, 5.57, 7.33, 4.74
         ("सः । इत् । अ॒ग्ने॒ । अ॒स्तु॒", "सेद॑ग्नेअस्तु", "RV-SK-VOW-08"),
+        # 2.68 and 2.69, RV 9.74.7 and 10.68.9; 2.69 names उषाम्, not एषाम् (10.88.8)
+        ("सः । ई॒म् । अ॒भि", "सेम॒भि", "RV-SK-VOW-08"),
+        ("सः । उ॒षाम्", "सोषाम्", "RV-SK-VOW-08"),
+        ("सः । ए॒षा॒म्", "सए॑षाम्", "RV-SK-VOW-03"),
+        # 1.102: a real r in प्रऽयन्तः only when it is the divided word (RV 1.76.4, 1.74.1)
+        ("प्र॒ऽय॒न्तः॒ । ज॒नि॒तः॒", "प्र॒य॒न्त॒र्ज॒नि॒तः॒", None),
+        ("उ॒प॒ऽप्र॒यन्तः॑ । अ॒ध्व॒रम्", "उ॒प॒प्र॒यन्तो॑अध्व॒रम्", None),
         ("ब्रा॒ह्म॒णः । अ॒स्य॒ । मुख॑म्", "ब्रा॒ह्म॒णो॑ऽस्य॒मुख॑म्", "RV-SK-VOW-06"),
         ("दि॒वः । पु॒त्रः", "दि॒वस्पु॒त्रः", "RV-SK-CON-15"),
         ("प्र । नो॒नु॒मः॒", "प्रणो॑नुमः", "RV-SK-RTR-02"),
@@ -199,13 +206,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115574, changed=58628,
-    half_letters=15781, half_svara=15294, join_letters=115009, join_svara=114426,
-    base_letters=57495, base_svara=56946, changed_letters=58163, changed_svara=57589,
+    halves=16438, joins=115574, changed=58615,
+    half_letters=15828, half_svara=15339, join_letters=115053, join_svara=114473,
+    base_letters=57505, base_svara=56959, changed_letters=58192, changed_svara=57620,
 )
-# without the owner's 302 svara and 258 letter corrections, which rest on the saṃhitā
+# without the owner's 302 svara and 300 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
     changed=58802,
-    half_letters=15525, half_svara=14753, join_letters=114810, join_svara=113888,
-    base_letters=57449, base_svara=56772, changed_letters=58154, changed_svara=57252,
+    half_letters=15530, half_svara=14758, join_letters=114818, join_svara=113897,
+    base_letters=57449, base_svara=56772, changed_letters=58162, changed_svara=57261,
 )
