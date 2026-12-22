@@ -158,6 +158,23 @@ def test_holdout_is_guarded(capsys, monkeypatch, tmp_path):
     assert "already" in exam.holdout_closed()
 
 
+def test_holdout_report_rehearsal(monkeypatch, tmp_path):
+    """The one real run must not fail halfway, so it is tried here with a stand-in for the scoring."""
+    asked = []
+
+    def run(path, mandalas, svara_fixes=True, exceptions=True, o_list=True):
+        asked.append((mandalas, exceptions, o_list))
+        return dict.fromkeys(SCORES, 1), []
+
+    monkeypatch.setattr(exam, "run", run)
+    monkeypatch.setattr(exam, "holdout_closed", lambda: "")
+    monkeypatch.setattr(exam, "OPENED", tmp_path / "holdout.txt")
+    exam.main(["none.csv", "--holdout", "--mismatches", str(tmp_path / "m.tsv")])
+    assert asked == [({4, 8}, True, True), ({4, 8}, True, False), ({4, 8}, False, True)]
+    text = exam.OPENED.read_text(encoding="utf-8")
+    assert "optimistic" in text and text.count("half_letters") == 3
+
+
 def test_exam_counts_what_the_engine_cannot_handle():
     good = pada_words("अ॒ग्निम् । ई॒ळे॒ ॥")[0]
     bad = [good[0], good[1]._replace(first="ई॒ळे॒,")]

@@ -165,19 +165,25 @@ def halves(path, mandalas, svara_fixes=True):
 
 
 def _score_mandala(job):
-    path, mandala, svara_fixes, exceptions = job
+    path, mandala, svara_fixes, exceptions, o_list = job
     if not exceptions:
         without_exceptions()  # in this worker process only
+    if not o_list:
+        from . import sandhi
+
+        sandhi.WITH_U.clear()
     return score(halves(path, {mandala}, svara_fixes))
 
 
-def run(path, mandalas, svara_fixes=True, exceptions=True):
-    """score() for these maṇḍalas, one process for each, at most four at a time."""
+def run(path, mandalas, svara_fixes=True, exceptions=True, o_list=True):
+    """score() for these maṇḍalas, one process for each, at most four at a time.
+
+    o_list: use sandhi.WITH_U, the words in ओ that are not vocatives. The project chose them itself."""
     from concurrent.futures import ProcessPoolExecutor
 
     total, wrong = {}, []
     with ProcessPoolExecutor(4) as pool:
-        for n, w in pool.map(_score_mandala, [(path, m, svara_fixes, exceptions) for m in sorted(mandalas)]):
+        for n, w in pool.map(_score_mandala, [(path, m, svara_fixes, exceptions, o_list) for m in sorted(mandalas)]):
             total = {k: total.get(k, 0) + v for k, v in n.items()}
             wrong += w
     return total, wrong
@@ -203,6 +209,11 @@ def holdout_closed():
     return ""
 
 
+NOTE = """Hold-out: maṇḍalas 4 and 8, opened once. This is the score to quote. The development scores are
+optimistic, because rules and lists were improved by looking at the development mismatches.
+"""
+
+
 def report(n):
     lines = ""
     for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
@@ -221,17 +232,20 @@ def main(argv=None):
     p.add_argument("--holdout", action="store_true", help="only once, after the tag holdout-ready")
     p.add_argument("--as-typed", action="store_true", help="without the svara and letter corrections found through the saṃhitā")
     p.add_argument("--no-exceptions", action="store_true", help="without the word lists")
+    p.add_argument("--no-o-list", action="store_true", help="without the project's own list of words in ओ (docs/rules.md)")
     args = p.parse_args(argv)
     if args.holdout:
         if holdout_closed():
             p.error(holdout_closed())
-        if not args.mismatches or args.no_exceptions:
-            p.error("--holdout needs --mismatches, and gives the score without exceptions by itself")
+        if not args.mismatches or args.no_exceptions or args.no_o_list:
+            p.error("--holdout needs --mismatches, and gives the scores without lists by itself")
         OPENED.write_text("opened\n", encoding="utf-8", newline="\n")
     mandalas = HOLDOUT if args.holdout else DEVELOPMENT
-    n, wrong = run(args.csv, mandalas, not args.as_typed, not args.no_exceptions)
+    n, wrong = run(args.csv, mandalas, not args.as_typed, not args.no_exceptions, not args.no_o_list)
     text = report(n)
     if args.holdout:
+        text = NOTE + text
+        text += "without the list of words in ओ\n" + report(run(args.csv, mandalas, not args.as_typed, o_list=False)[0])
         text += "without exceptions\n" + report(run(args.csv, mandalas, not args.as_typed, False)[0])
         OPENED.write_text(text, encoding="utf-8", newline="\n")
     print(text, end="")
