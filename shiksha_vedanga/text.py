@@ -49,6 +49,7 @@ def clean(text):
     fix("\uf11f", "ऽ", "private-use character read as ऽ")
     fix("\uf130", "ः", "private-use character read as visarga")  # RV 7.97.8 सखायः
     fix("़", "", "nukta dropped")
+    fix("(र्)?ॠ(?=[॒॑]|[क-ह])", "र्ऋ", "ॠ typed for र्ऋ")  # no word begins with ॠ
     fix(":", "ः", None)
     fix(r"\s+", " ", None)
     fix(f" ([{SVARA}])", r"\1 ", "svara sign after a space moved back")

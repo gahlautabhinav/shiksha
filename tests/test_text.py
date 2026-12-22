@@ -159,6 +159,7 @@ ISSUES = {
     "space beside ऽ removed": 4,
     "ऽ before इति dropped": 1,
     "nukta dropped": 1,
+    "ॠ typed for र्ऋ": 54,
     "digit without a svara sign": 5,
     "row holds 2 mantras; kept number 1": 2,
     "row holds 2 mantras; kept number 2": 2,

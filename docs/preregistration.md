@@ -162,3 +162,6 @@ These documents were written with an AI assistant (Claude). It read the page ima
 | 2026-12-22 | Three more print slips added to `docs/rules.md`, part 3 (pp. 796, 804, 806) | Found while typing the pages, before any join rule was written |
 | 2026-12-22 | SAT p. 802 is not typed yet. It is to be typed in P3, for its joins only | It speaks two mantras wheel by wheel; the engine speaks step by step (`docs/rules.md`, part 1) |
 | 2026-12-22 | Hold-out opened for characters only, as allowed: one unknown private-use character, U+F131, in the saṃhitā and one comma in the padapāṭha (both reported, left in place) | No other output on the hold-out was looked at |
+| 2026-12-22 | Encoding slip added: ॠ typed for र्ऋ, 54 texts in the development part, for example RV 1.117.5 | The loader repairs and reports it |
+| 2026-12-22 | First development scores, with the general rules and the visarga lists only: joins 96.52% letters, 95.66% with svara; half-verses 75.64% and 71.84%. Baseline of unchanged words 49.69% and 49.10%. Joins that need a change 93.41% and 91.76% | Record. Targets unchanged, hold-out not opened |
+| 2026-12-22 | The general join rules were coded from the scanned text before their wording was checked on the page images, against the rule in `docs/rules.md` | To be made good before the tag `holdout-ready` |
