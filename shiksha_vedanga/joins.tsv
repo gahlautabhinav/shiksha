@@ -91,14 +91,14 @@
 5.28	keep-s-c	aprAmi					
 5.28	keep-s-c	carzaRi					
 5.28	keep-s-c	svaBizwi					
-5.29	keep-s-c	aBisatvA	whole				
-5.29	keep-s-c	rayisTAnaH	whole				
-5.29	keep-s-c	yAsisIzWAH	whole				
-5.29	keep-s-c	sisakzi	whole				
-5.29	keep-s-c	tistire	whole				
-5.29	keep-s-c	tistirARA	whole				
-5.29	keep-s-c	sisice	whole				
-5.29	keep-s-c	sisicuH	whole				
+5.29	plain-s	aBisatvA					
+5.29	plain-s	rayisTAnaH					
+5.29	plain-s	yAsisIzWAH					
+5.29	plain-s	sisakzi					
+5.29	plain-s	tistire					
+5.29	plain-s	tistirARA					
+5.29	plain-s	sisice					
+5.29	plain-s	sisicuH					
 5.32	t		tvA				
 5.32	t		te				
 5.33	t	agniH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*				
@@ -355,9 +355,6 @@
 4.49	sib	duhaH	pad.*				
 4.49	sib	mAtuH	pad.*				
 4.49	sib	iLaH	pad.*				
-4.50	nosib	pUrvaH				compound	
-4.50	nosib	puraH				compound	
-4.50	nosib	pUH				compound	
 4.51	nosib	somaH					
 4.51	nosib	bfhataH					
 4.51	nosib	pUrvyaH		asya			

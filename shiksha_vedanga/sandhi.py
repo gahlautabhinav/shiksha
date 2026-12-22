@@ -36,8 +36,8 @@ RHOTIC = set(
     "spaH sasvaH ahaH sanutaH sabaH asvAH".split()
 )
 # a word fused with the particle u: its o is pragṛhya in the saṃhitā too, unlike the o of a
-# vocative (RPr 1.68-70, 2.52-53)
-WITH_U = set("o mo no pro upo uto aTo so co eto ezo yo kvo apo imo iho evo daSo catto".split())
+# vocative (RPr 1.68-70, 2.52-53). The words are collected from the development part by their meaning.
+WITH_U = set("o mo no pro upo uto aTo so co eto ezo yo kvo apo imo iho evo daSo catto kaTo tapo avizwo janizwo aryamo tatro".split())
 
 
 KEEP_R = {"svaH", "DUH", "pUH"}  # 4.39: r before a voiceless consonant too, in compounds
@@ -133,9 +133,11 @@ def _form(tokens):
     whole = _letters(tokens)
     out = Joined()
     out.apart = bool(listed("apart", [whole], [""]))
+    out.plain = bool(listed("plain-s", [whole], [""]))
     for i, p in enumerate(parts):
         name = _letters(p)
-        _inside(p)
+        if not out.plain:
+            _inside(p)
         first = p is not parts[-1]  # 1.95: in a first member the accent does not matter
         rhotic = is_rhotic(p, name) or (first and name in ("antaH", "svaH", "vaDaH", "ahaH", "UDaH"))
         rhotic = rhotic and not (i and name == "svaH")  # 1.94
@@ -149,8 +151,6 @@ def _form(tokens):
 
 def _inside(part):
     """Changes inside an undivided word, or inside one member of a compound."""
-    if re.match("sisakzi|sisic|tistir", _letters(part)):  # 5.29
-        return
     changed = False
     for i in range(1, len(part) - 1):
         a, b, c = part[i - 1][0], part[i][0], part[i + 1][0]
@@ -210,6 +210,8 @@ def _external_s(left, right, new, before, following=""):
 def _retroflex_n(tokens, start, first, undivided=False):
     """5.40-43: n in a later member of a compound, after ṛ r ṣ in the word. 5.47: not joined to y or a stop."""
     name, rest = _letters(first), _letters(tokens[start:])
+    if re.match("karmani[zH]|dIrGanITe|.*hinomi$", _letters(tokens)):  # 5.48, 5.50
+        return
     if not undivided:
         if re.match("nir[nR]ij", rest):
             start += 1
@@ -254,7 +256,7 @@ def _absorbs_inside(left, right, following=""):
     # light a + light syllable; 2.35: it begins with y or v; 2.36: with any consonant, after -आवः
     if not re.match(("a[^aAiIuUfFxeEoOMH]" if left.endswith("AvaH") else "a[yv]") + "[aiuf]", right):
         return False
-    if len(right) == 3 and (right[2] in "iuf" and following[:1] in VOWELS):  # its vowel becomes a semivowel
+    if len(right) == 3 and right[2] in "aiuf" and following[:1] in VOWELS:  # its vowel is joined to the next
         return False
     return re.match("[^aAiIuUfFxeEoOMH]?([aAiIuUfFxeEoO]|$)", right[3:] + following) is not None
 
@@ -290,6 +292,7 @@ class Joined:
 
     # `_join` changes the end of self.tokens and the start of `new`.
     # It returns 1 when the first vowel of the new word is now inside the old last token.
+    plain = False  # 5.29: a word whose s does not change
     before, after = [], []  # padapāṭha letters of the words around this join
     left_start = right_end = False
     mantra = ""
@@ -316,7 +319,7 @@ class Joined:
                     rules.append("RV-SK-RTR-02")
         if not out or not new:
             return 0
-        if compound and new[0][0] == "s" and out[-1][0] in NAMIN | {"H", "A"} and _retroflex_s(out, new, left.rhotic):
+        if compound and not self.plain and new[0][0] == "s" and out[-1][0] in NAMIN | {"H", "A"} and _retroflex_s(out, new, left.rhotic):
             rules.append("RV-SK-RTR-01")
             if out[-1][0] == "H" and left.whole not in KEEP_R:
                 out[-1][0] = "z"
@@ -448,7 +451,7 @@ class Joined:
             left = left._replace(rhotic=b != "r" and not re.match("aruzAs|atfRat|mahI", word))
         if left.whole in ("vaH", "avaH", "AvaH") and {"vi", "apa"} & set(self.pada[:-1]):  # 1.99-100
             word = "".join(self.after[:1])
-            left = left._replace(rhotic=not re.match("paTyA|maGonI|divi|cakzasA|made|pUrvaH|arcizA|atItfzAma", word))
+            left = left._replace(rhotic=not re.fullmatch("paTyA|maGonI|divi.*|cakzasA|made|pUrvaH.*|arcizA|atItfzAma", word))
         if self._listed("keep-H"):
             return 0
         if self._listed("to-r", rules, "RV-SK-CON-06"):

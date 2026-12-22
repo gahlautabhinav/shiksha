@@ -77,6 +77,10 @@ def test_visarga_from_r_is_known():
         ("वः॒ । च॒कृ॒म । भूरि॑", "व॒श्च॒कृ॒माभूरि॑", "RV-SK-LEN-01"),
         # 5.8, 5.12, 1.99 with its exceptions in 1.100, 1.96, all from Uvaṭa's examples
         ("ते । सु । नः॒ । म॒रुतः॑", "तेषुणो॑म॒रुतः॑", "RV-SK-RTR-01"),
+        # 5.29, 5.48, 5.50
+        ("अ॒भिऽस॑त्वा", "अ॒भिस॑त्वा", ""),
+        ("दी॒र्घऽनी॑थे", "दी॒र्घनी॑थे", ""),
+        ("प॒रि॒ऽहि॒नोमि॑", "प॒रि॒हि॒नोमि॑", ""),
         ("आपः॑ । हि । स्थ", "आपो॒हिष्ठ", "RV-SK-RTR-01"),
         ("वि । वः॒ । उ॒षसा॑", "विव॑रु॒षसा॑", "RV-SK-CON-06"),
         ("वि । वः॒ । मदे॑", "विवो॒मदे॑", "RV-SK-CON-06"),
@@ -119,6 +123,8 @@ def test_every_listed_rule_names_its_sutra():
     entries += [r[0] for rules in RULES.values() for r in rules]
     assert len(entries) > 1300
     assert all(s.split(".")[0] in "1245789" and s.split(".")[1].isdigit() for s in entries)
+    places = {r[5] for rules in RULES.values() for r in rules}
+    assert places <= {"", "any", "in", "start", "left-start", "right-end", "start-or-end"}
 
 
 def test_exam_notices_a_wrong_join():
@@ -130,10 +136,33 @@ def test_exam_notices_a_wrong_join():
 
 
 def test_holdout_is_guarded(capsys, monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)  # no tag here
+    git = {"rev-parse --verify": "", "rev-parse HEAD": "abc", "status --porcelain": ""}
+    monkeypatch.setattr(exam, "_git", lambda *args: git[" ".join(args[:2])])
+    monkeypatch.setattr(exam, "OPENED", tmp_path / "holdout.txt")
     with pytest.raises(SystemExit):
         exam.main(["none.csv", "--holdout"])
     assert "stays closed" in capsys.readouterr().err
+    git["rev-parse --verify"] = "abd"
+    assert "not exactly" in exam.holdout_closed()
+    git["rev-parse --verify"] = "abc"
+    assert exam.holdout_closed() == ""
+    exam.OPENED.write_text("opened")
+    assert "already" in exam.holdout_closed()
+
+
+def test_exam_counts_what_the_engine_cannot_handle():
+    good = pada_words("अ॒ग्निम् । ई॒ळे॒ ॥")[0]
+    bad = [good[0], good[1]._replace(first="ई॒ळे॒,")]
+    n, wrong = exam.score([("1/1", bad, "अ॒ग्निमी॑ळे", [bad]), ("1/2", good, "अ॒ग्निमी॑ळे", [good])])
+    assert (n["halves"], n["half_letters"], n["joins"], n["join_letters"]) == (2, 1, 2, 1)
+    assert wrong[0][0] == "1/1" and "ValueError" in wrong[0][6]
+
+
+def test_exam_ignores_the_nasal_sign_only_for_final_m():
+    m, n = (samhita(pada_words(p + " ॥")[0]) for p in ("तम् । दे॒वम्", "तान् । दे॒वान्"))
+    assert exam.compare(m, "तन्दे॒वम्")[0] and exam.compare(m, "तंदे॒वम्")[0]
+    assert exam.compare(n, "तान्दे॒वान्")[0] and not exam.compare(n, "तांदे॒वान्")[0]
+    assert not exam.compare(m, "तंदे॒वम्\uf131")[0]
 
 
 @pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
@@ -145,12 +174,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=15586, half_svara=15109,
-    joins=115574, join_letters=114852, join_svara=114253,
-    base_letters=57518, base_svara=56967,
-    changed=58607, changed_letters=58021, changed_svara=57443,
+    halves=16438, joins=115574, changed=58636,
+    half_letters=15509, half_svara=15035, join_letters=114815, join_svara=114216,
+    base_letters=57489, base_svara=56938, changed_letters=58013, changed_svara=57435,
 )
 # without the owner's 302 svara and 107 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    half_letters=15481, half_svara=14708, join_letters=114768, join_svara=113842, base_letters=57475, base_svara=56798, changed=58776, changed_letters=58106, changed_svara=57201,
+    changed=58804,
+    half_letters=15405, half_svara=14637, join_letters=114732, join_svara=113806,
+    base_letters=57447, base_svara=56770, changed_letters=58098, changed_svara=57193,
 )

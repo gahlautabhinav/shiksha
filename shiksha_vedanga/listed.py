@@ -3,7 +3,7 @@
 Kinds: abs, noabs (अ absorbed or not); hiatus, hiatus~ (vowels stay apart; ~ nasalized);
 contract (सः joined as स); unite (joined in spite of the rules for hiatus); hiatus-l (hiatus, the
 left vowel lengthened); apart (a compound whose members do not join); word (letters of one word
-changed, old>new); r, no-r, to-r, to-o, keep-H (irregular visarga); long
+changed, old>new); plain-s (no ṣatva inside the word); r, no-r, to-r, to-o, keep-H (irregular visarga); long
 (first vowel of the right word lengthened); sib, nosib (visarga to s or ṣ before k and p); drop-n, n-r, n-s, n-H, keep-n, keep-n-s (final n); drop-m; s, keep-s, keep-s-c
 (ṣatva, -c in compounds); t, keep-t (visarga to ṣ before t); n, keep-n-n (ṇatva).
 """

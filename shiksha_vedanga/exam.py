@@ -1,6 +1,8 @@
 """Rebuild exam (docs/preregistration.md, test 2): padapāṭha joined and compared with the saṃhitā."""
 from difflib import SequenceMatcher
+from pathlib import Path
 import re
+import subprocess
 
 from .join import render
 from .sandhi import VOWELS, Joined, samhita, word_forms
@@ -10,8 +12,8 @@ CLASS = dict(zip("kKgGcCjJwWqQtTdDpPbB", "NNNNYYYYRRRRnnnnmmmm"))
 _FINAL = "MH~"
 
 
-def units(text):
-    """[letter, svara marks] for each letter; the marks stand with their vowel."""
+def _split(text):
+    """units(), each nasal as written. An unknown character stays, so that it cannot match."""
     out, vowel = [], None
     for ch in text:
         if ch in _CONSONANTS:
@@ -29,6 +31,14 @@ def units(text):
             vowel[1] += ch
         elif _OTHER.get(ch):
             out.append([_OTHER[ch], ""])
+        elif ch not in " ऽ।॥॒॑१३":
+            out.append([ch, ""])
+    return out
+
+
+def units(text):
+    """[letter, svara marks] for each letter; the marks stand with their vowel."""
+    out = _split(text)
     for u, following in zip(out, out[1:]):  # difference 3: one sign for the nasal before a stop
         if u[0] in "NYRnm" and CLASS.get(following[0]) == u[0]:
             u[0] = "M"
@@ -56,6 +66,16 @@ def compare(joined, target):
     """Per half-verse: (whole letters, whole with svara, [(letters ok, svara ok)] per join)."""
     mine, theirs = units(render(joined.tokens)), units(target)
     a, b = [u[0] for u in mine], [u[0] for u in theirs]
+    # difference 3 holds only for a word-final म्; every other nasal must be written the same way
+    raw, target_raw = _split(render(joined.tokens)), _split(target)
+    final = {start - 1 for start, merged, _ in joined.joins if not merged}
+
+    def same_nasals(lo, hi, shift):
+        return all(
+            raw[i][0] == target_raw[i + shift][0] or (i in final and raw[i][0] in "Mm") for i in range(lo, hi)
+        )
+
+    whole = a == b and same_nasals(0, len(a), 0)
     if a == b:
         blocks = [(0, 0, len(a))]
     else:
@@ -63,9 +83,10 @@ def compare(joined, target):
     result = []
     for lo, hi in spans(mine, joined.joins):
         block = next((k for k in blocks if k[0] <= lo and hi <= k[0] + k[2]), None)
+        block = block if block and same_nasals(lo, hi, block[1] - block[0]) else None
         svara = block and mine[lo:hi] == theirs[block[1] + lo - block[0] : block[1] + hi - block[0]]
         result.append((bool(block), bool(svara)))
-    return a == b, mine == theirs, result
+    return whole, whole and mine == theirs, result
 
 
 def unchanged(words):
@@ -87,9 +108,16 @@ def score(halves):
         "changed changed_letters changed_svara".split(), 0)
     wrong = []
     for id, words, target, stanza in halves:
-        joined = samhita(words, mantra=id, stanza=stanza)
-        letters, svara, joins = compare(joined, target)
-        base = compare(unchanged(words), target)[2]
+        try:
+            joined = samhita(words, mantra=id, stanza=stanza)
+            letters, svara, joins = compare(joined, target)
+            base = compare(unchanged(words), target)[2]
+        except Exception as error:  # a half-verse the engine cannot handle counts as wrong throughout
+            lost = max(len(words) - 1, 0)
+            for name, k in (("halves", 1), ("joins", lost), ("changed", lost)):
+                n[name] += k
+            wrong.append((id, -2, False, "", "", [], f"{type(error).__name__}: {error}", target))
+            continue
         n["halves"] += 1
         n["half_letters"] += letters
         n["half_svara"] += svara
@@ -110,6 +138,21 @@ def score(halves):
     return n, wrong
 
 
+def without_exceptions():
+    """Empty the word lists, for the score without exceptions. Returns how many entries went.
+
+    A few single words named inside the functions of sandhi.py stay (docs/rules.md)."""
+    from . import lengthen, listed, sandhi
+
+    n = sum(map(len, listed.RULES.values())) + sum(map(len, lengthen.TABLE.values()))
+    n += len(sandhi.RHOTIC) + len(sandhi.WITH_U) + len(sandhi.KEEP_R) + len(lengthen.UNACCENTED)
+    for table in (listed.RULES, lengthen.TABLE, lengthen.TABLE_P, lengthen.FIRST, lengthen.MEMBERS):
+        table.clear()
+    for words in (sandhi.RHOTIC, sandhi.WITH_U, sandhi.KEEP_R, lengthen.UNACCENTED):
+        words.clear()
+    return n
+
+
 DEVELOPMENT, HOLDOUT = {1, 2, 3, 5, 6, 7, 9, 10}, {4, 8}
 
 
@@ -122,41 +165,76 @@ def halves(path, mandalas, svara_fixes=True):
 
 
 def _score_mandala(job):
-    path, mandala, svara_fixes = job
+    path, mandala, svara_fixes, exceptions = job
+    if not exceptions:
+        without_exceptions()  # in this worker process only
     return score(halves(path, {mandala}, svara_fixes))
 
 
-def run(path, mandalas, svara_fixes=True):
+def run(path, mandalas, svara_fixes=True, exceptions=True):
     """score() for these maṇḍalas, one process for each, at most four at a time."""
     from concurrent.futures import ProcessPoolExecutor
 
     total, wrong = {}, []
     with ProcessPoolExecutor(4) as pool:
-        for n, w in pool.map(_score_mandala, [(path, m, svara_fixes) for m in sorted(mandalas)]):
+        for n, w in pool.map(_score_mandala, [(path, m, svara_fixes, exceptions) for m in sorted(mandalas)]):
             total = {k: total.get(k, 0) + v for k, v in n.items()}
             wrong += w
     return total, wrong
 
 
+ROOT = Path(__file__).resolve().parent.parent
+OPENED = ROOT / "docs" / "holdout.txt"  # written when the hold-out is opened; it is opened once
+
+
+def _git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout.strip()
+
+
+def holdout_closed():
+    """Why the hold-out may not be opened now, or ""."""
+    tag = _git("rev-parse", "--verify", "--quiet", "holdout-ready^{commit}")
+    if not tag:
+        return "the hold-out stays closed until the tag holdout-ready exists"
+    if tag != _git("rev-parse", "HEAD") or _git("status", "--porcelain"):
+        return "the code is not exactly the one tagged holdout-ready"
+    if OPENED.exists():
+        return f"the hold-out has been opened already: see {OPENED.name}"
+    return ""
+
+
+def report(n):
+    lines = ""
+    for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
+        for kind in ("letters", "svara"):
+            k = n[f"{name}_{kind}"]
+            lines += f"{name}_{kind:8} {k:7} / {n[total]}  {100 * k / n[total]:.2f}%\n"
+    return lines
+
+
 def main(argv=None):
     import argparse
-    import subprocess
 
     p = argparse.ArgumentParser(description="Rebuild exam on the development part.")
     p.add_argument("csv")
     p.add_argument("--mismatches", help="write every mismatch to this TSV file")
     p.add_argument("--holdout", action="store_true", help="only once, after the tag holdout-ready")
     p.add_argument("--as-typed", action="store_true", help="without the svara and letter corrections found through the saṃhitā")
+    p.add_argument("--no-exceptions", action="store_true", help="without the word lists")
     args = p.parse_args(argv)
-    if args.holdout and not subprocess.run(
-        ["git", "tag", "--list", "holdout-ready"], capture_output=True, text=True
-    ).stdout.strip():
-        p.error("the hold-out stays closed until the tag holdout-ready exists")
-    n, wrong = run(args.csv, HOLDOUT if args.holdout else DEVELOPMENT, not args.as_typed)
-    for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
-        for kind in ("letters", "svara"):
-            k = n[f"{name}_{kind}"]
-            print(f"{name}_{kind:8} {k:7} / {n[total]}  {100 * k / n[total]:.2f}%")
+    if args.holdout:
+        if holdout_closed():
+            p.error(holdout_closed())
+        if not args.mismatches or args.no_exceptions:
+            p.error("--holdout needs --mismatches, and gives the score without exceptions by itself")
+        OPENED.write_text("opened\n", encoding="utf-8", newline="\n")
+    mandalas = HOLDOUT if args.holdout else DEVELOPMENT
+    n, wrong = run(args.csv, mandalas, not args.as_typed, not args.no_exceptions)
+    text = report(n)
+    if args.holdout:
+        text += "without exceptions\n" + report(run(args.csv, mandalas, not args.as_typed, False)[0])
+        OPENED.write_text(text, encoding="utf-8", newline="\n")
+    print(text, end="")
     if args.mismatches:
         with open(args.mismatches, "w", encoding="utf-8", newline="\n") as f:
             f.write("half\tjoin\tletters_ok\tleft\tright\trules\tengine\tsamhita\n")
