@@ -15,3 +15,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .hypothesis/
+
+# prompt files for other AI tools: local only
+AGENTS.md
+GEMINI.md
+handoff/
