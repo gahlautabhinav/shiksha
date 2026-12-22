@@ -52,10 +52,13 @@ def _fits(entry, before, after, mantra=""):
     follow, prev = entry.next.split(), entry.prev
     if entry.sutra == "7.14":  # सु that becomes स्व्, also as the first member of a compound
         return bool(after) and (re.match("su[aAiIeEoO]", after[0]) is not None or after[0] == "su" and _glide(after))
-    if follow and after[: len(follow)] != follow:
+    if follow == ["!d"]:  # 9.47: the next word has no द
+        if after and "d" in after[0]:
+            return False
+    elif follow and after[: len(follow)] != follow:
         return False
-    if prev == "1":  # 8.16: after a word of one syllable
-        return bool(before) and sum(c in VOWELS for c in before[-1]) == 1
+    if prev in ("1", "2"):  # 8.16, 8.42: after a word of one syllable, of two
+        return bool(before) and sum(c in VOWELS for c in before[-1]) == int(prev)
     return not prev or before[-1:] == [prev]
 
 
@@ -102,7 +105,8 @@ def lengthens_final(word, before, after, place, light_next, single, absolutive=F
         return False
     if after[0] == "naH" and place.size == 8 and not light_next:  # 8.39 has no naḥ
         return False
-    if _find("m", word, before, after):  # 8.41-47
+    limit = {"": True, "8th": 8 in place.last, "12": place.size == 12}  # 8.41, 8.43
+    if any(limit[e.extra] for e in _find("m", word, before, after)):  # 8.41-47
         return False
     wanted = (6,) if place.size == 8 else (8, 10)  # 8.36-39
     return any(n in wanted for n in place.last)

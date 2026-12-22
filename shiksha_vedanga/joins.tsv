@@ -1,616 +1,690 @@
-# Ṛgveda-Prātiśākhya, paṭalas 2, 4 and 5: listed joins. Letters are SLP1; left and right are regular
-# expressions for whole padapāṭha words, empty for any word. The kinds are explained in listed.py.
-# sutra	kind	left	right	previous	next	place
-5.3	s	su	saH			
-5.3	s	UtI	saH			
-5.3	s	nakiH	saH			
-5.3	s	svEH	saH			
-5.3	s	vi	saH			
-5.3	s	uru	saH			
-5.3	s	nahi	saH			
-5.3	s	aBi	saH			
-5.3	s	ni	saH			
-5.3	s	hi	saH			
-5.12	s	.*[iIuUfFoEO]H?	sitAm			
-5.12	s	.*[iIuUfFoEO]H?	saDasTAt			
-5.12	s	.*[iIuUfFoEO]H?	stanihi			
-5.12	s	.*[iIuUfFoEO]H?	stavAma			
-5.12	s	.*[iIuUfFoEO]H?	stave			
-5.12	s	.*[iIuUfFoEO]H?	stuvanti			
-5.12	s	.*[iIuUfFoEO]H?	stuhi			
-5.12	s	.*[iIuUfFoEO]H?	sIm			
-5.12	s	.*[iIuUfFoEO]H?	stutaH			
-5.12	s	.*[iIuUfFoEO]H?	sAhi			
-5.12	s	.*[iIuUfFoEO]H?	staH			
-5.12	s	.*[iIuUfFoEO]H?	stup			
-5.12	s	.*[iIuUfFoEO]H?	satsi			
-5.12	s	.*[iIuUfFoEO]H?	satsat			
-5.12	s	.*[iIuUfFoEO]H?	svani			
-5.12	s	.*[iIuUfFoEO]H?	stoBa.*			
-5.13	s	ni|pari	svaM?[YcCjJ].*			
-5.13	s	ni|pari	siM?[YcCjJ].*			
-5.14	s	ni|pari	sed[aAiIuUfFeEoO].*			
-5.14	s	ni|pari	sad[aAiIuUfFeEoO].*			
-5.14	s	ni|pari	sId[aAiIuUfFeEoO].*			
-5.15	s	ni|pari	seDa.*			
-5.15	s	ni|pari	svApaya.*			
-5.15	s	ni|pari	sasvaje.*			
-5.15	s	ni|pari	sasvajAte.*			
-5.15	s	ni|pari	sasAda.*			
-5.16	s	pari	santam			
-5.16	s	pari	santaH			
-5.16	s	pari	santi		pUrvIH	
-5.16	s	pari	sTuH			
-5.16	s	pari	sTAH			
-5.16	s	pari	sTAt			
-5.17	s	hi	siYca			
-5.17	s	tu	siYca			
-5.17	s	rajaHsu	sIdan			
-5.17	s	itA	siYcata			
-5.17	s	aBi	sataH			
-5.17	s	kimu	svit			
-5.17	s	sUriBiH	syAma			
-5.17	s	divi	santu			
-5.17	s	ke	sTa			
-5.17	s	prati	sPura			
-5.17	s	trI	saDasTA			
-5.17	s	kamu	svit			
-5.18	s	u	suvAnaH			
-5.18	s	divi	san			
-5.18	s	sUriBiH	syAm			
-5.18	s	fcCanti	sma			
-5.18	s	nU	sTiram			
-5.18	s	vaMsu	sIdati			
-5.18	s	vahizWo	yaSasA			
-5.18	s	mahI	sA			
-5.18	s	vi	sA			
-5.18	s	BUyAma	su			
-5.18	s	yati	sTana			
-5.19	keep-s	vAjI	stutaH			
-5.19	keep-s	vahanti	sIm			
-5.19	keep-s	patiH	syAm			
-5.19	keep-s	ditsasi	stutaH			
-5.19	keep-s	SruDi	su			
-5.19	keep-s	triH	sma			
-5.19	keep-s	stuhi	stuhi			
-5.27	keep-s-c		sahasra.*			
-5.27	keep-s-c		sanitA.*			
-5.27	keep-s-c		sTAtrA.*			
-5.27	keep-s-c		sAvitra.*			
-5.27	keep-s-c		sUvarI.*			
-5.27	keep-s-c		snuze.*			
-5.27	keep-s-c		samudra.*			
-5.27	keep-s-c		sadfSA.*			
-5.27	keep-s-c		sAre.*			
-5.27	keep-s-c		sAyaka.*			
-5.27	keep-s-c		sADanI.*			
-5.27	keep-s-c		saha.*			
-5.27	keep-s-c		sanita.*			
-5.27	keep-s-c		spazwa.*			
-5.27	keep-s-c		saKAya.*			
-5.27	keep-s-c		saptE.*			
-5.27	keep-s-c		sAnu.*			
-5.28	keep-s-c	sute				
-5.28	keep-s-c	some				
-5.28	keep-s-c	vakzaRe				
-5.28	keep-s-c	aprAmi				
-5.28	keep-s-c	carzaRi				
-5.28	keep-s-c	svaBizwi				
-5.29	keep-s-c	aBisatvA	whole			
-5.29	keep-s-c	rayisTAnaH	whole			
-5.29	keep-s-c	yAsisIzWAH	whole			
-5.29	keep-s-c	sisakzi	whole			
-5.29	keep-s-c	tistire	whole			
-5.29	keep-s-c	tistirARA	whole			
-5.29	keep-s-c	sisice	whole			
-5.29	keep-s-c	sisicuH	whole			
-5.32	t		tvA			
-5.32	t		te			
-5.33	t	agniH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*			
-5.34	t	nakiH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*			
-5.35	t	nakiH	tanUzu			
-5.36	t	niH	tat			
-5.36	t	niH	tatanyuH			
-5.36	t	niH	tam			
-5.36	t	niH	tOgryam			
-5.37	t	pAyuBiH	tvam			
-5.37	t	partfBiH	tvam			
-5.37	t	triBiH	tvam			
-5.37	t	dadiH	tvam			
-5.37	t	veH	tvam			
-5.37	t	asmayuH	tvam			
-5.37	t	SuciH	tvam			
-5.38	t	saDiH	tava			
-5.38	t	goBiH	tarema			
-5.38	t	kratuH	tam			
-5.39	keep-t	AhuH	tvA|te			
-5.39	keep-t	niHsiDvarIH	tvA|te			
-5.39	keep-t	praBoH	tvA|te			
-5.39	keep-t	vandAruH	tvA|te			
-5.39	keep-t	zazwiH	tvA|te			
-5.39	keep-t	AviH	tvA|te			
-5.39	keep-t	triH	tvA|te			
-5.39	keep-t	bAhvoH	tvA|te			
-5.57	n	pra|pari	AnIt			
-5.57	n	pra|pari	nu		syam	
-5.57	n	pra|pari	nonuvuH			
-5.57	n	pra|pari	nonumaH			
-5.57	n	pra|pari	n(ay|I|eza|ezI|inA|inI).*			
-5.58	n	purupriyA	naH			
-5.58	n	brahmA	naH			
-5.58	n	sutezu	naH			
-5.58	n	nezi	naH			
-5.58	n	indra	naH			
-5.58	n	savanezu	naH			
-5.58	n	parzi	naH			
-5.58	n	svaH	naH			
-5.58	n	aryamA	naH			
-5.58	n	pra	naH			
-5.58	n	uru	naH			
-5.58	n	pari	naH			
-5.59	keep-n-n		naH		muYcatam	
-5.59	keep-n-n		naH		mitrAya	
-5.59	keep-n-n		naH		rAyA	
-5.59	keep-n-n		naH		pUzA	
-5.59	keep-n-n		naH		gaDi	
-5.59	keep-n-n		naH		avizat	
-5.59	keep-n-n		naH		navyeBiH	
-5.59	keep-n-n		naH		vAjAn	
-5.59	keep-n-n		naH		kfRota	
-5.59	keep-n-n		naH		naya prataram	
-5.60	n	indra	enAH			
-5.60	n	indra	enam			
-5.60	n	parA	nudasva			
-5.60	n	Sakra	enam			
-2.38	abs	vaH		A		
-2.38	abs	vaH		na		
-2.38	abs	vaH		pra		
-2.38	abs	vaH		kaH		
-2.38	abs	vaH		citraH		
-2.38	abs	vaH		savitA		
-2.38	abs	vaH		eva		
-2.40	abs		adAt			
-2.40	abs		avaraH			
-2.40	abs		ajanayanta			
-2.40	abs		avyatyE			
-2.40	abs		aBet			
-2.40	abs	ayaH	apAzwiH			
-2.40	abs		avantu			
-2.40	abs		asuzuktam			
-2.40	abs		avIratA			
-2.40	abs		amataye			
-2.40	abs		anaSAmahE			
-2.40	abs		ava		tvA	
-2.40	abs		avIrate			
-2.40	abs		avAMsi			
-2.40	abs		avaH			
-2.40	abs		araTAH			
-2.41	abs	vAsaHvAyaH				
-2.41	abs	aBiBuve				
-2.41	abs	kavazyaH				
-2.41	abs	samkrandanaH				
-2.41	abs	DIjavanaH				
-2.41	abs	svaDAvaH				
-2.41	abs	utsAdataH				
-2.41	abs	ftavaH				
-2.41	abs	sagarByaH				
-2.41	abs	hiraRyaSfNgaH				
-2.42	abs	ye	arAH			
-2.42	abs	rAyaH	aDa			
-2.42	abs	me	aDAyi			
-2.42	abs	naH	ahiH			
-2.42	abs	agne	aBidAsati			
-2.42	abs	jAyamAnaH	aBavaH			
-2.42	abs	agne	ayam			
-2.42	abs	vftaH	apaH			
-2.42	abs	ahaH	atipiprati			
-2.43	abs	jamBayantaH	ahim			
-2.43	abs	yavase	avizyan			
-2.43	abs	vayune	ajanizwa			
-2.43	abs	vftrahatye	avIH			
-2.43	abs	samare	atamAnAH			
-2.43	abs	marutaH	amadan			
-2.43	abs	aBitaH	anavanta			
-2.44	abs	bruvate	aDvan			
-2.44	abs	tavase	avAci			
-2.44	abs	me	arapat			
-2.44	abs	daDire	agnA			
-2.44	abs	nahuzaH	asmat			
-2.44	abs	puraH	aBinat			
-2.44	abs	te	aDAm	upa		
-2.44	abs	vahate	ayam			
-2.44	abs	yamaH	aditiH			
-2.44	abs	januzaH	ayA			
-2.44	abs	suvitaH	anu			
-2.44	abs	SriyaH	aDita			
-2.45	abs	vapuze	anu			
-2.45	abs	viSaH	ayanta			
-2.45	abs	santaH	avadyAni			
-2.45	abs	Ke	anasaH			
-2.45	abs	BarantaH	avasyavaH			
-2.45	abs	avaH	astu			
-2.45	abs	buDnyaH	ajaH			
-2.45	abs	mAyinaH	aDamaH			
-2.46	abs	devaH	anayat			
-2.46	abs	puruvaso	asuraGnaH			
-2.46	abs	BUtaH	aBi			
-2.46	abs	SvetaH	aruzaH			
-2.46	abs	naH	ava	tena		
-2.46	abs	ye	ajAmayaH			
-2.46	abs	te	aradat			
-2.46	abs	naH	aDivaktA			
-2.46	abs	te	avarDanta			
-2.46	abs	te	aruReBiH			
-2.46	abs	sadaH	aDi			
-2.47	abs	svADyaH	ajanayan			
-2.47	abs	DanvanaH	aBimAtIH			
-2.47	abs	agne	apa		daha	
-2.47	abs	manasaH	aDi			
-2.47	abs	yaH	aDvanaH			
-2.47	abs	yaH	ahyaH			
-2.47	abs	te	avindan			
-2.47	abs	tapasaH	aDi			
-2.47	abs	yaH	aDi	na		
-2.47	abs	pAdaH	asya			
-2.47	abs	yaH	ati			
-2.47	abs	brAhmaRaH	asya			
-2.47	abs	yaH	anayat			
-2.48	abs	saH	asmAkam		yaH	
-2.48	abs	dvezoByaH	anyakfteByaH			
-2.48	abs	teByaH	akaram			
-2.48	abs	payasvantaH	amftAH			
-2.49	noabs	putraH	anyaH			
-2.49	noabs	parAke	arvAke			
-2.50	noabs	vayaH	antarikzam			
-2.50	noabs	vayaH	asya			
-2.50	noabs	aSraTayaH				
-2.50	noabs	hetayaH				
-2.50	noabs	trayaH				
-2.50	noabs	vaH	anDasaH			
-2.50	noabs	Sayave	aSvinA			
-2.50	noabs	uBaye				
-2.50	noabs	SravaH	aDi			
-2.50	noabs	sarYjayaH				
-2.50	noabs	jAmayaH				
-2.50	noabs	payaH				
-2.58	hiatus	pUzA	a.*			
-2.59	hiatus	SradDA	[aiI].*			
-2.59	hiatus	samrAjYI	[aiI].*			
-2.59	hiatus	suSamI	[aiI].*			
-2.59	hiatus	svaDA	[aiI].*			
-2.59	hiatus	UtI	[aiI].*			
-2.59	hiatus	pfTujrayI	[aiI].*			
-2.59	hiatus	pfTivI	[aiI].*			
-2.59	hiatus	IzA	[aiI].*			
-2.59	hiatus	manIzA	[aiI].*			
-2.59	hiatus	SyA	[aiI].*			
-2.59	hiatus	nidrA	[aiI].*			
-2.59	hiatus	jyA	[aiI].*			
-2.59	hiatus	prapA	[aiI].*			
-2.60	hiatus~	sacA				start
-2.61	hiatus~	A		jezam		start
-2.61	hiatus~	A		carzaRIH		start
-2.61	hiatus~	A		carzaRiByaH		start
-2.61	hiatus~	A		mitrayoH		start
-2.61	hiatus~	A		asmat		start
-2.61	hiatus~	A		Ivat		start
-2.61	hiatus~	A		namasyuH		start
-2.64	hiatus~	viBvA	f.*			
-2.64	hiatus~	viDartA	f.*			
-2.64	hiatus~	vipanyA	f.*			
-2.64	hiatus~	kadA	f.*			
-2.64	hiatus~	yA	f.*			
-2.64	hiatus~	mAtA	f.*			
-2.68	contract	saH	it		u	
-2.68	contract	saH	asmin			
-2.68	contract	saH	im		aBi	
-2.68	contract	saH	aBivegaH			
-2.68	contract	saH	it		fBavaH	
-2.68	contract	saH	upamA			
-2.68	contract	saH	ozaDIH		anu	
-2.68	contract	saH	asmE		aram	
-2.68	contract	saH	uta		naH	
-2.68	contract	saH	indra		viSvA	
-2.68	contract	saH	iti			
-2.68	contract	saH	asmAkam		anavadya	
-2.68	contract	saH	asi			
-2.69	contract	saH	it		agne	
-2.69	contract	saH	it		agniH	
-2.69	contract	saH	asmAkeBiH			
-2.69	contract	saH	it		ugraH	
-2.69	contract	saH	ime			
-2.69	contract	saH	enA			
-2.69	contract	saH	enam			
-2.69	contract	saH	imam			
-2.69	contract	saH	udaYcam			
-2.69	contract	saH	imAm			
-2.69	contract	saH	ezAm			
-2.69	contract	saH	ISe			
-2.69	contract	saH	it		ISe	
-2.75	long	yonim	arEk			
-2.75	long	agAt	arEk			
-2.75	long		arEk			
-2.75	long	duryoRe	avfRak			
-2.75	long	hanti	asat			
-2.75	long	rupa	arupitam			
-2.75	long	anAyuDAsaH	asatA			
-2.76	long	astu	asataH			
-2.76	long	niH	aviDyat			
-2.76	long	aBi	adevam			
-2.76	long	ni	avfRak			
-2.76	long	nakiH	adevaH			
-2.76	long	ni	aviDyat			
-2.76	long	enam	ayunak			
-2.77	long	ahihan	ariRak		paTaH	
-2.77	long		ayukzAtAm			
-2.77	long		udavatA			
-2.77	long	rikTam	arEk			
-2.77	long	yaH	ayukta			
-2.77	long	kuruSravaRam	avfRi			
-4.42	sib	.*aH	pat(iH|im|I|e|yA|ye|yuH|eH)			in
-4.43	sib	.*aH	karam			in
-4.43	sib	.*aH	kftam			in
-4.43	sib	.*aH	kfDi			in
-4.43	sib	.*aH	karat			in
-4.43	sib	.*aH	kaH			in
-4.44	sib	.*aH	pari			right-end
-4.45	sib	[^rfF]*asaH	pAr.*			
-4.45	sib	[^rfF]*asaH	pari.*			
-4.45	sib	[^rfF]*asaH	kft.*			
-4.45	sib	[^rfF]*asaH	karat.*			
-4.46	sib	vAstoH	pat.*			
-4.47	sib	AviH	k.*			
-4.47	sib	haviH	k.*			
-4.47	sib	jyotiH	k.*			
-4.48	sib	AviH|haviH|jyotiH	pAntam			
-4.48	sib	AviH|haviH|jyotiH	paSyanti			
-4.49	sib	iLAyAH	pad.*			
-4.49	sib	gAH	pad.*			
-4.49	sib	namasaH	pad.*			
-4.49	sib	devayuH	pad.*			
-4.49	sib	duhaH	pad.*			
-4.49	sib	mAtuH	pad.*			
-4.49	sib	iLaH	pad.*			
-4.50	nosib	pUrvaH				compound
-4.50	nosib	puraH				compound
-4.50	nosib	pUH				compound
-4.51	nosib	yaH		asya		
-4.51	nosib	somaH				
-4.51	nosib	bfhataH				
-4.51	nosib	pUrvyaH		asya		
-4.51	nosib	jyotiH		uru		
-4.51	nosib	jAtaH				
-4.51	nosib	imaH				
-4.51	nosib	vfzaH				
-4.51	nosib	anyaH				
-4.52	sib	brahmaRaH	kav.*			
-4.52	sib	viduH	kav.*			
-4.52	sib	vasuH	kav.*			
-4.52	sib	paSuH	kav.*			
-4.53	sib	jinvaTaH	pa[tT].*|paMT.*			
-4.53	sib	cetaTaH	pa[tT].*|paMT.*			
-4.53	sib	mahaH	pa[tT].*|paMT.*			
-4.54	sib	viSvataH	pfTu.*			
-4.54	sib	vILitaH	pfTu.*			
-4.54	sib	rajaH	pfTu.*			
-4.55	sib	rAyaH	kAma.*			
-4.55	sib	rAyaH	poza.*			
-4.55	sib	rAyaH	pUDi.*			
-4.56	sib	divaH	pari			start-or-end
-4.57	sib	divaH	pfTivyAH			left-start
-4.57	sib	aDamaH	padIzwa			
-4.58	sib	saH	padIzwa			
-4.59	sib	SavasaH	pAtvantam.*			
-4.59	sib	mahaH	putr.*			
-4.59	sib	sahasaH	putr.*			
-4.59	sib	icCAyAH	putr.*			
-4.60	sib	rAyaH	KAm			
-4.60	sib	mahaH	karaTaH			
-4.60	sib	mahaH	param			
-4.60	sib	niH	kravyaadam			
-4.60	sib	niH	karaTa			
-4.60	sib	niH	pipartana			
-4.61	sib	divaH	ka[bv]anD.*			
-4.61	sib	divaH	pfTu.*			
-4.61	sib	divaH	kaRv.*			
-4.61	sib	divaH	putr.*			
-4.61	sib	divaH	pAtu.*			
-4.61	sib	divaH	paT.*			
-4.61	sib	divaH	pay.*			
-4.61	sib	divaH	pAyu.*			
-4.61	sib	divaH	pfzW.*			
-4.61	sib	divaH	pad.*			
-4.62	sib	rajasaH	pAti			
-4.62	sib	antaH	paTaHpaTAH			
-4.62	sib	kaH	kAvyA			
-4.62	sib	caturaH	kara			
-4.62	sib	svAduH	kila			
-4.62	sib	nidaH	pAtu			
-4.62	sib	dyOH	pitaH			
-4.62	sib	vasatiH	kftA			
-4.63	sib	tapaH	pavitram			
-4.63	sib	viH	pUrvI			
-4.63	sib	DIH	pIpAya			
-4.63	sib	viBiH	patAt			
-4.63	sib	dyOH	pitA			
-4.63	sib	rajasaH	pfzwaH			
-4.63	sib	daduH	pajrAya			
-4.64	sib	vasuH	kuvit			
-4.64	sib	manuH	pitA			
-4.64	sib	pituH	pitA			
-4.64	sib	pituH	pari			
-4.64	sib	naH	puraH	pra		
-4.64	sib	mayaH	karan			
-4.64	sib	naBaH	payaH			
-4.64	sib	trayaH	paraH			
-4.66	drop-n	ajAn				any
-4.66	drop-n	jayavAnAn				any
-4.66	drop-n	jaGanvAn				any
-4.66	drop-n	devahUtamAn				any
-4.66	drop-n	somAn		indra		any
-4.66	drop-n	tfzARAn				any
-4.66	drop-n	devAn		no		any
-4.66	drop-n	devAn		hanta		any
-4.68	drop-n	pIvaHannAn	rayivfDaH			
-4.68	drop-n	daDanvAn	yaH			
-4.68	drop-n	jujurvAn	yaH			
-4.68	drop-n	svavAn	yAtu			
-4.68	drop-n	dadrAn	vA			
-4.69	n-r		hatam			
-4.69	n-r		yonI			
-4.69	n-r		vacaHBiH			
-4.69	n-r		yAn			
-4.69	n-r		yuvanyUn			
-4.69	n-r		vanizIzwa			
-4.71	n-r	dasyUn	ekaH			any
-4.71	n-r	nFn	aBi			any
-4.73	keep-n	asmAn	upa			
-4.73	keep-n	etAvAn				
-4.73	keep-n	sPurAn				
-4.73	keep-n	gacCAn				
-4.73	keep-n	devAn	ayAw			
-4.73	keep-n	vahAn				
-4.73	keep-n	hiraRyacakrAn				
-4.73	keep-n	mAyAvAn				
-4.73	keep-n	GozAn				
-4.73	keep-n	tAn	aSvinA			
-4.73	keep-n	avidvAn				
-4.73	keep-n	payasvAn				
-4.73	keep-n	putrAn	A			
-4.73	keep-n	AyajIyAn				
-4.73	keep-n	patIn	uroH			
-4.74	n-s		carati			
-4.74	n-s		cakre			
-4.74	n-s		camasAn			
-4.74	n-s		ca			
-4.74	n-s		co			
-4.74	n-s		cit			
-4.74	n-s		carasi			
-4.74	n-s		cyOtnaH			
-4.74	n-s		caturaH			
-4.74	n-s		cikitvAn			
-4.75	keep-n-s	asmAn				
-4.75	keep-n-s	camasAn				
-4.75	keep-n-s	paSUn				
-4.76	n-s	tAn	te			
-4.76	n-s	sarvAn	tAn			
-4.76	n-s	devAn	tvam			
-4.76	n-s	tAn	trAyasva			
-4.76	n-s	Avadan	tvam			
-4.83	drop-m	Im	garBam			
-4.83	drop-m	Im	gAvaH			
-4.83	drop-m	Im	vatsam			
-4.83	drop-m	Im	mfjanti			
-4.83	drop-m	Im	pfcyate			
-4.83	drop-m	Im	saKAyaH			
-4.83	drop-m	Im	vivyAca			
-4.83	drop-m	Im	punaH			
-4.83	drop-m	Im	riRanti			
-4.83	drop-m	Im	raTam			
-4.55	sib	rAyaH	pUrDi			
-4.55	sib	rAyaH	poz.*			
-4.88	word	akfta	akf>askf		uzasam	
-4.92	word	mitrA	A$>a		vayam	
-4.86	word	vanasad.*	vanas>vanarz			
-4.87	word	kfRvanti	k>zk	pari	veDasaH	
-4.98	word	juGukzataH	juG>jug			
-4.98	word	duDukzan	duD>dud			
-4.98	word	aDukzat	D>d	gAH		
-4.98	word	Dukzan	D>d		vfDe	
-4.98	word	Dukzata	D>d	asya		
-4.98	word	Dakzi	D>d	anu		
-4.98	word	Dakzi	D>d	kfzRAsaH		
-4.98	word	Dakzan	D>d		na	
-4.98	word	DakzuzaH	D>d	patman		
-4.98	word	Dakzat	D>d	aBi		
-4.98	word	DakzoH	D>d	hiyAnasya		
-5.30	word	gosatamAH	gos>goz			
-5.30	word	upastut	st>zw			
-5.30	word	nArsad.*	rs>rz			
-5.30	word	paryasvajat	sv>zv			
-5.30	word	svAdusaMsad.*	dus>duz			
-5.30	word	purusanti.*	rus>ruz			
-5.30	word	sus[aA][mM]sad.*	sus>suz			
-5.30	word	susamiDA	sus>suz			
-5.30	word	anusesiDat	.*>anuseziDat			
-5.54	word	.*yAmne	mn>mR			
-5.54	word	vfzamanyavaH	ny>Ry			
-5.54	word	aDisavanyA	ny>Ry			
-5.54	word	pranyaH	ny>Ry			
-5.55	word	.*duHdaB.*	durd>dUL			
-5.55	word	.*duHn[aA]S.*	dur[nR]>dUR			
-5.55	word	.*duHDy.*	durD>dUQ			
-2.71	word	daSaoRim	O>o			
-2.71	word	SataarcasaM?m?	tA>ta			
-2.72	word	saraapasaH	rA>ra			
-2.72	word	DanvaarRasaH	vA>va			
-2.13	apart	.*praugam				
-2.13	apart	titaunA				
-2.74	apart	.*goopaS.*				
-2.74	apart	.*gofjIk.*				
-2.70	hiatus-l	nu	itTA		te	
-2.70	hiatus-l	nu	anyatra		cit	
-2.70	hiatus-l	nu	indra			left-start
-2.71	hiatus-l	piba	imam			
-2.72	hiatus-l	vILu	uta			
-2.73	hiatus-l	sfja	iyaDyE			
-2.74	hiatus-l	raRaya	iha			
-2.74	hiatus	pfTivI	uta		dyOH	
-2.74	hiatus	manIzA	A		tvA	
-2.70	noabs	vaH	asme			
-2.70	word	sAnO	O>o		avye	
-2.70	noabs	sAnO	avye			
-2.73	word	sAnO	O>o		avyaye	
-2.73	noabs	sAnO	avyaye			
-2.70	unite	UtI	arvAk			
-2.70	unite	vedI	asyAm			
-2.72	unite	rodasI	ime			
-2.72	unite	sacA	it			
-2.72	unite	stavA	AjO			
-2.73	unite	svaDA	amitA			
-2.73	unite	sacA	indra			
-2.74	unite	manIzA	avasyuH			
-2.74	unite	A	ava			
-4.40	no-r	uzaH	vasuyavaH			
-4.40	no-r	ahaH	eva			
-4.40	to-r	AvaH	tamaH			
-4.40	to-o	adaH	pito			
-4.96	keep-H	saH	paliknIH			
-5.4	s	[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]+[iIuUfFoEO]H?	sat			
-5.4	s	[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]+[iIuUfFoEO]H?	sTaH			
-5.18	s	nu	saH		pra	
-5.60	n	goH	ohena			
-5.60	n	agneH	avena			
-5.60	n	svaH	na			
-4.91	word	AdityA	A$>a		yA	
-4.91	word	AdityA	A$>a		supratIkam	
-4.91	word	AdityA	A$>a		niHkftam	
-4.91	word	AdityA	A$>a		puraHhitiH	
-4.91	word	AdityA	A$>a		kzatram	
-4.91	word	AdityA	A$>a		dASati	
-4.91	word	AdityA	A$>a		SavasA	
-4.91	word	AdityA	A$>a		BizajyaTaH	
-4.91	word	devA	A$>a		yA	
-4.91	word	devA	A$>a		supratIkam	
-4.91	word	devA	A$>a		niHkftam	
-4.91	word	devA	A$>a		puraHhitiH	
-4.91	word	devA	A$>a		kzatram	
-4.91	word	devA	A$>a		dASati	
-4.91	word	devA	A$>a		SavasA	
-4.91	word	devA	A$>a		BizajyaTaH	
-4.91	word	varuRA	A$>a		yA	
-4.91	word	varuRA	A$>a		supratIkam	
-4.91	word	varuRA	A$>a		niHkftam	
-4.91	word	varuRA	A$>a		puraHhitiH	
-4.91	word	varuRA	A$>a		kzatram	
-4.91	word	varuRA	A$>a		dASati	
-4.91	word	varuRA	A$>a		SavasA	
-4.91	word	varuRA	A$>a		BizajyaTaH	
-4.91	word	asurA	A$>a		yA	
-4.91	word	asurA	A$>a		supratIkam	
-4.91	word	asurA	A$>a		niHkftam	
-4.91	word	asurA	A$>a		puraHhitiH	
-4.91	word	asurA	A$>a		kzatram	
-4.91	word	asurA	A$>a		dASati	
-4.91	word	asurA	A$>a		SavasA	
-4.91	word	asurA	A$>a		BizajyaTaH	
+# Ṛgveda-Prātiśākhya, paṭalas 1, 2, 4 and 5: listed joins. Letters are SLP1; left and right are regular
+# expressions for whole padapāṭha words, empty for any word; so are previous and next. The kinds are explained in listed.py.
+# sutra	kind	left	right	previous	next	place	hymns
+5.3	s	su	saH				
+5.3	s	UtI	saH				
+5.3	s	nakiH	saH				
+5.3	s	svEH	saH				
+5.3	s	vi	saH				
+5.3	s	uru	saH				
+5.3	s	nahi	saH				
+5.3	s	aBi	saH				
+5.3	s	ni	saH				
+5.3	s	hi	saH				
+5.12	s	.*[iIuUfFoEO]H?	sitAm				
+5.12	s	.*[iIuUfFoEO]H?	saDasTAt				
+5.12	s	.*[iIuUfFoEO]H?	stanihi				
+5.12	s	.*[iIuUfFoEO]H?	stavAma				
+5.12	s	.*[iIuUfFoEO]H?	stave				
+5.12	s	.*[iIuUfFoEO]H?	stuvanti				
+5.12	s	.*[iIuUfFoEO]H?	stuhi				
+5.12	s	.*[iIuUfFoEO]H?	sIm				
+5.12	s	.*[iIuUfFoEO]H?	stutaH				
+5.12	s	.*[iIuUfFoEO]H?	sAhi				
+5.12	s	.*[iIuUfFoEO]H?	staH				
+5.12	s	.*[iIuUfFoEO]H?	stup				
+5.12	s	.*[iIuUfFoEO]H?	satsi				
+5.12	s	.*[iIuUfFoEO]H?	satsat				
+5.12	s	.*[iIuUfFoEO]H?	svani				
+5.12	s	.*[iIuUfFoEO]H?	stoBa.*				
+5.13	s	ni|pari	svaM?[YcCjJ].*				
+5.13	s	ni|pari	siM?[YcCjJ].*				
+5.14	s	ni|pari	sed[aAiIuUfFeEoO].*				
+5.14	s	ni|pari	sad[aAiIuUfFeEoO].*				
+5.14	s	ni|pari	sId[aAiIuUfFeEoO].*				
+5.15	s	ni|pari	seDa.*				
+5.15	s	ni|pari	svApaya.*				
+5.15	s	ni|pari	sasvaje.*				
+5.15	s	ni|pari	sasvajAte.*				
+5.15	s	ni|pari	sasAda.*				
+5.16	s	pari	santam				
+5.16	s	pari	santaH				
+5.16	s	pari	santi		pUrvIH		
+5.16	s	pari	sTuH				
+5.16	s	pari	sTAH				
+5.16	s	pari	sTAt				
+5.17	s	hi	siYca				
+5.17	s	tu	siYca				
+5.17	s	rajaHsu	sIdan				
+5.17	s	aBi	sataH				
+5.17	s	sUriBiH	syAma				
+5.17	s	divi	santu				
+5.17	s	ke	sTa				
+5.17	s	prati	sPura				
+5.17	s	trI	saDasTA				
+5.18	s	u	suvAnaH				
+5.18	s	divi	san				
+5.18	s	sUriBiH	syAm				
+5.18	s	fcCanti	sma				
+5.18	s	nU	sTiram				
+5.18	s	vaMsu	sIdati				
+5.18	s	mahI	sA				
+5.18	s	vi	sA				
+5.18	s	yati	sTana				
+5.19	keep-s	vAjI	stutaH				
+5.19	keep-s	vahanti	sIm				
+5.19	keep-s	patiH	syAm				
+5.19	keep-s	ditsasi	stutaH				
+5.19	keep-s	SruDi	su				
+5.19	keep-s	triH	sma				
+5.19	keep-s	stuhi	stuhi				
+5.27	keep-s-c		sahasra.*				
+5.27	keep-s-c		sanitA.*				
+5.27	keep-s-c		sTAtrA.*				
+5.27	keep-s-c		sAvitra.*				
+5.27	keep-s-c		sUvarI.*				
+5.27	keep-s-c		snuze.*				
+5.27	keep-s-c		samudra.*				
+5.27	keep-s-c		sadfSA.*				
+5.27	keep-s-c		sAre.*				
+5.27	keep-s-c		sAyaka.*				
+5.27	keep-s-c		sADanI.*				
+5.27	keep-s-c		saha.*				
+5.27	keep-s-c		sanita.*				
+5.27	keep-s-c		spazwa.*				
+5.27	keep-s-c		saKAya.*				
+5.27	keep-s-c		saptE.*				
+5.27	keep-s-c		sAnu.*				
+5.28	keep-s-c	sute					
+5.28	keep-s-c	some					
+5.28	keep-s-c	vakzaRe					
+5.28	keep-s-c	aprAmi					
+5.28	keep-s-c	carzaRi					
+5.28	keep-s-c	svaBizwi					
+5.29	keep-s-c	aBisatvA	whole				
+5.29	keep-s-c	rayisTAnaH	whole				
+5.29	keep-s-c	yAsisIzWAH	whole				
+5.29	keep-s-c	sisakzi	whole				
+5.29	keep-s-c	tistire	whole				
+5.29	keep-s-c	tistirARA	whole				
+5.29	keep-s-c	sisice	whole				
+5.29	keep-s-c	sisicuH	whole				
+5.32	t		tvA				
+5.32	t		te				
+5.33	t	agniH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*				
+5.34	t	nakiH	t[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]*				
+5.35	t	nakiH	tanUzu				
+5.36	t	niH	tat				
+5.36	t	niH	tatanyuH				
+5.36	t	niH	tam				
+5.36	t	niH	tOgryam				
+5.37	t	pAyuBiH	tvam				
+5.37	t	partfBiH	tvam				
+5.37	t	triBiH	tvam				
+5.37	t	dadiH	tvam				
+5.37	t	veH	tvam				
+5.37	t	asmayuH	tvam				
+5.37	t	SuciH	tvam				
+5.38	t	saDiH	tava				
+5.38	t	goBiH	tarema				
+5.38	t	kratuH	tam				
+5.39	keep-t	AhuH	tvA|te				
+5.39	keep-t	niHsiDvarIH	tvA|te				
+5.39	keep-t	praBoH	tvA|te				
+5.39	keep-t	vandAruH	tvA|te				
+5.39	keep-t	zazwiH	tvA|te				
+5.39	keep-t	AviH	tvA|te				
+5.39	keep-t	triH	tvA|te				
+5.39	keep-t	bAhvoH	tvA|te				
+5.57	n	(pra|pari)	AnIt				
+5.57	n	(pra|pari)	nonuvuH				
+5.57	n	(pra|pari)	nonumaH				
+5.57	n	(pra|pari)	n(ay|I|eza|ezI|inA|inI).*				
+5.58	n	purupriyA	naH				
+5.58	n	brahmA	naH				
+5.58	n	sutezu	naH				
+5.58	n	nezi	naH				
+5.58	n	indra	naH				
+5.58	n	savanezu	naH				
+5.58	n	parzi	naH				
+5.58	n	svaH	naH				
+5.58	n	aryamA	naH				
+5.58	n	pra	naH				
+5.58	n	uru	naH				
+5.58	n	pari	naH				
+5.59	keep-n-n		naH		muYcatam		
+5.59	keep-n-n		naH		mitrAya		
+5.59	keep-n-n		naH		rAyA		
+5.59	keep-n-n		naH		pUzA		
+5.59	keep-n-n		naH		gaDi		
+5.59	keep-n-n		naH		avizat		
+5.59	keep-n-n		naH		navyeBiH		
+5.59	keep-n-n		naH		vAjAn		
+5.59	keep-n-n		naH		kfRota		
+5.59	keep-n-n		naH		naya prataram		
+5.60	n	indra	enAH				
+5.60	n	indra	enam				
+5.60	n	parA	nudasva				
+5.60	n	Sakra	enam				
+2.38	abs	vaH		A			
+2.38	abs	vaH		na			
+2.38	abs	vaH		pra			
+2.38	abs	vaH		kaH			
+2.38	abs	vaH		citraH			
+2.38	abs	vaH		savitA			
+2.38	abs	vaH		eva			
+2.40	abs		adAt				
+2.40	abs		ajanayanta				
+2.40	abs		avyatyE				
+2.40	abs		aBet				
+2.40	abs	ayaH	apAzwiH				
+2.40	abs		avantu				
+2.40	abs		avIratA				
+2.40	abs		amataye				
+2.40	abs		anaSAmahE				
+2.40	abs		avIrate				
+2.40	abs		avAMsi				
+2.40	abs		avaH				
+2.40	abs		araTAH				
+2.41	abs	vAsaHvAyaH					
+2.41	abs	aBiBuve					
+2.41	abs	kavazyaH					
+2.41	abs	samkrandanaH					
+2.41	abs	DIjavanaH					
+2.41	abs	svaDAvaH					
+2.41	abs	utsAdataH					
+2.41	abs	ftavaH					
+2.41	abs	sagarByaH					
+2.41	abs	hiraRyaSfNgaH					
+2.42	abs	ye	arAH				
+2.42	abs	rAyaH	aDa				
+2.42	abs	me	aDAyi				
+2.42	abs	naH	ahiH				
+2.42	abs	agne	aBidAsati				
+2.42	abs	jAyamAnaH	aBavaH				
+2.42	abs	agne	ayam				
+2.43	abs	jamBayantaH	ahim				
+2.43	abs	yavase	avizyan				
+2.43	abs	vayune	ajanizwa				
+2.43	abs	vftrahatye	avIH				
+2.43	abs	samare	atamAnAH				
+2.43	abs	marutaH	amadan				
+2.43	abs	aBitaH	anavanta				
+2.44	abs	bruvate	aDvan				
+2.44	abs	tavase	avAci				
+2.44	abs	me	arapat				
+2.44	abs	daDire	agnA				
+2.44	abs	nahuzaH	asmat				
+2.44	abs	puraH	aBinat				
+2.44	abs	vahate	ayam				
+2.44	abs	yamaH	aditiH				
+2.44	abs	januzaH	ayA				
+2.44	abs	suvitaH	anu				
+2.44	abs	SriyaH	aDita				
+2.45	abs	vapuze	anu				
+2.45	abs	viSaH	ayanta				
+2.45	abs	santaH	avadyAni				
+2.45	abs	Ke	anasaH				
+2.45	abs	BarantaH	avasyavaH				
+2.45	abs	avaH	astu				
+2.45	abs	buDnyaH	ajaH				
+2.45	abs	mAyinaH	aDamaH				
+2.46	abs	devaH	anayat				
+2.46	abs	puruvaso	asuraGnaH				
+2.46	abs	BUtaH	aBi				
+2.46	abs	SvetaH	aruzaH				
+2.46	abs	ye	ajAmayaH				
+2.46	abs	te	aradat				
+2.46	abs	naH	aDivaktA				
+2.46	abs	te	avarDanta				
+2.46	abs	te	aruReBiH				
+2.46	abs	sadaH	aDi				
+2.47	abs	svADyaH	ajanayan				
+2.47	abs	DanvanaH	aBimAtIH				
+2.47	abs	agne	apa		daha		
+2.47	abs	manasaH	aDi				
+2.47	abs	yaH	aDvanaH				
+2.47	abs	yaH	ahyaH				
+2.47	abs	te	avindan				
+2.47	abs	tapasaH	aDi				
+2.47	abs	yaH	aDi	na			
+2.47	abs	pAdaH	asya				
+2.47	abs	yaH	ati				
+2.47	abs	brAhmaRaH	asya				
+2.47	abs	yaH	anayat				
+2.48	abs	saH	asmAkam		yaH		
+2.48	abs	dvezoByaH	anyakfteByaH				
+2.48	abs	teByaH	akaram				
+2.48	abs	payasvantaH	amftAH				
+2.49	noabs	putraH	anyaH				
+2.49	noabs	parAke	arvAke				
+2.50	noabs	vayaH	antarikzam				
+2.50	noabs	vayaH	asya				
+2.50	noabs	aSraTayaH					
+2.50	noabs	hetayaH					
+2.50	noabs	trayaH					
+2.50	noabs	vaH	anDasaH				
+2.50	noabs	Sayave	aSvinA				
+2.50	noabs	uBaye					
+2.50	noabs	SravaH	aDi				
+2.50	noabs	sarYjayaH					
+2.50	noabs	jAmayaH					
+2.50	noabs	payaH					
+2.58	hiatus	pUzA	a.*				
+2.59	hiatus	SradDA	[aiI].*				
+2.59	hiatus	samrAjYI	[aiI].*				
+2.59	hiatus	suSamI	[aiI].*				
+2.59	hiatus	svaDA	[aiI].*				
+2.59	hiatus	UtI	[aiI].*				
+2.59	hiatus	pfTujrayI	[aiI].*				
+2.59	hiatus	pfTivI	[aiI].*				
+2.59	hiatus	IzA	[aiI].*				
+2.59	hiatus	manIzA	[aiI].*				
+2.59	hiatus	nidrA	[aiI].*				
+2.59	hiatus	jyA	[aiI].*				
+2.59	hiatus	prapA	[aiI].*				
+2.60	hiatus~	sacA				start	
+2.61	hiatus~	A		carzaRIH		start	
+2.61	hiatus~	A		carzaRiByaH		start	
+2.61	hiatus~	A		mitrayoH		start	
+2.61	hiatus~	A		asmat		start	
+2.61	hiatus~	A		Ivat		start	
+2.61	hiatus~	A		namasyuH		start	
+2.64	hiatus~	viBvA	f.*				
+2.64	hiatus~	viDartA	f.*				
+2.64	hiatus~	vipanyA	f.*				
+2.64	hiatus~	kadA	f.*				
+2.64	hiatus~	yA	f.*				
+2.64	hiatus~	mAtA	f.*				
+2.68	contract	saH	it		u		
+2.68	contract	saH	asmin				
+2.68	contract	saH	im		aBi		
+2.68	contract	saH	aBivegaH				
+2.68	contract	saH	it		fBavaH		
+2.68	contract	saH	upamA				
+2.68	contract	saH	ozaDIH		anu		
+2.68	contract	saH	asmE		aram		
+2.68	contract	saH	uta		naH		
+2.68	contract	saH	indra		viSvA		
+2.68	contract	saH	iti				
+2.68	contract	saH	asmAkam		anavadya		
+2.68	contract	saH	asi				
+2.69	contract	saH	it		agne		
+2.69	contract	saH	asmAkeBiH				
+2.69	contract	saH	it		ugraH		
+2.69	contract	saH	ime				
+2.69	contract	saH	enA				
+2.69	contract	saH	enam				
+2.69	contract	saH	imam				
+2.69	contract	saH	udaYcam				
+2.69	contract	saH	imAm				
+2.69	contract	saH	ezAm				
+2.69	contract	saH	ISe				
+2.69	contract	saH	it		ISe		
+2.75	long	yonim	arEk				
+2.75	long	agAt	arEk				
+2.75	long		arEk				
+2.75	long	duryoRe	avfRak				
+2.75	long	hanti	asat				
+2.75	long	rupa	arupitam				
+2.75	long	anAyuDAsaH	asatA				
+2.76	long	astu	asataH				
+2.76	long	niH	aviDyat				
+2.76	long	aBi	adevam				
+2.76	long	ni	avfRak				
+2.76	long	nakiH	adevaH				
+2.76	long	ni	aviDyat				
+2.76	long	enam	ayunak				
+2.77	long	ahihan	ariRak		paTaH		
+2.77	long		ayukzAtAm				
+2.77	long		udavatA				
+2.77	long	rikTam	arEk				
+2.77	long	yaH	ayukta				
+2.77	long	kuruSravaRam	avfRi				
+4.42	sib	.*aH	pat(iH|im|I|e|yA|ye|yuH|eH)			in	
+4.43	sib	.*aH	karam			in	
+4.43	sib	.*aH	kftam			in	
+4.43	sib	.*aH	kfDi			in	
+4.43	sib	.*aH	karat			in	
+4.43	sib	.*aH	kaH			in	
+4.44	sib	.*aH	pari			right-end	
+4.45	sib	[^rfF]*asaH	pAr.*				
+4.45	sib	[^rfF]*asaH	pari.*				
+4.45	sib	[^rfF]*asaH	kft.*				
+4.45	sib	[^rfF]*asaH	karat.*				
+4.46	sib	vAstoH	pat.*				
+4.47	sib	AviH	k.*				
+4.47	sib	haviH	k.*				
+4.47	sib	jyotiH	k.*				
+4.48	sib	AviH|haviH|jyotiH	pAntam				
+4.48	sib	AviH|haviH|jyotiH	paSyanti				
+4.49	sib	iLAyAH	pad.*				
+4.49	sib	gAH	pad.*				
+4.49	sib	namasaH	pad.*				
+4.49	sib	devayuH	pad.*				
+4.49	sib	duhaH	pad.*				
+4.49	sib	mAtuH	pad.*				
+4.49	sib	iLaH	pad.*				
+4.50	nosib	pUrvaH				compound	
+4.50	nosib	puraH				compound	
+4.50	nosib	pUH				compound	
+4.51	nosib	somaH					
+4.51	nosib	bfhataH					
+4.51	nosib	pUrvyaH		asya			
+4.51	nosib	jyotiH		uru			
+4.51	nosib	jAtaH					
+4.51	nosib	imaH					
+4.51	nosib	anyaH					
+4.52	sib	brahmaRaH	kav.*				
+4.52	sib	viduH	kav.*				
+4.52	sib	vasuH	kav.*				
+4.52	sib	paSuH	kav.*				
+4.53	sib	jinvaTaH	pa[tT].*|paMT.*				
+4.53	sib	cetaTaH	pa[tT].*|paMT.*				
+4.53	sib	mahaH	pa[tT].*|paMT.*				
+4.54	sib	viSvataH	pfTu.*				
+4.54	sib	vILitaH	pfTu.*				
+4.54	sib	rajaH	pfTu.*				
+4.55	sib	rAyaH	kAma.*				
+4.55	sib	rAyaH	poza.*				
+4.55	sib	rAyaH	pUDi.*				
+4.56	sib	divaH	pari			start-or-end	
+4.57	sib	divaH	pfTivyAH			left-start	
+4.57	sib	aDamaH	padIzwa				
+4.58	sib	saH	padIzwa				
+4.59	sib	SavasaH	pAtvantam.*				
+4.59	sib	mahaH	putr.*				
+4.59	sib	sahasaH	putr.*				
+4.59	sib	icCAyAH	putr.*				
+4.60	sib	rAyaH	KAm				
+4.60	sib	mahaH	karaTaH				
+4.60	sib	mahaH	param				
+4.60	sib	niH	kravyaadam				
+4.60	sib	niH	pipartana				
+4.61	sib	divaH	ka[bv]anD.*				
+4.61	sib	divaH	pfTu.*				
+4.61	sib	divaH	kaRv.*				
+4.61	sib	divaH	putr.*				
+4.61	sib	divaH	pAtu.*				
+4.61	sib	divaH	paT.*				
+4.61	sib	divaH	pay.*				
+4.61	sib	divaH	pAyu.*				
+4.61	sib	divaH	pfzW.*				
+4.61	sib	divaH	pad.*				
+4.62	sib	rajasaH	pAti				
+4.62	sib	antaH	paTaHpaTAH				
+4.62	sib	kaH	kAvyA				
+4.62	sib	caturaH	kara				
+4.62	sib	svAduH	kila				
+4.62	sib	nidaH	pAtu				
+4.62	sib	dyOH	pitaH				
+4.62	sib	vasatiH	kftA				
+4.63	sib	tapaH	pavitram				
+4.63	sib	DIH	pIpAya				
+4.63	sib	viBiH	patAt				
+4.63	sib	dyOH	pitA				
+4.63	sib	rajasaH	pfzwaH				
+4.63	sib	daduH	pajrAya				
+4.64	sib	vasuH	kuvit				
+4.64	sib	manuH	pitA				
+4.64	sib	pituH	pitA				
+4.64	sib	pituH	pari				
+4.64	sib	naH	puraH	pra			
+4.64	sib	mayaH	karan				
+4.64	sib	naBaH	payaH				
+4.64	sib	trayaH	paraH				
+4.66	drop-n	jaGanvAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	devahUtamAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	somAn	[aAiIuUfFeEoO].*	indra		any	
+4.66	drop-n	tfzARAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	devAn	[aAiIuUfFeEoO].*	hanta		any	
+4.68	drop-n	pIvaHannAn	rayivfDaH				
+4.68	drop-n	daDanvAn	yaH				
+4.68	drop-n	jujurvAn	yaH				
+4.68	drop-n	svavAn	yAtu				
+4.69	n-r		hatam				
+4.69	n-r		vacaHBiH				
+4.69	n-r		yAn				
+4.69	n-r		yuvanyUn				
+4.69	n-r		vanizIzwa				
+4.71	n-r	dasyUn	ekaH			any	
+4.71	n-r	nFn	aBi			any	
+4.73	keep-n	asmAn	upa				
+4.73	keep-n	etAvAn					
+4.73	keep-n	sPurAn					
+4.73	keep-n	gacCAn					
+4.73	keep-n	devAn	ayAw				
+4.73	keep-n	vahAn					
+4.73	keep-n	hiraRyacakrAn					
+4.73	keep-n	mAyAvAn					
+4.73	keep-n	GozAn					
+4.73	keep-n	tAn	aSvinA				
+4.73	keep-n	avidvAn					
+4.73	keep-n	payasvAn					
+4.73	keep-n	AyajIyAn					
+4.73	keep-n	patIn	uroH				
+4.74	n-s		carati				
+4.74	n-s		cakre				
+4.74	n-s		camasAn				
+4.74	n-s		ca				
+4.74	n-s		co				
+4.74	n-s		cit				
+4.74	n-s		carasi				
+4.74	n-s		cyOtnaH				
+4.74	n-s		caturaH				
+4.74	n-s		cikitvAn				
+4.75	keep-n-s	asmAn					
+4.75	keep-n-s	camasAn					
+4.75	keep-n-s	paSUn					
+4.76	n-s	tAn	te				
+4.76	n-s	sarvAn	tAn				
+4.76	n-s	devAn	tvam				
+4.76	n-s	tAn	trAyasva				
+4.76	n-s	Avadan	tvam				
+4.83	drop-m	Im	garBam				
+4.83	drop-m	Im	gAvaH				
+4.83	drop-m	Im	vatsam				
+4.83	drop-m	Im	mfjanti				
+4.83	drop-m	Im	pfcyate				
+4.83	drop-m	Im	saKAyaH				
+4.83	drop-m	Im	vivyAca				
+4.83	drop-m	Im	punaH				
+4.83	drop-m	Im	riRanti				
+4.83	drop-m	Im	raTam				
+4.55	sib	rAyaH	pUrDi				
+4.55	sib	rAyaH	poz.*				
+4.88	word	akfta	akf>askf		uzasam		
+4.92	word	mitrA	A$>a		vayam		
+4.86	word	vanasad.*	vanas>vanarz				
+4.87	word	kfRvanti	k>zk	pari	veDasaH		
+4.98	word	juGukzataH	juG>jug				
+4.98	word	duDukzan	duD>dud				
+4.98	word	aDukzat	D>d	gAH			
+4.98	word	Dukzan	D>d		vfDe		
+4.98	word	Dukzata	D>d	asya			
+4.98	word	Dakzi	D>d	anu			
+4.98	word	Dakzi	D>d	kfzRAsaH			
+4.98	word	Dakzan	D>d		na		
+4.98	word	DakzuzaH	D>d	patman			
+4.98	word	Dakzat	D>d	aBi			
+4.98	word	DakzoH	D>d	hiyAnasya			
+5.30	word	gosatamAH	gos>goz				
+5.30	word	upastut	st>zw				
+5.30	word	nArsad.*	rs>rz				
+5.30	word	paryasvajat	sv>zv				
+5.30	word	svAdusaMsad.*	dus>duz				
+5.30	word	purusanti.*	rus>ruz				
+5.30	word	sus[aA][mM]sad.*	sus>suz				
+5.30	word	susamiDA	sus>suz				
+5.30	word	anusesiDat	.*>anuseziDat				
+5.54	word	.*yAmne	mn>mR				
+5.54	word	vfzamanyavaH	ny>Ry				
+5.54	word	aDisavanyA	ny>Ry				
+5.54	word	pranyaH	ny>Ry				
+5.55	word	.*duHdaB.*	durd>dUL				
+5.55	word	.*duHn[aA]S.*	dur[nR]>dUR				
+5.55	word	.*duHDy.*	durD>dUQ				
+2.71	word	daSaoRim	O>o				
+2.71	word	SataarcasaM?m?	tA>ta				
+2.72	word	saraapasaH	rA>ra				
+2.72	word	DanvaarRasaH	vA>va				
+2.13	apart	.*praugam					
+2.13	apart	titaunA					
+2.74	apart	.*goopaS.*					
+2.74	apart	.*gofjIk.*					
+2.70	hiatus-l	nu	itTA		te		
+2.70	hiatus-l	nu	anyatra		cit		
+2.70	hiatus-l	nu	indra			left-start	
+2.72	hiatus-l	vILu	uta				
+2.73	hiatus-l	sfja	iyaDyE				
+2.74	hiatus-l	raRaya	iha				
+2.74	hiatus	pfTivI	uta		dyOH		
+2.74	hiatus	manIzA	A		tvA		
+2.70	noabs	vaH	asme				
+2.70	word	sAnO	O>o		avye		
+2.70	noabs	sAnO	avye				
+2.73	word	sAnO	O>o		avyaye		
+2.73	noabs	sAnO	avyaye				
+2.70	unite	UtI	arvAk				
+2.70	unite	vedI	asyAm				
+2.72	unite	rodasI	ime				
+2.73	unite	svaDA	amitA				
+2.73	unite	sacA	indra				
+2.74	unite	manIzA	avasyuH				
+2.74	unite	A	ava				
+4.40	no-r	ahaH	eva				
+4.40	to-r	AvaH	tamaH				
+4.40	to-o	adaH	pito				
+4.96	keep-H	saH	paliknIH				
+5.4	s	[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]+[iIuUfFoEO]H?	sat				
+5.4	s	[^aAiIuUfFeEoO]*[aAiIuUfFeEoO][^aAiIuUfFeEoO]+[iIuUfFoEO]H?	sTaH				
+5.18	s	nu	saH		pra		
+5.60	n	goH	ohena				
+5.60	n	agneH	avena				
+5.60	n	svaH	na				
+4.91	word	AdityA	A$>a		yA		
+4.91	word	AdityA	A$>a		supratIkam		
+4.91	word	AdityA	A$>a		niHkftam		
+4.91	word	AdityA	A$>a		puraHhitiH		
+4.91	word	AdityA	A$>a		kzatram		
+4.91	word	AdityA	A$>a		dASati		
+4.91	word	AdityA	A$>a		SavasA		
+4.91	word	AdityA	A$>a		BizajyaTaH		
+4.91	word	devA	A$>a		yA		
+4.91	word	devA	A$>a		supratIkam		
+4.91	word	devA	A$>a		niHkftam		
+4.91	word	devA	A$>a		puraHhitiH		
+4.91	word	devA	A$>a		kzatram		
+4.91	word	devA	A$>a		dASati		
+4.91	word	devA	A$>a		SavasA		
+4.91	word	devA	A$>a		BizajyaTaH		
+4.91	word	varuRA	A$>a		yA		
+4.91	word	varuRA	A$>a		supratIkam		
+4.91	word	varuRA	A$>a		niHkftam		
+4.91	word	varuRA	A$>a		puraHhitiH		
+4.91	word	varuRA	A$>a		kzatram		
+4.91	word	varuRA	A$>a		dASati		
+4.91	word	varuRA	A$>a		SavasA		
+4.91	word	varuRA	A$>a		BizajyaTaH		
+4.91	word	asurA	A$>a		yA		
+4.91	word	asurA	A$>a		supratIkam		
+4.91	word	asurA	A$>a		niHkftam		
+4.91	word	asurA	A$>a		puraHhitiH		
+4.91	word	asurA	A$>a		kzatram		
+4.91	word	asurA	A$>a		dASati		
+4.91	word	asurA	A$>a		SavasA		
+4.91	word	asurA	A$>a		BizajyaTaH		
+1.82	r	BAH		devam			
+1.86	r	AdaH		tat			
+1.87	r	staH					8\.3\.
+1.88	r	kaH		etaSe			
+1.89	r	kaH		dive			
+1.90	r	kaH		apa			
+1.92	r	astaH					
+1.92	no-r	astaH		vi			
+1.96	r	avaH	mahaH				
+2.38	abs	vaH		kva			
+2.40	abs		avartraH				
+2.40	abs		amumuktam				
+2.40	abs		ava		tvacaH		
+2.42	abs	nfto	apaH				
+2.42	abs	aMhaH	atipiprati				
+2.43	abs	marutaH	anuBartrI				
+2.44	abs	te	aDAm	upa			
+2.46	abs	naH	adya	tena			
+2.49	noabs	parAvataH	aTo				
+2.58	unite	pUzA	a.*	1			
+2.58	unite	pUzA	a.*	tatra			
+2.59	hiatus	ayA	[aiI].*				
+2.61	hiatus~	A		jozam		start	
+2.61	hiatus~	A		.*[zs]u		start	
+2.61	hiatus~	A		.*e		start	
+2.62	hiatus~	.*[aA]	[eo].*			start	[1-9]\.|10\.([12]?\d|3[0-4])\.
+2.63	hiatus~	aminanta	[aAiIuUfFeEoO].*				1\.(7[4-9]|8\d|9[0-3])\.
+2.65	hiatus~	BIzA	a.*				1\.1(2[7-9]|3\d)\.
+2.65	hiatus~	paTA	a.*				1\.1(2[7-9]|3\d)\.
+2.66	hiatus~	eva	agnim				5\.
+2.69	contract	saH	it		agniH		7\.
+2.70	word	vE	E$>A		asO		
+2.70	unite	DizRye	ime				
+2.70	word	DizRye	e$>a		ime		
+2.71	hiatus-l	u	ayAn	ut			
+2.71	word	rajaHizitam	jai>je				
+2.71	word	Danaarcam	A>a				
+2.71	word	daSaoR(aye|ye)	O>o				
+2.71	word	ohize	^o>u	yaTA			
+2.71	word	ocize	^o>u	yaTA			
+2.71	hiatus-l	piba	imam		[aAiIuUfFeEoO].*		
+2.71	word	raTaoLha	O>o				
+2.72	word	itana	^i>e	vIrAsaH			
+2.72	hiatus-l	u	akfRvan	tam			
+2.72	word	eva	^e>i	tatAra			
+2.72	unite	tatAra	eva				
+2.72	word	izayuH	^i>e	pra			
+2.72	unite	sacA	uta				
+2.72	word	sartavE	E$>A		AjO		
+2.73	word	eva	^e>i	aSvinA			
+2.73	unite	aSvinA	eva				
+2.73	to-o	mahaH	AdityAn				
+2.73	word	etayaH	^e>i	uzasAmiva			
+2.73	word	stotave	e$>a		ambyam		
+2.73	hiatus	stotave	ambyam				
+2.76	long	kaH	asataH				
+4.40	to-r	uzaH	vasuyavaH				
+4.40	no-r	akzAH	induH				
+4.40	word	BUmiH	iH$>i		A dade		
+4.40	word	ahaHBiH	ar>o				
+4.40	word	pracetaH	aH$>A		rAjan		
+4.40	word	vartaniH	iH$>IH		aha		
+4.40	word	svaDitiHiva	iri>I				
+4.51	nosib	yaH		asyAH			
+4.51	nosib	vfDaH					
+4.52	sib	ftaH	kav.*	trAtaH			
+4.60	sib	niH	kfTa				
+4.63	sib	triH	pUtvI				
+4.63	sib	naH	karaH				
+4.66	drop-n	ajrAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	jagrasAnAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	badbaDAnAn	[aAiIuUfFeEoO].*			any	
+4.66	drop-n	devAn	[aAiIuUfFeEoO].*	naH deva		any	
+4.68	drop-n	dadvAn	vA				
+4.69	n-r		yonO				
+4.73	keep-n	putrAn	A		Dehi		
+4.78	n-H	nFn	patiByaH				
+4.78	n-H	nFn	pranetram				
+4.78	n-H	nFn	pAtram				
+4.78	n-H	svatavAn	pAyuH				
+4.79	n-H	nFn	pAhi		SfRuDi		
+4.90	word	.+(varuRA|vratA)	A$>a		[kKgGNcCjJYwWqQRtTdDnpPbBmyrlv].*		1\.(1[2-9]|2[0-3])\.
+4.94	to-o	saH	cit		nu		1\.1(6[5-9]|[78]\d|9[01])\.|10\.
+4.95	word	saH	aH$>A		nu Iyate		
+4.97	word	saH	H$>s	nahi	tava		
+5.3	s	trI	saH				
+5.12	s	.*[iIuUfFoEO]H?	sTa				
+5.17	s	itaH	siYcata				
+5.17	to-o	itaH	siYcata				
+5.17	s	u	svit	kim			
+5.17	s	u	svit	kam			
+5.18	s	hi	sTaH		yaSasA		
+5.18	s	BUyAmo	su				
+5.19	keep-s	apo	su		myakza		
+5.36	t	niH	tatakzuH				
+5.38	t	IyuH	te				
+5.38	t	vavfDuH	te				
+5.54	word	susAmne	mn>mR				
+5.57	n	(pra|pari)	nu		tyam		
+5.58	n	brahma	naH				
+5.59	keep-n-n		naH		heLaH		
+5.59	keep-n-n		naH		tmane		
+5.60	n	niH	gamAni				
+5.60	n	vAH	na				

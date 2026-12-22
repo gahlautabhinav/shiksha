@@ -75,6 +75,12 @@ def test_visarga_from_r_is_known():
         ("यदि॑ । त्वम्", "यदि॒त्वम्", ""),
         ("ए॒व । त्वम्", "ए॒वात्वम्", "RV-SK-LEN-01"),
         ("वः॒ । च॒कृ॒म । भूरि॑", "व॒श्च॒कृ॒माभूरि॑", "RV-SK-LEN-01"),
+        # 5.8, 5.12, 1.99 with its exceptions in 1.100, 1.96, all from Uvaṭa's examples
+        ("ते । सु । नः॒ । म॒रुतः॑", "तेषुणो॑म॒रुतः॑", "RV-SK-RTR-01"),
+        ("आपः॑ । हि । स्थ", "आपो॒हिष्ठ", "RV-SK-RTR-01"),
+        ("वि । वः॒ । उ॒षसा॑", "विव॑रु॒षसा॑", "RV-SK-CON-06"),
+        ("वि । वः॒ । मदे॑", "विवो॒मदे॑", "RV-SK-CON-06"),
+        ("अ॒वः । म॒हः", "अ॒वर्म॒हः", "RV-SK-CON-06"),
     ],
 )
 def test_joins(pada, text, rule):
@@ -112,7 +118,7 @@ def test_every_listed_rule_names_its_sutra():
     entries = [e.sutra for es in lengthen.TABLE.values() for e in es]
     entries += [r[0] for rules in RULES.values() for r in rules]
     assert len(entries) > 1300
-    assert all(s.split(".")[0] in "245789" and s.split(".")[1].isdigit() for s in entries)
+    assert all(s.split(".")[0] in "1245789" and s.split(".")[1].isdigit() for s in entries)
 
 
 def test_exam_notices_a_wrong_join():
@@ -139,12 +145,12 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, half_letters=15420, half_svara=14948,
-    joins=115574, join_letters=114660, join_svara=114052,
+    halves=16438, half_letters=15586, half_svara=15109,
+    joins=115574, join_letters=114852, join_svara=114253,
     base_letters=57518, base_svara=56967,
-    changed=58607, changed_letters=57852, changed_svara=57267,
+    changed=58607, changed_letters=58021, changed_svara=57443,
 )
 # without the owner's 302 svara and 107 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    half_letters=15315, half_svara=14547, join_letters=114576, join_svara=113641, base_letters=57475, base_svara=56798, changed=58776, changed_letters=57937, changed_svara=57025,
+    half_letters=15481, half_svara=14708, join_letters=114768, join_svara=113842, base_letters=57475, base_svara=56798, changed=58776, changed_letters=58106, changed_svara=57201,
 )

@@ -16,7 +16,6 @@
 7.6	x	acCa	yAhi		any	
 8.20	x	sTa	niHkftIH			
 8.27	x	sma	mA			
-8.27	x	sma	hi			
 8.27	x	sma	DAyi			
 8.27	x	sma	duHhanAyataH			
 8.27	x	sma	duHgfBIyase			
@@ -44,12 +43,9 @@
 7.10	l	nahi			glide	
 7.10	l	jahi			glide	
 7.10	l	aBi			glide	
-7.10	l	vIrya			glide	
 7.10	l	kfDi			glide	
 7.10	l	kfRuTa			glide	
-7.12	l	acCa	hi		any	
 7.12	l	mandasva	hi		any	
-7.12	l	vidya	hi		any	
 7.13	l	vidDi	tu		any	
 7.13	l	piba	tu		any	
 7.14	l	juhota	su		any	
@@ -57,12 +53,10 @@
 7.14	l	DAsaTa	su		any	
 7.14	l	SiSIta	su		any	
 7.14	l	Bara	su		any	
-7.15	l	aDa			glide	
 7.16	l	tfmpa	vi		any	
 7.16	l	ftena	vi		any	
 7.16	l	muYcata	vi		any	
 7.16	l	adya	vi		any	
-7.17	l	u			glide	
 7.18	l	yoja	nu		any	
 7.19	l	Barata	vasuvittamam		any	
 7.19	l	Barata	yat		any	
@@ -126,9 +120,7 @@
 7.31	l	aDa	mahaH		in	
 7.31	l	ganta	mA		in	
 7.31	l	sfja	vanaspate		in	
-7.32	l	rakza		agne	in	
 7.32	l	tizWa	hiraRyayam		in	
-7.32	l	sAta	vareRyam		in	
 7.32	l	Soca	marutvfDaH		in	
 7.32	l	Sikza	stotfByaH		in	
 7.32	l	BUma	trivanDuraH		in	
@@ -168,7 +160,6 @@
 7.33	l	varDa			start	
 7.33	l	yAvaya			start	
 7.33	l	atra			start	
-7.33	l	avaya			start	
 7.33	l	namasya			start	
 7.33	l	vida			start	
 7.33	l	kfzva			start	
@@ -190,7 +181,6 @@
 7.33	l	madaTa			start	
 7.33	l	atta			start	
 7.33	l	yadi			start	
-7.33	l	iva			start	
 7.33	l	pATana			start	
 7.33	l	upAgatya			start	
 7.33	l	aKKalIkftya			start	
@@ -201,7 +191,6 @@
 7.33	l	ILizva			start	
 7.33	l	marmfjma			start	
 7.33	l	biBaya			start	
-7.33	l	iyata			start	
 7.33	l	adya			start	
 7.33	l	puru			start	
 7.33	l	vaha			start	
@@ -232,17 +221,14 @@
 7.33	l	Sikza			start	
 7.33	l	BUma			start	
 7.33	l	piba			start	
-7.34	x	vaDaM	SuBre		start	
 7.34	x	ruja	yaH		start	
 7.34	x	seDa	rAjan		start	
 7.34	x	vaha	havyAni		start	
 7.34	x	yadi	me		start	
 7.34	x	aDa	yAmani		start	
-7.34	x	vidya	dAtAram		start	
 7.34	x	aDa	DArayA		start	
 7.34	x	aDa	yat		start	
 7.34	x	aDa	te viSvam		start	
-7.34	x	puru	vAram		start	
 7.34	x	arca	gAya		start	
 7.34	x	vaha	vAyo		start	
 7.34	x	piba	maDvaH		start	
@@ -256,7 +242,6 @@
 7.34	x	piba	SudDam		start	
 7.34	x	piba	rAye		start	
 7.34	x	vaha	kutsam		start	
-7.34	x	arca	devAya		start	
 7.34	x	yadi	vA		start	
 7.34	x	puru	dASuze		start	
 7.34	x	vaha	SuzRAya		start	
@@ -277,7 +262,6 @@
 7.39	l	SruDi	naH		in	
 7.39	l	vaMsva	naH		in	
 7.40	l	veda	viSvasya		in	
-7.40	l	veda	Bramam		in	
 7.40	l	veda	me		in	
 7.42	l	brahma	naH		in	
 7.42	l	brahma	ca giraH		in	
@@ -294,7 +278,6 @@
 7.43	l	aBi	su		in	
 7.44	l	aBi	naH A		in	
 7.44	l	aBi	naH agne		in	
-7.44	l	aBi	naH ava		in	
 7.45	l	yatra	cakruH		in	
 7.45	l	yatra	vadete		in	
 7.45	l	yatra	daSasyan		in	
@@ -338,7 +321,6 @@
 7.50	l	ava	vAjezu		in	
 7.50	l	ava	pftsuzu		in	
 7.51	l	ava	naH vAjayum		in	
-7.51	l	ava	naH pAyam		in	
 7.51	l	ava	nu kam		in	
 7.51	l	ava	naH agne		in	
 7.51	l	ava	naH maGavan		in	
@@ -359,7 +341,6 @@
 7.53	l	sfjata	maDumattamam		in	
 7.54	l	jahi	cikitvaH		in	
 7.54	l	vetTa	hi		in	
-7.54	l	rakza	naH		in	
 7.54	l	hata	maKam		in	
 7.54	l	yuyota	Sarum		in	
 7.54	l	svena	hi		in	
@@ -370,14 +351,12 @@
 7.55	l	apa	vfDi		in	
 7.55	l	fDyAma	te		in	4\.([1-9]|[1-3]\d|4[0158]|4[5-9]|5[0-8])\.
 7.55	l	juhota	maDumattamam		in	
-7.56	l	yadva	mahe		in	
 7.56	l	Dizva	SavaH		in	
 7.56	l	janizva	devavItaye		in	
 7.56	l	aDa	tvam hi		in	
 7.56	l	adya	adya SvaHSvaH		in	
 7.56	l	sacasva	naH svastaye		in	
 8.2	u	somasutim				
-8.2	u	cakirAma				
 8.2	u	stavAma				
 8.2	u	stavAnA				
 8.2	u	gfBAya				
@@ -413,10 +392,8 @@
 8.7	l	Danva	soma			
 8.7	l	Danva	rAw			
 8.7	l	Danva	pUyamAnaH			
-8.8	l	yadi	samanasaH			
 8.8	l	yadi	kavInAm			
 8.8	l	yadi	sabanDavaH			
-8.8	l	yadi	gAH			
 8.8	l	yadi	saramA			
 8.9	l	cara	puzwim			
 8.9	l	cara	soma			
@@ -432,11 +409,9 @@
 8.13	l	atra	svaH		in	
 8.13	l	jaya	svaH		in	
 8.13	l	kAvyena	svaH		in	
-8.13	l	SUrDaya	svaH		in	
 8.13	l	Bara	svaH		in	
 8.14	l	mada	svastaye		in	
 8.14	l	parza	svastaye		in	
-8.14	l	pibata	svastaye		in	
 8.14	l	Danva	svastaye		in	
 8.14	l	yacCata	svastaye		in	
 8.14	l	ruhema	svastaye		in	
@@ -464,7 +439,6 @@
 8.15	l	BUma			in	
 8.15	l	sma			in	
 8.15	l	SiSIta			in	
-8.15	l	stAta			in	
 8.15	l	paptata			in	
 8.16	l	tu		1	in	
 8.17	x	BUma	kadA			
@@ -504,19 +478,16 @@
 8.27	x	sma	yam			
 8.27	x	sma	yasya			
 8.27	x	sma	mat			
-8.28	l	vanuyAma	tvAUtAH		in	
 8.28	l	janaya	dEvyam		in	
 8.28	l	Bujema	tanUBiH		in	
 8.28	l	ha	vahataH		in	
 8.28	l	vAsaya	manmanA		in	
 8.29	l	veda	vasuDitim		in	
 8.29	l	roma	pfTivyAH		in	
-8.29	l	vacaH	sutezu		in	
 8.29	l	DAvata	suhastyaH		in	
 8.29	l	svAdma	pitUnAm		in	
 8.29	l	iha	vfRIzva		in	
 8.29	l	boDaya	puramDim		in	
-8.30	l	ava	saH		in	
 8.30	l	kfRuTa	supratIkam		in	
 8.30	l	tira	SacIBiH		in	
 8.30	l	kfRuta	suratnAn		in	
@@ -525,7 +496,6 @@
 8.30	l	sma	cyAvayan		in	
 8.30	l	Iraya	vfzwimantam		in	
 8.31	l	asfjata	mAtaram		in	
-8.31	l	su	raTam		in	
 8.31	l	nayata	badDam		in	
 8.31	l	svApaya	miTudfSA		in	
 8.31	l	ita	jayata		in	
@@ -539,7 +509,6 @@
 8.32	l	ita	Diyam		in	
 8.32	l	ita	ni		in	
 8.32	l	yatra	vi		in	
-8.32	l	daSasyaTa	kavim		in	
 8.32	l	ca	boDAti		in	
 8.32	l	drAvaya	tvam		in	
 8.32	l	kira	vasu		in	
@@ -572,11 +541,8 @@
 8.41	m	jiGAMsasi				
 8.41	m	sAsahyAma				
 8.41	m	vavftyAma				
-8.41	m	dIdihi				
-8.41	m	Uhi				
 8.42	m	puruprajAtasya				
 8.42	m	aBi	naH			
-8.42	m	kfRuhi				
 8.42	m	hariaSva				
 8.42	m	uta				
 8.42	m	Bavantu				
@@ -587,7 +553,6 @@
 8.43	m	camasAniva				
 8.43	m	atri				
 8.43	m	vasavAna				
-8.43	m	sfja				
 8.43	m	asya				
 8.43	m	vimadasya				
 8.43	m	sumaKAya				
@@ -602,9 +567,7 @@
 8.44	m	caranti				
 8.44	m	iha		gnABiH		
 8.44	m	invasi				
-8.44	m	raRvasi				
 8.44	m	DAva				
-8.44	m	vidDi				
 8.44	m	aBi	sataH			
 8.44	m	suvitAya				
 8.44	m	samiDAna		tvA		
@@ -656,14 +619,12 @@
 8.47	m	pAhi				
 8.47	m	gopITyAya				
 8.47	m	pavamAna				
-8.47	m	vasantAn				
 8.47	m	saKyAya				
 8.47	m	vocemahi				
 8.47	m	mAnuzasya				
 8.48	l	Avya			end	
 8.48	l	BUma			end	
 8.49	l	SruDi	havam		end	
-8.50	l	sadya	hotA		end	
 8.50	l	sma	sanemi		end	
 8.50	l	Darma	sam		end	
 8.50	l	BUzata	raTaH		end	
@@ -713,7 +674,6 @@
 9.11	c	aSva				
 9.11	c	viSvadevya				
 9.11	c	Bezaja				
-9.11	c	tuBya				
 9.11	c	pastya				
 9.11	c	sumna				
 9.11	c	fta				
@@ -721,7 +681,6 @@
 9.14	c	arAti				
 9.14	c	kavi				
 9.14	c	sukratu				
-9.14	c	aDi				
 9.14	c	pitu				
 9.14	c	sumna				
 9.14	c	rayi				
@@ -739,9 +698,7 @@
 9.16	c	jani				
 9.16	c	kratu				
 9.16	c	valgu				
-9.16	c	banDura				
 9.16	c	vfka				
-9.16	c	aNka				
 9.16	c	dama				
 9.16	c	vfjina				
 9.16	c	aDvari				
@@ -749,14 +706,12 @@
 9.16	c	vfza				
 9.16	c	maDya				
 9.16	c	saKi				
-9.16	c	stamu				
 9.16	c	ducCuna				
 9.16	c	aGa				
 9.16	c	yavi				
 9.16	c	Satru				
 9.16	c	vasu				
 9.17	c	vEBu				
-9.17	c	hAduni				
 9.17	c	puzwa				
 9.17	c	parvata				
 9.17	c	Ahuti				
@@ -793,11 +748,9 @@
 9.21	cwx	sumnayantA				
 9.21	cwx	ftayanta				
 9.21	cwx	sahavasum				
-9.21	cwx	sahavatsa				
 9.21	cwx	ftayuktim				
 9.21	cwx	sahavIram				
 9.21	cwx	vayunavat	cakAra			
-9.22	cw	sumnayuH	juham			
 9.22	cw	ftayan				
 9.22	cw	ugradevam				
 9.22	cw	dakziRavAn				
@@ -825,7 +778,6 @@
 9.24	cw	fzivaH				
 9.24	cw	devavAn	divaH			
 9.24	cw	evavadasya				
-9.24	cw	kzatrasAm				
 9.24	cw	ftavne				
 9.24	cw	sadanasade				
 9.26	i	vavfzasva				
@@ -841,7 +793,6 @@
 9.26	i	vavfje				
 9.26	i	vavanDi				
 9.26	i	mamfjuH				
-9.26	i	mamfSaH				
 9.26	i	mamfje				
 9.26	i	mamfjIta				
 9.26	i	vavAna				
@@ -853,14 +804,10 @@
 9.32	i	mamah				
 9.32	i	vavas				
 9.32	i	dravay				
-9.32	i	dadah				
 9.32	i	vavfD				
 9.32	i	tatfz				
 9.32	i	sasah				
 9.32	i	rara				
-9.36	w	duRASaH			dURASaH	
-9.37	w	ukTaSasaH			ukTaSAsaH	
-9.38	w	daDfziH			dADfziH	
 9.41	p	uzas		dozAm	uzAs	
 9.41	p	uzas		rAjataH	uzAs	
 9.41	p	uzas		akran	uzAs	
@@ -870,7 +817,6 @@
 9.41	p	uzas		tuByam	uzAs	
 9.43	wx	yavayuH				
 9.43	wx	aramayaH				
-9.43	wx	sasAhize				
 9.43	wx	vavfDantaH				
 9.43	wx	ramayA	girA			
 9.43	wx	raraBma				
@@ -878,24 +824,20 @@
 9.43	wx	tatfzARam	ozati			
 9.43	wx	SravayantaH				
 9.43	wx	adadfhanta				
-9.43	wx	nfsahye		tam		
 9.44	wx	Sravayatam				
 9.44	wx	nfsahye		vAjasAtO		
 9.44	wx	viBvasaham				
-9.44	wx	dfSA	rocanAni			
 9.44	wx	tatfzARaH		na		
 9.44	wx	yamayoH				
 9.44	wx	rarapSe				
 9.44	wx	puruzIRAm				
 9.45	wx	rarakza				
 9.45	wx	yavaya	stenam			
-9.45	wx	sasAhe				
 9.45	wx	yavaya	vaDam			
 9.45	wx	paramayA				
 9.45	wx	dravayanta				
 9.45	wx	Sravayan				
 9.45	wx	rarate				
-9.46	w	sahAMsaH			sAhAMsaH	
 9.46	w	satrAsaham		vaH	satrAsAham	
 9.46	w	sadanyam			sAdanyam	
 9.46	w	tatAna		satyam	tAtAna	
@@ -911,11 +853,8 @@
 9.47	w	aBivfteva			aBIvfteva	
 9.48	w	sahan			sAhan	
 9.48	w	sahAH			sAhAH	
-9.48	w	prasaham		jahfzanta	prasAham	
 9.48	w	naktozasA			naktozAsA	
-9.48	w	uzasam		sUryam	uzAsam	
 9.48	w	parirapaH			parirApaH	
-9.48	w	jarayantI		sukfte	jArayantI	
 9.48	w	SuSruyAtam			SuSrUyAtam	
 9.48	w	yuyuviH			yUyuviH	
 9.48	w	sadanA	te		sAdanA	
@@ -947,10 +886,7 @@
 9.51	w	rizate			rIzate	
 9.51	w	ftayuBiH			ftAyuBiH	
 9.51	w	raTinAm			raTInAm	
-9.51	w	sadizImahi			sAdizImahi	
 9.51	w	pavitAraH			pavItAraH	
-9.51	w	kiyatyA			kiyAtyA	
-9.51	w	puruzatvatA			pUruzatvatA	
 9.51	w	ftavarIriva			ftAvarIriva	
 9.51	w	gamaya		havyAni	gAmaya	
 9.52	w	vfzayasva			vfzAyasva	
@@ -963,4 +899,103 @@
 9.52	w	paSumanti			paSumAnti	
 9.52	w	jagfDuH			jAgfDuH	
 9.52	w	pavitAram			pavItAram	
-9.52	w	uzasam		sUryam	uzAsam	
+7.10	l	vIryeRa			glide	
+7.12	l	yukzva	hi		any	
+7.12	l	vidma	hi		any	
+7.15	l	aDa	su		glide	
+7.15	l	aDa	nu		glide	
+7.15	l	aDa	hi		glide	
+7.17	l	u	su		glide	
+7.17	l	u	nu		glide	
+7.18	l	Ga	nu		any	
+7.19	l	Barata	mfLayatByAm		any	
+7.23	l	puru	nfsUtaH		in	
+7.32	l	rakza	naH	agne	in	
+7.32	l	sota	vareRyam		in	
+7.33	l	Sravaya			start	
+7.33	l	azwa			start	
+7.33	l	ita			start	
+7.33	l	iyarta			start	
+7.34	x	varDa	SuBre		start	
+7.34	x	vidma	dAtAram		start	
+7.34	x	puru	vA		start	
+7.34	x	arca	devAya		start	6\.
+7.40	l	veda	Bfmam		in	
+7.44	l	aBi	naH arza		in	
+7.45	l	yatra	matiH		in	
+7.51	l	ava	naH pArye		in	
+7.54	l	rakzaTa	na		in	
+7.54	l	rarima	vayam		in	
+7.56	l	yakzva	mahe		in	
+8.2	u	carkirAma				
+8.4	l	su	daDiDvam			
+8.4	l	su	muYca			
+8.4	l	su	mfDaH			
+8.8	l	yadi	kfTaH			
+8.8	l	yadi	manasaH			
+8.8	l	yadi	goH			
+8.12	x	su	naH sAtaye			
+8.13	l	gUrDaya	svaH		in	
+8.14	l	pipfta	svastaye		in	
+8.15	l	stota			in	
+8.18	x	tu	vastrARi			
+8.18	x	tu	hi			
+8.18	x	tu	bAbaDe			
+8.27	x	sma	tfMhat			
+8.28	l	vanuyAma	tvAUtAH	vIrAn	in	
+8.28	l	pfcCa	vipaHcitam		in	
+8.28	l	ava	puramDyA		in	
+8.28	l	Ga	tvadrik		in	
+8.29	l	voca	sutezu		in	
+8.29	l	muYca	susuvuzaH		in	
+8.30	l	avaTa	saH		in	
+8.31	l	su	raTam huve		in	
+8.31	l	ita		jayata	in	
+8.32	l	daSasyaTa	krivim		in	
+8.41	m	UrRuhi				
+8.41	m	dIdihi			8th	
+8.42	m	kfRuhi		2		
+8.43	m	sfja			12	
+8.44	m	raRyasi				
+8.44	m	vidDi	su naH			
+8.46	m	ni				
+8.47	m	u	vasantAn			
+8.50	l	sadma	hotA		end	
+9.3	c	Satru				
+9.3	c	dyumna				
+9.10	c	akza				
+9.11	c	tugrya				
+9.14	c	SruDi				
+9.16	c	vanDura				
+9.16	c	aNku				
+9.16	c	staBu				
+9.17	c	hrAduni				
+9.21	cwx	sahavatsA				
+9.22	cw	sumnayuH	juhve			
+9.22	cw	ftayum				
+9.24	cw	kzetrasAm				
+9.26	i	mamfSuH				
+9.32	i	dadfh				
+9.36	p	duHnaS			duHnAS	
+9.37	p	ukTaSas			ukTaSAs	
+9.38	p	daDfzi			dADfzi	
+9.41	p	uzas		asmE	uzAs	
+9.43	wx	sasahize				
+9.43	wx	nfsahye		te		
+9.44	wx	duHnaSA	rocanAni			
+9.44	wx	yavayantu	indavaH			
+9.45	wx	sasahe				
+9.46	w	sahvAMsaH			sAhvAMsaH	
+9.46	w	SuSruyAH			SuSrUyAH	
+9.47	w	vavarta	yezAm		vAvarta	
+9.47	w	rizataH	!d		rIzataH	
+9.47	w	jani	pUrvyaH		jAni	
+9.47	w	SraTaya			SraTAya	
+9.48	w	prasaham		jarhfzanta	prasAham	
+9.48	w	jarayantI		sUnfte	jArayantI	
+9.48	w	uzasam	agnim	sUryam	uzAsam	
+9.51	w	kiyati	A		kiyAti	
+9.51	w	puruzatvatA		praBUtI	pUruzatvatA	
+9.51	w	sahizImahi			sAhizImahi	
+9.52	w	iyanti			iyAnti	
+9.52	w	uzasam	Imahe	sUryam	uzAsam	
