@@ -199,11 +199,11 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115574, changed=58640,
-    half_letters=15691, half_svara=15208, join_letters=114941, join_svara=114353,
-    base_letters=57484, base_svara=56934, changed_letters=58113, changed_svara=57537,
+    halves=16438, joins=115574, changed=58637,
+    half_letters=15721, half_svara=15237, join_letters=114960, join_svara=114374,
+    base_letters=57487, base_svara=56937, changed_letters=58128, changed_svara=57553,
 )
-# without the owner's 302 svara and 167 letter corrections, which rest on the saṃhitā
+# without the owner's 302 svara and 197 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
     changed=58802,
     half_letters=15525, half_svara=14753, join_letters=114810, join_svara=113888,

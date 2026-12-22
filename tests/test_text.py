@@ -150,8 +150,8 @@ SOURCE = os.environ.get("SHIKSHA_RV_CSV")
 WORDS = 132012
 ISSUES = {
     "no daṇḍa between words": 128,
-    "corrected by the owner's ruling": 475,
-    "half-verse end uncertain": 57,
+    "corrected by the owner's ruling": 505,
+    "half-verse end uncertain": 56,
     "private-use character read as ऽ": 186,
     "private-use character read as visarga": 1,
     "doubled svara sign dropped": 11,
