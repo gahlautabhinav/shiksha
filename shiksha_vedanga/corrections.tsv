@@ -1,0 +1,9 @@
+# Corrections to the source text, ruled by the project owner on 2026-12-22 after the evidence below.
+# Columns: mantra, field (samhita or pada), text in the source, corrected text, evidence. Tab-separated.
+# The source file itself is never changed. Each correction is reported when it is used.
+1.90.5	pada	विष्णो॒ उति॑	विष्णो॒ इति॑	उति occurs nowhere else; विष्णो॒ इति॑ in 7.99.1, वि॒ष्णो॒ इति॑ 11 times
+1.47.8	pada	सव॑ ना	सव॑ना	सव॑ना 18 times; saṃhitā सव॒नेदुप॑
+1.87.4	pada	आऽव् ऋतः	आऽवृ॑तः	saṃhitā रावृ॑तः; आऽवृ॑तम् 5 times
+1.39.7	pada	अव॑स् ॒यथा॑	अव॑सा । यथा॑	अव॑सा 54 times; saṃhitā नोऽव॑सा॒ यथा॑
+5.24.3	samhita	नो॑ बोधि श्रु॒धी	स नो॑ बोधि श्रु॒धी	padapāṭha सः। नः॒; the same opening in 2.2.11, 6.21.12, 6.23.7
+5.24.4	samhita	नो॑ बोधि श्रु॒धी	स नो॑ बोधि श्रु॒धी	the row repeats 5.24.3 (two mantras in one row)

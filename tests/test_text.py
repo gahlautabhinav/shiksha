@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from shiksha_vedanga.text import clean, load, pada_words, phonemes, read_mantra, samhita_halves
+from shiksha_vedanga.text import clean, correct, load, pada_words, phonemes, read_mantra, samhita_halves
 
 DEVELOPMENT = {1, 2, 3, 5, 6, 7, 9, 10}  # maṇḍalas 4 and 8 are the hold-out
 
@@ -133,21 +133,29 @@ def test_row_with_two_mantras():
     assert (second.samhita, len(second.pada[0])) == (["इन्द्रः॑ सोमः॑"], 2)
 
 
+def test_corrections_must_fit():
+    fixes = {("1.1.1", "pada"): [("क", "ख")]}
+    assert correct("1.1.1", "pada", "अ क", fixes) == ("अ ख", ["corrected by the owner's ruling: क -> ख"])
+    assert correct("1.1.2", "pada", "अ क", fixes) == ("अ क", [])
+    with pytest.raises(ValueError):
+        correct("1.1.1", "pada", "क क", fixes)
+
+
 def test_empty_text_is_refused():
     with pytest.raises(ValueError):
         read_mantra("0.0.0", "॥१॥", "॥१॥")
 
 
 SOURCE = os.environ.get("SHIKSHA_RV_CSV")
-WORDS = 132015
+WORDS = 132012
 ISSUES = {
-    "no daṇḍa between words": 132,
+    "no daṇḍa between words": 128,
+    "corrected by the owner's ruling": 6,
     "half-verse end uncertain": 57,
     "private-use character read as ऽ": 186,
     "private-use character read as visarga": 1,
     "doubled svara sign dropped": 11,
     "svara sign before a vowel sign moved": 4,
-    "svara sign after a space moved back": 1,
     "space beside ऽ removed": 4,
     "ऽ before इति dropped": 1,
     "nukta dropped": 1,

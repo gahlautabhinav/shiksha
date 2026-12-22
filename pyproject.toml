@@ -15,5 +15,8 @@ test = ["pytest"]
 [tool.setuptools]
 packages = ["shiksha_vedanga"]
 
+[tool.setuptools.package-data]
+shiksha_vedanga = ["*.tsv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

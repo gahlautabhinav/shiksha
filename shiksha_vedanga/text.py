@@ -5,6 +5,7 @@ give one spelling to the same sign: ":" typed for visarga, the order of visarga 
 double spaces (docs/preregistration.md, normalising).
 """
 import csv
+from pathlib import Path
 import re
 from difflib import SequenceMatcher
 from typing import NamedTuple
@@ -238,16 +239,39 @@ def read_mantra(id, samhita, pada, which=0):
     return Mantra(id, halves, split, issues + more + last)
 
 
+def _corrections():
+    rows = (Path(__file__).with_name("corrections.tsv")).read_text(encoding="utf-8").splitlines()
+    fixes = {}
+    for row in rows:
+        if row and not row.startswith("#"):
+            id, field, old, new, why = row.split("\t")
+            fixes.setdefault((id, field), []).append((old, new))
+    return fixes
+
+
+def correct(id, field, text, fixes):
+    """Apply the owner's corrections for this mantra. Returns (text, issues)."""
+    issues = []
+    for old, new in fixes.get((id, field), []):
+        if text.count(old) != 1:
+            raise ValueError(f"{id}: correction does not fit the source: {old}")
+        text = text.replace(old, new)
+        issues.append(f"corrected by the owner's ruling: {old} -> {new}")
+    return text, issues
+
+
 def load(path, mandalas=None):
     """Read the source CSV. `mandalas` limits the read, so the hold-out can stay closed."""
     with open(path, encoding="utf-8-sig", newline="") as f:
-        previous, which = None, 0
+        previous, which, fixes = None, 0, _corrections()
         for row in csv.DictReader(f):
-            samhita = row["MantraText"]
+            id = ".".join((row["Mandal"], row["Sukta"], row["Mantra"]))
+            samhita, fixed = correct(id, "samhita", row["MantraText"], fixes)
+            pada, more = correct(id, "pada", row["Padpath"], fixes)
             # Rows that hold two mantras come in pairs with the same text (RV 5.24).
             texts = _mantras(samhita)
             which = which + 1 if texts == previous and which + 1 < len(texts) else 0
             previous = texts
             if mandalas is None or int(row["Mandal"]) in mandalas:
-                id = ".".join((row["Mandal"], row["Sukta"], row["Mantra"]))
-                yield read_mantra(id, samhita, row["Padpath"], which)
+                mantra = read_mantra(id, samhita, pada, which)
+                yield mantra._replace(issues=fixed + more + mantra.issues)
