@@ -241,13 +241,13 @@ def read_mantra(id, samhita, pada, which=0):
 
 
 def _corrections(svara=True):
-    """The owner's corrections. svara=False leaves out the group that rests on the saṃhitā."""
+    """The owner's corrections. svara=False leaves out the two groups that rest on the saṃhitā."""
     rows = (Path(__file__).with_name("corrections.tsv")).read_text(encoding="utf-8").splitlines()
     fixes = {}
     for row in rows:
         if row and not row.startswith("#"):
             id, field, old, new, why = row.split("\t")
-            if svara or not why.startswith("svara: "):
+            if svara or not why.startswith(("svara: ", "letters: ")):
                 fixes.setdefault((id, field), []).append((old, new))
     return fixes
 

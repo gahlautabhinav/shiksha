@@ -146,7 +146,7 @@ def main(argv=None):
     p.add_argument("csv")
     p.add_argument("--mismatches", help="write every mismatch to this TSV file")
     p.add_argument("--holdout", action="store_true", help="only once, after the tag holdout-ready")
-    p.add_argument("--as-typed", action="store_true", help="without the svara corrections")
+    p.add_argument("--as-typed", action="store_true", help="without the svara and letter corrections found through the saṃhitā")
     args = p.parse_args(argv)
     if args.holdout and not subprocess.run(
         ["git", "tag", "--list", "holdout-ready"], capture_output=True, text=True
