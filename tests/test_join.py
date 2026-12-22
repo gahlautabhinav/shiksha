@@ -85,15 +85,15 @@ def test_decode_and_render_basic_tokens():
 @pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
 def test_step1_development_round_trip_counts():
     checked, issues = _development_roundtrip()
-    assert checked == 148450
-    assert len(issues) == 447
+    assert checked == 148472
+    assert len(issues) == 441
     assert Counter(issue["kind"] for issue in issues) == Counter(
         {
             "two svaritas in one word": 66,
-            "low mark at the end": 101,
-            "other padapāṭha mark": 64,
+            "low mark at the end": 100,
+            "other padapāṭha mark": 61,
             "र्ऋ spelling": 106,
-            "इति words": 84,
+            "इति words": 82,
             "spaces removed by the test": 17,
             "other": 9,
         }

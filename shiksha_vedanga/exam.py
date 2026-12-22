@@ -1,11 +1,12 @@
 """Rebuild exam (docs/preregistration.md, test 2): padapāṭha joined and compared with the saṃhitā."""
 from difflib import SequenceMatcher
+from itertools import groupby
 from pathlib import Path
 import re
 import subprocess
 
 from .join import render
-from .sandhi import VOWELS, Joined, samhita, word_forms
+from .sandhi import VOWELS, Joined, samhita, share_of_eights, word_forms
 from .text import _CONSONANTS, _OTHER, _SIGNS, _VOWELS
 
 CLASS = dict(zip("kKgGcCjJwWqQtTdDpPbB", "NNNNYYYYRRRRnnnnmmmm"))
@@ -102,14 +103,14 @@ def unchanged(words):
 
 
 def score(halves):
-    """halves: (id, words, saṃhitā half, padapāṭha of the mantra). Returns (counts, mismatches)."""
+    """halves: (id, words, saṃhitā half, padapāṭha of the mantra, share of pādas of 8 in the hymn). Returns (counts, mismatches)."""
     n = dict.fromkeys(
         "halves half_letters half_svara joins join_letters join_svara base_letters base_svara "
         "changed changed_letters changed_svara".split(), 0)
     wrong = []
-    for id, words, target, stanza in halves:
+    for id, words, target, stanza, eights in halves:
         try:
-            joined = samhita(words, mantra=id, stanza=stanza)
+            joined = samhita(words, mantra=id, stanza=stanza, eights=eights)
             letters, svara, joins = compare(joined, target)
             base = compare(unchanged(words), target)[2]
         except Exception as error:  # a half-verse the engine cannot handle counts as wrong throughout
@@ -159,9 +160,12 @@ DEVELOPMENT, HOLDOUT = {1, 2, 3, 5, 6, 7, 9, 10}, {4, 8}
 def halves(path, mandalas, svara_fixes=True):
     from .text import load
 
-    for m in load(path, mandalas, svara_fixes):
-        for i, (words, target) in enumerate(zip(m.pada, m.samhita)):
-            yield f"{m.id}/{i + 1}", words, target, m.pada
+    for _, hymn in groupby(load(path, mandalas, svara_fixes), key=lambda m: m.id.rsplit(".", 1)[0]):
+        hymn = list(hymn)
+        eights = share_of_eights(m.pada for m in hymn)
+        for m in hymn:
+            for i, (words, target) in enumerate(zip(m.pada, m.samhita)):
+                yield f"{m.id}/{i + 1}", words, target, m.pada, eights
 
 
 def _score_mandala(job):

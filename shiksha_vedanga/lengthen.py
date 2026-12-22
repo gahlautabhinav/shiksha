@@ -216,7 +216,7 @@ def _member(name, rest):
 
 
 UNACCENTED = {("aDAyi", "stomaH"), ("sriDat", "ftayoH"), ("huve", "turARAm"), ("marutaH", "vAvaSAnAH")}
-W_OPENING, W_METRE, W_VARIANT, W_RHYTHM = 10, 1.5, 0.5, 0.5
+W_OPENING, W_METRE, W_VARIANT, W_RHYTHM, W_HYMN = 10, 1.5, 0.5, 0.5, 2.5
 # RPr 16.16-77: the regular metres by the syllables of their pādas (8 as 8, 11 as 1, 12 as 2),
 # first the usual form of each, then its named variants
 METRES = "888 882 8888 8828 88888 1111 2222 888888 2828 11 22 88 111 222".split()
@@ -286,15 +286,25 @@ def _metre(sizes):
     return min(near, default=W_METRE * (len(sizes) - max(map(sizes.count, "812"))))
 
 
-@lru_cache(maxsize=64)  # asked for again with each half of a stanza
-def _stanza(halves):
-    """The division of every half-verse, chosen together."""
-    options = [
-        sorted(_divisions(*h).items(), key=lambda x: x[1][0])[:8]
-        for h in halves
-    ]
-    chosen = min(product(*options), key=lambda c: sum(x[1][0] for x in c) + _metre("".join(x[0] for x in c)))
-    return [x[1][1] for x in chosen]
+@lru_cache(maxsize=512)  # asked for again with each half of a stanza, and for the hymn
+def _options(half):
+    return sorted(_divisions(*half).items(), key=lambda x: x[1][0])[:8]
+
+
+@lru_cache(maxsize=512)
+def _stanza(halves, eights=None):
+    """The division of every half-verse, chosen together.
+
+    eights: the share of pādas of 8 in the hymn. Uvaṭa on 17.25 takes प्राय, what prevails, so: among
+    triṣṭubhs a pāda of 10 (1.61.12) is one of 11. Pādas of 8 and of 11-12 are kept apart by it.
+    """
+    other = {} if eights is None else {"8": 1 - eights, "1": eights, "2": eights}
+
+    def cost(chosen):
+        sizes = "".join(x[0] for x in chosen)
+        return sum(x[1][0] for x in chosen) + _metre(sizes) + W_HYMN * sum(other.get(s, 0) for s in sizes)
+
+    return [x[1][1] for x in min(product(*map(_options, halves)), key=cost)]
 
 
 def _loose(tokens, starts):
@@ -306,10 +316,10 @@ def _loose(tokens, starts):
     ]
 
 
-def places(tokens, starts, opens=None, stanza=()):
+def places(tokens, starts, opens=None, stanza=(), eights=None):
     """A Place for each word. tokens: the half-verse joined without lengthening; starts: the index
     of each word's first token; opens: may the word begin a pāda? stanza: (tokens, starts, opens)
-    of every half-verse of the mantra, which has one metre (17.25)."""
+    of every half-verse of the mantra, which has one metre (17.25). eights: see _stanza."""
     opens = opens or [True] * len(starts)
     halves = [tuple((t[0],) for t in h[0]) for h in stanza] or [tuple((t[0],) for t in tokens)]
     rest = [(tuple(h[1]), tuple(h[2])) for h in stanza] or [(tuple(starts), tuple(opens))]
@@ -319,7 +329,7 @@ def places(tokens, starts, opens=None, stanza=()):
     count = [*(sum(v < s for v in vowels) for s in starts), len(vowels)]
     loose = _loose(tokens, starts)
     out = []
-    for a, b, size in _stanza(halves)[own]:
+    for a, b, size in _stanza(halves, eights)[own]:
         missing = max(0, size - (count[b] - count[a]))
         for w in range(a, b):
             base = count[w + 1] - count[a]

@@ -6,7 +6,7 @@ import pytest
 from shiksha_vedanga import exam, lengthen
 from shiksha_vedanga.join import render
 from shiksha_vedanga.listed import RULES
-from shiksha_vedanga.sandhi import _draft, samhita, word_forms
+from shiksha_vedanga.sandhi import _draft, samhita, share_of_eights, word_forms
 from shiksha_vedanga.text import pada_words
 
 SOURCE = os.environ.get("SHIKSHA_RV_CSV")
@@ -191,10 +191,18 @@ def test_holdout_report_rehearsal(monkeypatch, tmp_path):
     assert "optimistic" in text and text.count("half_letters") == 3
 
 
+def test_the_metre_of_the_hymn_divides_a_short_half_verse():
+    """17.25: 10 + 10 syllables of RV 10.23.5 are two pādas of 11 in its hymn, so 7.33 lengthens पुरु."""
+    words = pada_words("यः । वा॒चा । विऽवा॑चः । मृ॒ध्रऽवा॑चः । पु॒रु । स॒हस्रा॑ । अशि॑वा । ज॒घान॑ ॥")[0]
+    assert "पु॒रू" in render(samhita(words, stanza=[words], eights=0.0).tokens)
+    assert "पु॒रू" not in render(samhita(words, stanza=[words], eights=1.0).tokens)
+    assert share_of_eights([[pada_words("इन्द्र॑म् ॥")[0]], []]) is not None and share_of_eights([]) is None
+
+
 def test_exam_counts_what_the_engine_cannot_handle():
     good = pada_words("अ॒ग्निम् । ई॒ळे॒ ॥")[0]
     bad = [good[0], good[1]._replace(first="ई॒ळे॒,")]
-    n, wrong = exam.score([("1/1", bad, "अ॒ग्निमी॑ळे", [bad]), ("1/2", good, "अ॒ग्निमी॑ळे", [good])])
+    n, wrong = exam.score([("1/1", bad, "अ॒ग्निमी॑ळे", [bad], None), ("1/2", good, "अ॒ग्निमी॑ळे", [good], None)])
     assert (n["halves"], n["half_letters"], n["joins"], n["join_letters"]) == (2, 1, 2, 1)
     assert wrong[0][0] == "1/1" and "ValueError" in wrong[0][6]
 
@@ -215,13 +223,13 @@ def test_development_scores(svara_fixes):
 
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
-    halves=16438, joins=115574, changed=58599,
-    half_letters=15898, half_svara=15404, join_letters=115120, join_svara=114542,
-    base_letters=57521, base_svara=56975, changed_letters=58235, changed_svara=57665,
+    halves=16438, joins=115596, changed=58584,
+    half_letters=16052, half_svara=15550, join_letters=115257, join_svara=114696,
+    base_letters=57553, base_svara=57012, changed_letters=58313, changed_svara=57756,
 )
-# without the owner's 302 svara and 362 letter corrections, which rest on the saṃhitā
+# without the owner's 302 svara and 503 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
-    changed=58801,
-    half_letters=15539, half_svara=14766, join_letters=114827, join_svara=113906,
-    base_letters=57450, base_svara=56773, changed_letters=58169, changed_svara=57268,
+    joins=115574, changed=58801,
+    half_letters=15559, half_svara=14783, join_letters=114850, join_svara=113933,
+    base_letters=57450, base_svara=56773, changed_letters=58189, changed_svara=57290,
 )

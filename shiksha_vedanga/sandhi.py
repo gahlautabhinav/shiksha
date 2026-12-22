@@ -607,19 +607,18 @@ class Joined:
             rules.append("RV-SK-CON-01")
 
 
-def samhita(words, lengthen=True, mantra="", stanza=()):
+def samhita(words, lengthen=True, mantra="", stanza=(), eights=None):
     """Join the Words of one half-verse in natural order. Returns a Joined.
 
     mantra: its id, for the sūtras limited to the hymns of one seer (as 2.62, 7.41, 8.22).
     stanza: the Words of every half-verse of the mantra, to find its metre (17.25).
+    eights: the share of pādas of 8 in the hymn, from share_of_eights(), for the same.
     `joins[i]` is the join between words i and i+1; X इव counts as one word.
     """
     if not words:
         return Joined()
-    plain, draft, opens = _draft(tuple(words))
-    begin = lambda d: [0] + [j[0] for j in d.joins]
-    others = [_draft(tuple(h))[1:] for h in stanza if h]
-    place = places(draft.tokens, begin(draft), opens, [(d.tokens, begin(d), o) for d, o in others])
+    plain, draft, _ = _draft(tuple(words))
+    place = _places(words, stanza, eights)
     starts = {i for i, p in enumerate(place) if p.start and i}
     if not lengthen:
         return _fold(plain, starts)
@@ -652,7 +651,26 @@ def samhita(words, lengthen=True, mantra="", stanza=()):
     return out
 
 
-@lru_cache(maxsize=64)  # the halves of a stanza are asked for again with each half
+def _places(words, stanza, eights=None):
+    def drafted(half):
+        _, d, opens = _draft(tuple(half))
+        return d.tokens, [0] + [j[0] for j in d.joins], opens
+
+    return places(*drafted(words), [drafted(h) for h in stanza if h], eights)
+
+
+def share_of_eights(stanzas):
+    """The share of pādas of 8 in a hymn, each stanza first divided by itself. stanzas: as in samhita()."""
+    sizes = []
+    for stanza in stanzas:
+        try:
+            sizes += [p.size for half in stanza for p in _places(half, stanza) if p.start]
+        except Exception:  # a half-verse the engine cannot handle tells nothing about the metre
+            continue
+    return sizes.count(8) / len(sizes) if sizes else None
+
+
+@lru_cache(maxsize=512)  # the halves of a stanza are asked for again with each half, and for the hymn
 def _draft(words):
     """The words joined without lengthening, and whether each may begin a pāda (17.27)."""
     plain = [word_forms(w) for w in words]
