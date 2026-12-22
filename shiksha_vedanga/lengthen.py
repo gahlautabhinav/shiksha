@@ -302,7 +302,8 @@ def _stanza(halves, eights=None):
 
     def cost(chosen):
         sizes = "".join(x[0] for x in chosen)
-        return sum(x[1][0] for x in chosen) + _metre(sizes) + W_HYMN * sum(other.get(s, 0) for s in sizes)
+        total = sum(x[1][0] for x in chosen) + _metre(sizes) + W_HYMN * sum(other.get(s, 0) for s in sizes)
+        return round(total, 6)  # equal divisions stay equal on every Python version; the first one is taken
 
     return [x[1][1] for x in min(product(*map(_options, halves)), key=cost)]
 

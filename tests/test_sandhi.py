@@ -185,10 +185,16 @@ def test_holdout_report_rehearsal(monkeypatch, tmp_path):
     monkeypatch.setattr(exam, "run", run)
     monkeypatch.setattr(exam, "holdout_closed", lambda: "")
     monkeypatch.setattr(exam, "OPENED", tmp_path / "holdout.txt")
-    exam.main(["none.csv", "--holdout", "--mismatches", str(tmp_path / "m.tsv")])
+    ask = ["none.csv", "--holdout", "--mismatches", str(tmp_path / "m.tsv")]
+    with pytest.raises(SystemExit):  # the text cannot be read: the one opening is not used up
+        exam.main(ask)
+    assert not exam.OPENED.exists() and not asked
+    monkeypatch.setattr(exam, "load", lambda path, mandalas: [])
+    exam.main(ask)
+    assert (tmp_path / "m.tsv").exists()
     assert asked == [({4, 8}, True, True), ({4, 8}, True, False), ({4, 8}, False, True)]
     text = exam.OPENED.read_text(encoding="utf-8")
-    assert "optimistic" in text and "17.25" in text and text.count("half_letters") == 3
+    assert "optimistic" in text and "17.25" in text and text.count("half_letters") == 3 and "entries)" in text
 
 
 def test_the_metre_of_the_hymn_divides_a_short_half_verse():
@@ -205,6 +211,13 @@ def test_exam_counts_what_the_engine_cannot_handle():
     n, wrong = exam.score([("1/1", bad, "अ॒ग्निमी॑ळे", [bad], None), ("1/2", good, "अ॒ग्निमी॑ळे", [good], None)])
     assert (n["halves"], n["half_letters"], n["joins"], n["join_letters"]) == (2, 1, 2, 1)
     assert wrong[0][0] == "1/1" and "ValueError" in wrong[0][6]
+
+
+def test_a_bad_half_verse_does_not_spoil_the_other():
+    good = pada_words("अ॒ग्निम् । ई॒ळे॒ ॥")[0]
+    bad = [good[0], good[1]._replace(first="ई॒ळे॒,")]
+    n, _ = exam.score([("1/1", bad, "अ॒ग्निमी॑ळे", [bad, good], None), ("1/2", good, "अ॒ग्निमी॑ळे", [bad, good], None)])
+    assert (n["halves"], n["half_letters"]) == (2, 1)
 
 
 def test_exam_ignores_the_nasal_sign_only_for_final_m():
@@ -226,10 +239,12 @@ SCORES = dict(
     halves=16438, joins=115596, changed=58586,
     half_letters=16054, half_svara=15552, join_letters=115258, join_svara=114697,
     base_letters=57551, base_svara=57010, changed_letters=58315, changed_svara=57758,
+    visarga=194, visarga_letters=182, visarga_svara=180,
 )
 # without the owner's 302 svara and 506 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
     joins=115574, changed=58801,
     half_letters=15559, half_svara=14783, join_letters=114850, join_svara=113933,
     base_letters=57450, base_svara=56773, changed_letters=58189, changed_svara=57290,
+    visarga_letters=181, visarga_svara=179,
 )

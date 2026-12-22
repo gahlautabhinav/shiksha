@@ -2,12 +2,14 @@
 from difflib import SequenceMatcher
 from itertools import groupby
 from pathlib import Path
+import platform
 import re
 import subprocess
+import sys
 
 from .join import render
 from .sandhi import VOWELS, Joined, samhita, share_of_eights, word_forms
-from .text import _CONSONANTS, _OTHER, _SIGNS, _VOWELS
+from .text import _CONSONANTS, _OTHER, _SIGNS, _VOWELS, load
 
 CLASS = dict(zip("kKgGcCjJwWqQtTdDpPbB", "NNNNYYYYRRRRnnnnmmmm"))
 _FINAL = "MH~"
@@ -106,7 +108,7 @@ def score(halves):
     """halves: (id, words, saṃhitā half, padapāṭha of the mantra, share of pādas of 8 in the hymn). Returns (counts, mismatches)."""
     n = dict.fromkeys(
         "halves half_letters half_svara joins join_letters join_svara base_letters base_svara "
-        "changed changed_letters changed_svara".split(), 0)
+        "changed changed_letters changed_svara visarga visarga_letters visarga_svara".split(), 0)
     wrong = []
     for id, words, target, stanza, eights in halves:
         try:
@@ -132,11 +134,24 @@ def score(halves):
                 n["changed"] += 1
                 n["changed_letters"] += l
                 n["changed_svara"] += s
+            right = words[i + 1].letters
+            if words[i].letters[-1:] == "H" and right[:1] in "Szs" and right[1:2] in tuple("kKcCwWtTpP"):
+                n["visarga"] += 1  # RPr 4.36, which the source text mostly does not follow
+                n["visarga_letters"] += l
+                n["visarga_svara"] += s
             if not s:
                 wrong.append((id, i, l, words[i].raw, words[i + 1].raw, joined.joins[i][2], render(joined.tokens), target))
         if not svara and all(s for _, s in joins):
             wrong.append((id, -1, letters, "", "", [], render(joined.tokens), target))
     return n, wrong
+
+
+def exceptions_used():
+    """How many entries without_exceptions() takes away."""
+    from . import lengthen, listed, sandhi
+
+    n = sum(map(len, listed.RULES.values())) + sum(map(len, lengthen.TABLE.values()))
+    return n + len(sandhi.RHOTIC) + len(sandhi.WITH_U) + len(sandhi.KEEP_R) + len(lengthen.UNACCENTED)
 
 
 def without_exceptions():
@@ -145,12 +160,12 @@ def without_exceptions():
     A few single words named inside the functions of sandhi.py stay (docs/rules.md)."""
     from . import lengthen, listed, sandhi
 
-    n = sum(map(len, listed.RULES.values())) + sum(map(len, lengthen.TABLE.values()))
-    n += len(sandhi.RHOTIC) + len(sandhi.WITH_U) + len(sandhi.KEEP_R) + len(lengthen.UNACCENTED)
+    n = exceptions_used()
     for table in (listed.RULES, lengthen.TABLE, lengthen.TABLE_P, lengthen.FIRST, lengthen.MEMBERS):
         table.clear()
     for words in (sandhi.RHOTIC, sandhi.WITH_U, sandhi.KEEP_R, lengthen.UNACCENTED):
         words.clear()
+    sandhi._draft.cache_clear()
     return n
 
 
@@ -158,8 +173,6 @@ DEVELOPMENT, HOLDOUT = {1, 2, 3, 5, 6, 7, 9, 10}, {4, 8}
 
 
 def halves(path, mandalas, svara_fixes=True):
-    from .text import load
-
     for _, hymn in groupby(load(path, mandalas, svara_fixes), key=lambda m: m.id.rsplit(".", 1)[0]):
         hymn = list(hymn)
         eights = share_of_eights(m.pada for m in hymn)
@@ -176,6 +189,7 @@ def _score_mandala(job):
         from . import sandhi
 
         sandhi.WITH_U.clear()
+        sandhi._draft.cache_clear()
     return score(halves(path, {mandala}, svara_fixes))
 
 
@@ -216,17 +230,26 @@ def holdout_closed():
 NOTE = """Hold-out: maṇḍalas 4 and 8, opened once. This is the score to quote. The development scores are
 optimistic, because rules and lists were improved by looking at the development mismatches.
 The weight of the hymn's metre in dividing pādas (RPr 17.25) was chosen by testing on the
-development part; the sūtra gives the principle, not the number.
+development part, where other weights of the metre were tried too; the sūtra gives the
+principle, not the numbers. The visarga lines are the joins of RPr 4.36 (docs/rules.md, CON-10).
 """
 
 
 def report(n):
     lines = ""
-    for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed")):
+    for name, total in (("half", "halves"), ("join", "joins"), ("base", "joins"), ("changed", "changed"),
+                        ("visarga", "visarga")):
         for kind in ("letters", "svara"):
             k = n[f"{name}_{kind}"]
-            lines += f"{name}_{kind:8} {k:7} / {n[total]}  {100 * k / n[total]:.2f}%\n"
+            lines += f"{name}_{kind:8} {k:7} / {n[total]}  {100 * k / max(n[total], 1):.2f}%\n"
     return lines
+
+
+def write_mismatches(path, wrong):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("half\tjoin\tletters_ok\tleft\tright\trules\tengine\tsamhita\n")
+        for row in wrong:
+            f.write("\t".join(" ".join(x) if isinstance(x, list) else str(x) for x in row) + "\n")
 
 
 def main(argv=None):
@@ -245,21 +268,27 @@ def main(argv=None):
             p.error(holdout_closed())
         if not args.mismatches or args.no_exceptions or args.no_o_list:
             p.error("--holdout needs --mismatches, and gives the scores without lists by itself")
+        try:  # a wrong path or a text that cannot be read must not use up the one opening
+            open(args.mismatches, "w", encoding="utf-8").close()
+            for _ in load(args.csv, HOLDOUT):
+                pass
+        except Exception as error:
+            p.error(f"the hold-out was not opened: {type(error).__name__}")
         OPENED.write_text("opened\n", encoding="utf-8", newline="\n")
     mandalas = HOLDOUT if args.holdout else DEVELOPMENT
     n, wrong = run(args.csv, mandalas, not args.as_typed, not args.no_exceptions, not args.no_o_list)
     text = report(n)
-    if args.holdout:
-        text = NOTE + text
-        text += "without the list of words in ओ\n" + report(run(args.csv, mandalas, not args.as_typed, o_list=False)[0])
-        text += "without exceptions\n" + report(run(args.csv, mandalas, not args.as_typed, False)[0])
-        OPENED.write_text(text, encoding="utf-8", newline="\n")
-    print(text, end="")
     if args.mismatches:
-        with open(args.mismatches, "w", encoding="utf-8", newline="\n") as f:
-            f.write("half\tjoin\tletters_ok\tleft\tright\trules\tengine\tsamhita\n")
-            for row in wrong:
-                f.write("\t".join(" ".join(x) if isinstance(x, list) else str(x) for x in row) + "\n")
+        write_mismatches(args.mismatches, wrong)
+    if args.holdout:
+        text = NOTE + f"Python {platform.python_version()}\n" + text
+        OPENED.write_text(text, encoding="utf-8", newline="\n")
+        text += "without the list of words in ओ\n" + report(run(args.csv, mandalas, not args.as_typed, o_list=False)[0])
+        text += f"without exceptions ({exceptions_used()} entries)\n" + report(run(args.csv, mandalas, not args.as_typed, False)[0])
+        OPENED.write_text(text, encoding="utf-8", newline="\n")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(text, end="")
 
 
 if __name__ == "__main__":

@@ -656,7 +656,14 @@ def _places(words, stanza, eights=None):
         _, d, opens = _draft(tuple(half))
         return d.tokens, [0] + [j[0] for j in d.joins], opens
 
-    return places(*drafted(words), [drafted(h) for h in stanza if h], eights)
+    others = []
+    for half in stanza:
+        try:
+            if half:
+                others.append(drafted(half))
+        except Exception:  # a half-verse the engine cannot handle must not spoil the others
+            continue
+    return places(*drafted(words), others, eights)
 
 
 def share_of_eights(stanzas):
