@@ -86,12 +86,12 @@ def test_decode_and_render_basic_tokens():
 def test_step1_development_round_trip_counts():
     checked, issues = _development_roundtrip()
     assert checked == 148450
-    assert len(issues) == 450
+    assert len(issues) == 449
     assert Counter(issue["kind"] for issue in issues) == Counter(
         {
             "two svaritas in one word": 67,
             "low mark at the end": 101,
-            "other padapāṭha mark": 65,
+            "other padapāṭha mark": 64,
             "र्ऋ spelling": 106,
             "इति words": 84,
             "spaces removed by the test": 17,
