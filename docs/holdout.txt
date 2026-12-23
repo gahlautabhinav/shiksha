@@ -1,0 +1,38 @@
+Hold-out: maṇḍalas 4 and 8, opened once. This is the score to quote. The development scores are
+optimistic, because rules and lists were improved by looking at the development mismatches.
+The weight of the hymn's metre in dividing pādas (RPr 17.25) was chosen by testing on the
+development part, where other weights of the metre were tried too; the sūtra gives the
+principle, not the numbers. The visarga lines are the joins of RPr 4.36 (docs/rules.md, CON-10).
+Python 3.10.9
+half_letters     4272 / 4597  92.93%
+half_svara       4044 / 4597  87.97%
+join_letters    26512 / 26878  98.64%
+join_svara      26238 / 26878  97.62%
+base_letters    12956 / 26878  48.20%
+base_svara      12764 / 26878  47.49%
+changed_letters    13773 / 14114  97.58%
+changed_svara      13502 / 14114  95.66%
+visarga_letters       44 / 44  100.00%
+visarga_svara         44 / 44  100.00%
+without the list of words in ओ
+half_letters     4272 / 4597  92.93%
+half_svara       4044 / 4597  87.97%
+join_letters    26512 / 26878  98.64%
+join_svara      26238 / 26878  97.62%
+base_letters    12956 / 26878  48.20%
+base_svara      12764 / 26878  47.49%
+changed_letters    13773 / 14114  97.58%
+changed_svara      13502 / 14114  95.66%
+visarga_letters       44 / 44  100.00%
+visarga_svara         44 / 44  100.00%
+without exceptions (1763 entries)
+half_letters     3601 / 4597  78.33%
+half_svara       3420 / 4597  74.40%
+join_letters    25672 / 26878  95.51%
+join_svara      25401 / 26878  94.50%
+base_letters    12955 / 26878  48.20%
+base_svara      12763 / 26878  47.48%
+changed_letters    12965 / 14115  91.85%
+changed_svara      12699 / 14115  89.97%
+visarga_letters       43 / 44  97.73%
+visarga_svara         43 / 44  97.73%
