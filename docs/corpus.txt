@@ -1,33 +1,33 @@
-Corpus built by tools/build_corpus.py, engine 18da773.
-Mantras read: 10552. Without rows: 1.
+Corpus built by tools/build_corpus.py, engine e0b4c6e.
+Mantras read: 10552. Without rows: 0.
 
 patha	source	printed	reviewed	rebuild-pass	generated	not established
-samhita	0	2	0	19622	1409	0
-pada	21031	2	0	0	0	0
-krama	0	2	0	0	21031	0
-jata	0	1	0	0	21032	0
-mala	0	2	0	0	21031	0
-shikha	0	2	0	0	21031	0
-rekha	0	1	0	0	21032	0
-dhvaja	0	1	0	0	10550	0
-danda	0	2	0	0	21031	0
-ratha	0	0	0	0	1785	8766
-ghana	0	2	0	0	21031	0
+samhita	0	2	0	19625	1408	0
+pada	21033	2	0	0	0	0
+krama	0	2	0	0	21033	0
+jata	0	1	0	0	21034	0
+mala	0	2	0	0	21033	0
+shikha	0	2	0	0	21033	0
+rekha	0	1	0	0	21034	0
+dhvaja	0	1	0	0	10551	0
+danda	0	2	0	0	21033	0
+ratha	0	0	0	0	1785	8767
+ghana	0	2	0	0	21033	0
 
 Rows with each note:
 
 patha	extension	open:RPr-2.78	open:RV-SK-ITI-09	open:RV-SK-KRM-03	open:RV-SK-KRM-06	open:RV-SK-REV-05	open:RV-SK-REV-10	open:longer-units	rule-choice	samhita-differs	source-corrected
-samhita	0	6	0	0	0	0	0	0	0	1409	1568
-pada	0	0	0	0	0	0	0	0	0	0	1568
-krama	761	6	0	11	4052	0	0	0	0	1409	1568
-jata	761	6	0	11	4052	1387	373	0	1833	1409	1568
-mala	761	6	12853	0	4052	848	226	3001	668	1409	1568
-shikha	761	6	0	0	4052	1387	373	3001	1818	1409	1568
-rekha	19112	6	12853	0	4052	820	211	3001	666	1409	1568
-dhvaja	257	3	9137	0	3477	0	0	2773	0	1347	780
-danda	761	6	12853	0	4052	848	226	3001	702	1409	1568
+samhita	0	6	0	0	0	0	0	0	0	1408	1572
+pada	0	0	0	0	0	0	0	0	0	0	1572
+krama	761	6	0	11	4052	0	0	0	0	1408	1572
+jata	761	6	0	11	4052	1387	373	0	1833	1408	1572
+mala	761	6	12854	0	4052	848	226	3001	668	1408	1572
+shikha	761	6	0	0	4052	1387	373	3001	1818	1408	1572
+rekha	19113	6	12854	0	4052	820	211	3001	666	1408	1572
+dhvaja	257	3	9138	0	3477	0	0	2773	0	1346	782
+danda	761	6	12854	0	4052	848	226	3001	702	1408	1572
 ratha	0	1	0	0	573	124	49	465	130	267	148
-ghana	761	6	0	0	4052	1387	373	3001	1846	1409	1568
+ghana	761	6	0	0	4052	1387	373	3001	1846	1408	1572
 
 Mantras without rows:
-8.49.9: ValueError: unknown Devanagari character: ,
+none
