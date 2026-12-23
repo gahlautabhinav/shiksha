@@ -23,15 +23,15 @@ def _pairs(w):
 
 
 class _Words(list):
-    """Word numbers of one part of a mantra, with the words that are also repeated with iti."""
+    """Word numbers of one part of a mantra, and what the text says about them (see order())."""
 
-    again = frozenset()
+    again = passed = back = frozenset()
 
     def __getitem__(self, i):
         got = super().__getitem__(i)
         if isinstance(i, slice):
             got = _Words(got)
-            got.again = self.again
+            got.again, got.passed, got.back = self.again, self.passed, self.back
         return got
 
 
@@ -42,7 +42,24 @@ def _spread(w, pairs):
     return [s for a, b in pairs for s in ([(a, b), _iti(a)] if a in again else [(a, b)])]
 
 
-# ponytail: two-word steps. Units of 3+ words (RV-SK-KRM-*) depend on the text and are not made yet.
+def _chain(w):
+    """(unit, the words repeated with iti after it): units of two words, or more where a word is
+    passed over (RV-SK-KRM-01, 02; ITI-01, 02, 04)."""
+    out, start, last = [], 0, len(w) - 1
+    said = {w[-1]}
+    while start < last:
+        end = start + 1
+        while end < last and w[end] in w.passed:
+            end += 1
+        unit = tuple(w[start : end + 1])
+        after = [x for x in unit[:-1] if x not in said and x not in w.back and (x in w.again or x in w.passed)]
+        said.update(after)
+        out.append((unit, [_iti(x) for x in after]))
+        start = next((k for k in range(start + 1, end) if w[k] in w.back), end)
+    return out
+
+
+# ponytail: two-word steps for every pāṭha but krama and jaṭā: no source gives the others longer units.
 def _steps(w):
     return _spread(w, _pairs(w)) + [_iti(w[-1])]
 
@@ -65,11 +82,14 @@ def _pada(w):
 
 
 def _krama(w):
-    return [_steps(w)]
+    return [[s for unit, after in _chain(w) for s in [unit, *after]] + [_iti(w[-1])]]
 
 
 def _jata(w):
-    return _units(w, [[(a, b, b, a, a, b)] for a, b in _pairs(w)])
+    out = []
+    for unit, after in _chain(w):
+        out += [[unit + unit[::-1] + unit]] + [[s] for s in after]  # REV-07 for three words or more
+    return out + [[_iti(w[-1])]]
 
 
 def _krama_mala(w):
@@ -194,10 +214,12 @@ PATHAS = {
 }
 
 
-def order(patha, lengths, again=()):
+def order(patha, lengths, again=(), passed=(), back=()):
     """Units of `patha` for a mantra whose parts have these numbers of words, e.g. [6, 6].
 
-    again: the words, besides the last of each part, that are repeated with iti (RV-SK-ITI-01)."""
+    again: the words, besides the last of each part, that are repeated with iti (RV-SK-ITI-01).
+    passed: the words a unit does not stop on (RV-SK-KRM-01, 02), used in krama and jaṭā.
+    back: those of them that start the next unit instead of being repeated (RV-SK-ITI-04)."""
     if patha not in PATHAS:
         raise ValueError(f"unknown pāṭha {patha!r}; known: {', '.join(PATHAS)}")
     if not lengths or any(not isinstance(n, int) or n < 1 for n in lengths):
@@ -205,7 +227,7 @@ def order(patha, lengths, again=()):
     parts, start = [], 1
     for n in lengths:
         parts.append(_Words(range(start, start + n)))
-        parts[-1].again = frozenset(again)
+        parts[-1].again, parts[-1].passed, parts[-1].back = map(frozenset, (again, passed, back))
         start += n
     return PATHAS[patha](parts)
 

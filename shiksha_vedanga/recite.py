@@ -8,7 +8,7 @@ from typing import NamedTuple
 
 from .join import decode, render
 from .order import ITI, order
-from .sandhi import PARTICLE_U, VOWELS, Form, Joined, lengthened, samhita_forms, word_forms
+from .sandhi import LONG, PARTICLE_U, VOWELS, Form, Joined, _fold, lengthened, samhita_forms, word_forms
 
 SAID_ITI = Form([["i", "U"], ["t", None], ["i", "A"]], False, False, "iti")
 
@@ -26,6 +26,40 @@ class _Half:
         self.words, self.mantra = words, mantra
         self.forward, self.starts, self.names, self.longer = samhita_forms(words, mantra, stanza, eights)
         self.alone = [word_forms(w) for w in words]
+
+    def passed(self):
+        """RV-SK-KRM-01, 02: (words a krama unit does not stop on, those that start the next unit).
+
+        Not found: words split by another word (RPr 2.78), because that order is not made yet."""
+        names, out = self.names, set()
+        joined = _fold(self.forward, self.starts, names, self.mantra)
+        first = [0] + [j[0] for j in joined.joins]  # where each word begins in the joined tokens
+        nasal = lambda i: any(t[0] == "~" for t in joined.tokens[first[i] : first[i + 1] + 1])
+        for i, name in enumerate(names[:-1]):
+            before, after = names[i - 1] if i else "", names[i + 1]
+            if (
+                (len(name) == 1 and name in VOWELS and name != "o")
+                or (name in ("su", "sma") and after == "naH" and joined.tokens[first[i]][0] == "z")
+                or (name == "Im" and "RV-SK-CON-09" in joined.joins[i][2])
+                or (name in ("skamBanena", "kamBanena") and before == "cit")
+                or (name, after) in (("itaH", "siYcata"), ("AvaH", "tamaH"), ("svasAram", "akfta"))
+                or (before, name) in (("svasAram", "akfta"), ("vIrAsaH", "etana"))
+            ):
+                out.add(i)
+            sound = self.forward[i][0].tokens[0][0]
+            if sound != self.alone[i][0].tokens[0][0] and sound == LONG.get(self.alone[i][0].tokens[0][0]):
+                out |= {i, i + 1}
+        out.discard(len(names) - 1)
+        return out, {i for i in out if names[i] == "A" and not nasal(i)}
+
+    def again(self, i):
+        """RV-SK-ITI-01: with ऽ or इति in the padapāṭha, or changed inside. उ is repeated only as a
+        word passed over."""
+        word = self.words[i]
+        inside = lambda forms: [t[0] for f in forms for t in f.tokens if t[0] not in "+3"]
+        return self.names[i] != "u" and (
+            "ऽ" in word.raw or word.iti or inside(self.forward[i]) != inside(self.alone[i])
+        )
 
 
 class _Voice(Joined):
@@ -49,6 +83,8 @@ class _Voice(Joined):
 def _add(out, forms, half=None, i=0):
     """Add one word. half and i: its place in the text, if it follows the word before it there."""
     out.natural = half is not None
+    if half is None and out.last is not None and out.last.whole == "u":  # REV-05: त्यद्विदम्
+        out.last = out.last._replace(pragrhya=False)
     for k, form in enumerate(forms):
         first = half is not None and k == 0
         out.pada_end = out.absorb = first and i in half.starts if first else not k
@@ -68,6 +104,8 @@ def _add(out, forms, half=None, i=0):
 def _with_iti(half, i):
     """X इति X (RV-SK-ITI-03, 05). The second time the word is shown as in the padapāṭha, with ऽ."""
     word, forms = half.words[i], half.alone[i]
+    if half.names[i] == "u":  # ऊँ इत्यूँ
+        forms = [Form([["U", "A"], ["~", None]], True, False, "U~")]
     out = _Voice()
     _add(out, forms)
     if word.iti and forms[-1].whole not in PARTICLE_U and forms[-1].whole != "u":  # so also शतक्रतो इति
@@ -107,20 +145,21 @@ def recite(halves, patha, mantra="", eights=None, lengths=None, iti=True):
     """The units of a pāṭha, each a list of Parts.
 
     halves: the Words of each half-verse, as in Mantra.pada. lengths: the parts the order works on,
-    if they are not the half-verses (pādas for some rathas). iti: also repeat compounds with इति.
+    if they are not the half-verses (pādas for some rathas). iti: also repeat with इति the words of RV-SK-ITI-01, such as compounds.
     """
     ready = [_Half(tuple(h), mantra, halves, eights) for h in halves]
     where = [(half, i) for half in ready for i in range(len(half.words))]
     lengths = lengths or [len(h) for h in halves]
     if sum(lengths) != len(where):
         raise ValueError(f"lengths {lengths} do not add up to {len(where)} words")
-    again = {n for n, (half, i) in enumerate(where, 1) if needs_iti(half.words[i])} if iti else set()
-    return [[_part(p, where) for p in unit] for unit in order(patha, lengths, again)]
-
-
-def needs_iti(word):
-    """RV-SK-ITI-01: a compound, or a word shown with इति in the padapāṭha. उ is joined another way."""
-    return word.letters not in PARTICLE_U and ("ऽ" in word.raw or word.iti)
+    again, passed, back, n = set(), set(), set(), 1
+    for half in ready:
+        if iti:
+            again |= {n + i for i in range(len(half.words)) if half.again(i)}
+        for found, more in zip((passed, back), half.passed()):
+            found |= {n + i for i in more}
+        n += len(half.words)
+    return [[_part(p, where) for p in unit] for unit in order(patha, lengths, again, passed, back)]
 
 
 def _part(numbers, where):

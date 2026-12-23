@@ -1,6 +1,6 @@
 """Test 3 of docs/preregistration.md: the text of the pāṭhas against Sātavaḷekar 1940.
 
-The typed pages are not yet checked by the project owner, so these figures are provisional.
+The typed pages were checked against the page images by three separate AI proofreaders (2026-12-23).
 """
 import re
 
@@ -84,6 +84,22 @@ def test_every_step_matches_the_page_but_the_listed_slips():
 
 def test_a_repetition_already_in_the_padapatha_is_kept():
     assert said("दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव । क्र॒तु॒ऽविदा॑", "jata")[1] == "दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव"
+
+
+@pytest.mark.parametrize(
+    "pada, parts",
+    [  # RPr 10.3-10.11 with Uvaṭa's examples; Staal 1961, p. 26 for ऊँ इत्यूँ
+        ("आ । म॒न्द्रम् । आ । वरे॑ण्यम्", ["आ म॒न्द्रम्", "म॒न्द्रमा वरे॑ण्यम्", "आ वरे॑ण्यम्", "वरे॑ण्य॒मिति॒ वरे॑ण्यम्"]),
+        ("मो इति॑ । सु । नः॒", ["मो षु णः॑", "मो इति॒ मो", "स्विति॒ सु", "न॒ इति॑ नः"]),
+        ("निः । ऊँ॒ इति॑ । स्वसा॑रम् । अ॒कृ॒त॒ । उ॒षस॑म् । दे॒वी", ["निरु॒ स्वसा॑रमस्कृतो॒षस॑म्", "ऊँ॒ इत्यूँ॑", "स्वसा॑र॒मिति॒ स्वसा॑रम्", "अ॒कृ॒तेत्य॑कृत", "उ॒षसं॑ दे॒वी", "दे॒वीति॑ दे॒वी"]),
+    ],
+)
+def test_long_krama_units(pada, parts):
+    assert said(pada, "krama") == parts
+
+
+def test_u_loses_its_hiatus_in_the_reversed_join():  # VV 13: इदमु त्यत् । त्यद्विदम्
+    assert "त्यद्वि॒दमि॒दमु॒ त्यत्" in said("इ॒दम् । ऊँ॒ इति॑ । त्यत्", "jata")[0]
 
 
 def said(pada, patha):
