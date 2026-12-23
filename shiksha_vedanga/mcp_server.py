@@ -34,7 +34,8 @@ def recite(patha: str, mantra: str = "", pada: str = "", padas: list[int] | None
 def check(patha: str, text: str, mantra: str = "", pada: str = "", padas: list[int] | None = None) -> dict:
     """Find the wrong words in a pāṭha: what was given, what the rules give, and the rule at that place.
 
-    text may be the whole pāṭha or some of its units in a row. The other arguments are as in recite."""
+    text may be the whole pāṭha or some of its units in a row, with । ॥ or a new line between steps; see
+    "complete" and "covers". Spaces, commas and ऽ are not checked. The other arguments are as in recite."""
     return service.check(patha, text, mantra, pada, padas or ())
 
 

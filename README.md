@@ -67,11 +67,11 @@ python -m shiksha_vedanga page
 python -m shiksha_vedanga mcp
 ```
 
-- `check` names the step, the word, what was expected and the rule at that place. The text may be the whole pāṭha or some units in a row.
+- `check` names the step, the word, what was expected and the rule at that place. The text may be the whole pāṭha or some units in a row, with । or ॥ or a new line between steps. It does not check spaces, commas and ऽ, and the rules named are those of the nearest join, so read them as a pointer.
 - `page` starts a small page for the browser with the same two things. It answers only this computer.
 - `mcp` is for AI tools and needs `pip install -e ".[mcp]"`. Its tools are `recite`, `check`, `rule` and `list_pathas`.
-- `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text.
-- Every answer says that no reciter has checked it, and lists what is not settled about that text.
+- `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text. This is the better way: rules for particular mantras apply, and a saṃhitā is checked against the source itself.
+- Every generated text says that no reciter has checked it, and lists the open questions we know of for it.
 
 To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository.
 

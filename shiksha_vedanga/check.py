@@ -1,6 +1,7 @@
 """Checker: compare a pasted pāṭha with the engine's and name the wrong word and the rule.
 
-The text is aligned by syllables, so spaces, daṇḍas, commas and ऽ do not matter. Three spellings
+The text is aligned by syllables. Spaces, commas and ऽ are not looked at. Steps are to be parted by
+। or ॥ or a new line, since a final म् or न् is written otherwise at a pause. Three spellings
 count as the same: ं for a final म् at a pause, ं for the matching nasal before a stop, and ँ or ं
 before स्.
 """
@@ -45,11 +46,12 @@ class _Letters:
         self.text, self.at = text, []
         self.units = _split(text, self.at)
         for i, (u, following) in enumerate(zip(self.units, [*self.units[1:], ["", ""]])):
-            if u[0] in "NYRnm~" and CLASS.get(following[0]) == u[0]:
-                u[0] = "M"
-            elif u[0] in "m~" and following[0] in ("S", "z", "s", "h"):
-                u[0] = "M"
-            elif u[0] == "m" and self._pause(i):
+            if u[0] not in ("N", "Y", "R", "n", "m", "~"):
+                continue
+            if self._pause(i):
+                if u[0] == "m":
+                    u[0] = "M"
+            elif CLASS.get(following[0]) == u[0] or u[0] in "m~" and following[0] in ("S", "z", "s", "h"):
                 u[0] = "M"
         # syllables: consonants, a vowel, and M H ~ after it
         self.syllables, start = [], 0
@@ -78,7 +80,8 @@ class _Letters:
 
 def tidy(text):
     """The text given, without numbering, commas and dashes."""
-    text = re.sub(r"॥\s*[०-९0-9.\s]+(?=॥|$)", "॥ ", text)
+    text = re.sub(r"\s*\n\s*|\s[–—-]+\s", " । ", text.strip())
+    text = re.sub(r"(?<![^\s।॥|(])[०-९0-9.]+(?=[\s।॥|)]|$)", "", text)  # numbering; kampa digits touch a letter
     text = re.sub("[‐-―,;()\\-\u200b-\u200d\ufeff|]", lambda m: "।" if m[0] == "|" else "", text)
     text = re.sub("[ᳵᳶ]", "ः", text)
     return clean(text)[0]
@@ -135,8 +138,13 @@ def compare(units, text):
                     choice = other.keys == want.keys and other.marks[a + i] == have.marks[c + i]
                     report("other-reading" if choice else "svara", a + i, a + i + 1, c + i, c + i + 1)
         elif tag == "replace" and b - a == d - c:
-            for i in range(b - a):
-                report("letters", a + i, a + i + 1, c + i, c + i + 1)
+            i = 0
+            while i < b - a:  # neighbours in one step are one fault
+                j, n = i + 1, part_of(want.syllables[a + i][0])
+                while j < b - a and part_of(want.syllables[a + j][0]) == n:
+                    j += 1
+                report("letters", a + i, a + j, c + i, c + j)
+                i = j
         elif a < b or c < d:
             report({"replace": "letters", "delete": "missing", "insert": "extra"}[tag], a, b, c, d)
     return Report(found, first, last, len(parts), have.text)

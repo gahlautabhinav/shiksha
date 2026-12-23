@@ -1,7 +1,9 @@
 """The checker finds the wrong word, and lets right text pass."""
 import asyncio
 import json
+import os
 import random
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -134,3 +136,81 @@ def test_mcp_tools():
     assert names == {"list_pathas", "recite", "check", "rule"}
     out = str(asyncio.run(server.call_tool("recite", {"patha": "jata", "pada": "इ॒मे । हि ॥"})))
     assert "Not checked by a reciter" in out
+
+
+def test_final_n_and_m_are_not_confused_at_a_pause():
+    pada = "स॒ । तान् । दे॒वान् । दे॒वः ॥"
+    right = service.say("krama", pada=pada)["text"]
+    assert service.check("krama", right, pada=pada)["agrees"]
+    assert "तान् ।" in right
+    for wrong in ("ताम् ।", "तां ।"):
+        assert not service.check("krama", right.replace("तान् ।", wrong, 1), pada=pada)["agrees"]
+
+
+def test_layout_does_not_matter():
+    steps = [p.text for u in RECITER.say("krama") for p in u]
+    for text in ("\n".join(steps), " – ".join(steps), " ।१। ".join(steps), " (३) ".join(f"{s} ।" for s in steps), "२ " + " । ".join(steps)):
+        assert service.check("krama", text, pada=OSHADHI)["agrees"], text
+
+
+def test_odd_text_is_answered():
+    for text in ("ा", "्", "॑", "123", ""):
+        try:
+            assert not service.check("krama", text, pada=OSHADHI)["agrees"]
+        except service.Problem:
+            pass
+
+
+def test_svara_faults_name_svara_rules():
+    found = service.check("krama", "ओष॑धयः॒ सम् । सं वदन्ते", pada=OSHADHI)["findings"]
+    ids = [r["id"] for f in found for r in f["rules"]]
+    assert "RV-SK-SVR-02" in ids and not any("-CON-" in r for r in ids)
+
+
+@pytest.mark.parametrize("ask", [
+    dict(patha="krama", pada=OSHADHI.replace("॥", "।") * 4), dict(patha="krama", pada=(OSHADHI + " ॥ ") * 4),
+    dict(patha="jata", pada=OSHADHI, padas=(4, 4, 4)),
+])
+def test_too_much_text_is_refused_at_once(ask):
+    with pytest.raises(service.Problem):
+        service.say(**ask)
+
+
+def test_part_of_a_text_is_not_called_complete():
+    whole = service.say("krama", pada=OSHADHI)["text"]
+    assert service.check("krama", whole, pada=OSHADHI)["complete"]
+    assert not service.check("krama", whole.split("।", 1)[1], pada=OSHADHI)["complete"]
+
+
+needs_text = pytest.mark.skipif("SHIKSHA_RV_CSV" not in os.environ, reason="needs the source text")
+
+
+@needs_text
+def test_samhita_is_checked_against_the_source():
+    from shiksha_vedanga.text import load
+
+    m = next(m for m in load(os.environ["SHIKSHA_RV_CSV"], hymn="1.28") if m.id == "1.28.2")
+    engine = service.say("samhita", "1.28.2")["text"]
+    assert not service.check("samhita", engine, "1.28.2")["agrees"]
+    assert service.check("samhita", " ॥ ".join(m.samhita), "1.28.2")["agrees"]
+
+
+@needs_text
+def test_notes_are_those_of_the_corpus():
+    from itertools import groupby
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import build_corpus
+    from shiksha_vedanga.labels import said_before
+    from shiksha_vedanga.sandhi import share_of_eights
+    from shiksha_vedanga.text import load
+
+    for hymn in ("1.4", "1.8", "1.28", "8.49"):
+        mantras = list(load(os.environ["SHIKSHA_RV_CSV"], hymn=hymn))
+        for m in mantras:
+            done, _ = build_corpus.rows(m, share_of_eights(x.pada for x in mantras), {}, said_before())
+            for patha, rows in groupby(done, key=lambda r: r["patha"]):
+                rows, said = list(rows), service.say(patha, m.id)
+                assert {n["id"] for n in said["notes"]} == {n for r in rows for n in r["notes"].split()}, (m.id, patha)
+                assert {n["id"] for n in said["rules"]} == {n for r in rows for n in r["rules"].split()}, (m.id, patha)

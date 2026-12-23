@@ -26,6 +26,9 @@ def _split(text, at=None):
             out += [[_CONSONANTS[ch], ""], ["a", ""]]
             at += [place, place]
             vowel = out[-1]
+        elif not out and (ch in _SIGNS or ch == "्"):  # a sign with no letter before it
+            out.append([ch, ""])
+            at.append(place)
         elif ch in _SIGNS:
             out[-1][0] = _SIGNS[ch]
         elif ch == "्":

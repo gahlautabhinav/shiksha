@@ -1,16 +1,19 @@
 """One way in for the command line, the page and the MCP server: say a pāṭha, or check one."""
 import os
 import re
+from difflib import SequenceMatcher
 from functools import lru_cache
 
 from .check import compare
+from .exam import _split
 from .exam import compare as rebuild
-from .labels import LABEL, NOTES, describe, rule_texts
+from .labels import LABEL, NOTES, WHOLE, describe, rule_texts, said_before
 from .order import PATHAS, NotEstablished
-from .recite import Reciter
+from .recite import Part, Reciter
 from .sandhi import samhita, share_of_eights
 from .text import load, pada_words
 
+WORDS, HALVES = 24, 4  # the Ṛgveda has at most 18 words and 3 parts; the metre search grows fast
 LIMIT = 100_000  # characters; the longest pāṭha of one mantra has fewer
 TWO_MANTRAS = "ratha-dvicakra-two-mantras"  # needs two mantras, so the tools leave it out
 KINDS = [p for p in PATHAS if p not in (TWO_MANTRAS, "dhvaja-varga")]
@@ -35,9 +38,10 @@ def _find(id):
                       "Give its padapāṭha instead.")
     if not re.fullmatch(r"([1-9]|10)\.\d{1,3}\.\d{1,3}", id):
         raise Problem(f"Give the mantra as maṇḍala.sūkta.mantra, such as 1.1.1, not {id!r}.")
-    if not os.path.exists(path):
-        raise Problem("The file that SHIKSHA_RV_CSV names does not exist.")
-    found = _hymn(path, id.rsplit(".", 1)[0]).get(id)
+    try:
+        found = _hymn(path, id.rsplit(".", 1)[0]).get(id)
+    except OSError:  # its own text would show the path
+        raise Problem("The file that SHIKSHA_RV_CSV names cannot be read.") from None
     if not found:
         raise Problem(f"There is no mantra {id} in the text.")
     return found
@@ -60,13 +64,17 @@ def _source(mantra, pada):
     halves = [pada_words(h + " ॥")[0] for h in re.split("[॥\n]", pada) if re.search("[अ-ह]", h)]
     if not halves:
         raise Problem("The padapāṭha has no Devanagari words. Put । between words and ॥ after each half-verse.")
-    return Reciter(halves), halves, "", set(), None
+    if len(halves) > HALVES or max(map(len, halves)) > WORDS:
+        raise Problem(f"Give one mantra: at most {HALVES} half-verses of {WORDS} words, with ॥ after each half-verse.")
+    return Reciter(halves), halves, "", {"from-pada"}, None
 
 
 def _said(patha, mantra, pada, padas):
     if patha not in KINDS:
         raise Problem(f"Unknown pāṭha {patha!r}. Known: {', '.join(KINDS)}.")
     try:
+        if padas and patha not in IN_PADAS:
+            raise Problem(f"The number of words in each pāda is asked for only with {' and '.join(IN_PADAS)}.")
         reciter, halves, id, notes, target = _source(mantra, pada)
         if patha in IN_PADAS and not padas:
             raise Problem(f"{patha} needs the number of words in each of its {IN_PADAS[patha]} pādas, such as 3,3,3.")
@@ -83,14 +91,18 @@ def _said(patha, mantra, pada, padas):
         n += len(h)
         ends.add(n)
     rules, more = set(), set()
-    for low, h in zip([0, *sorted(ends)], halves):  # half by half, as in the corpus
-        stretch = range(low + 1, low + len(h) + 1)
+    stretches = [range(low + 1, low + len(h) + 1) for low, h in zip([0, *sorted(ends)], halves)]
+    if patha in WHOLE:
+        stretches = [range(1, n + 1)]
+    for stretch in stretches:  # as in the corpus
         mine = [p for p in parts if p.numbers[0] in stretch]
         r, k = describe(mine, patha, reciter, stretch, len(halves), ends, id)
         rules |= r
         more |= k
     if patha != "pada":
         more |= notes
+        if patha != "samhita" and any((id, h) in said_before() for h in range(1, len(halves) + 1)):
+            more.add("open:RV-SK-KRM-06")
     elif "source-corrected" in notes:
         more.add("source-corrected")
     words = [w.raw for h in halves for w in h]
@@ -126,25 +138,26 @@ def check(patha, text, mantra="", pada="", padas=()):
     if len(text) > LIMIT:
         raise Problem("The text is too long.")
     units, words, _, notes, target = _said(patha, mantra, pada, tuple(padas))
+    against = "the padapāṭha" if patha == "pada" else "the engine's text"
+    if patha == "samhita" and target:  # the source is the authority, not the engine
+        units = [[_as_source(u[0], t)] for u, t in zip(units, target)]
+        against = "the saṃhitā of the source text"
     try:
         report = compare(units, text)
     except ValueError as error:
         raise Problem(f"This text could not be checked: {error}.") from None
-    against = "the engine's text"
-    if patha == "samhita" and target and report.errors:  # the source is the authority, not the engine
-        joined = [[u[0]._replace(text=t, other="")] for u, t in zip(units, target)]
-        try:
-            better = compare(joined, text)
-        except AssertionError:
-            better = None
-        if better and len(better.errors) <= len(report.errors):
-            report, against = better, "the saṃhitā of the source text"
     findings = []
     for f in report.findings:
         part = units[f.unit - 1][f.part - 1]
-        rules = f.rules or (("RV-SK-SVR-02", "RV-SK-SVR-03") if f.kind in ("svara", "other-reading") else ())
+        rules = f.rules
         if f.kind == "other-reading":
             rules = ("RV-SK-REV-06",)
+        elif f.kind == "svara" and re.search("[१३]", f.expected + f.given):
+            rules = ("RV-SK-SVR-06",)
+        elif f.kind == "svara":  # rules about consonants and length say nothing about svara
+            joins = tuple(r for r in rules if re.match("RV-SK-(VOW|REV|SVR|ITI)", r))
+            rules = (*(joins or ("RV-SK-SVR-09",)), "RV-SK-SVR-02", "RV-SK-SVR-03")
+            rules = tuple(dict.fromkeys(rules))
         findings.append({
             "kind": f.kind,
             "unit": f.unit,
@@ -168,6 +181,17 @@ def check(patha, text, mantra="", pada="", padas=()):
         "findings": findings,
         "text": report.text,
         "notes": [{"id": n, "note": NOTES[n]} for n in notes],
-        "label": "The comparison is with text made by the cited rules, which no reciter has checked. "
-                 "A difference may be the engine's fault.",
+        "complete": whole,
+        "label": ("The comparison is with text made by the cited rules, which no reciter has checked. "
+                  "A difference may be the engine's fault." if against == "the engine's text" else f"Compared with {against}.")
+                 + " Spaces, commas and ऽ are not checked.",
     }
+
+
+def _as_source(part, text):
+    """The engine's part with the letters of the source; each word begins at the letter that matches."""
+    mine, theirs = ([u[0] for u in _split(t)] for t in (part.text, text))
+    place = {}
+    for _, a, b, c, d in SequenceMatcher(None, mine, theirs, False).get_opcodes():
+        place.update({a + i: min(c + i, d) for i in range(b - a)})
+    return part._replace(text=text, other="", starts=tuple(place.get(s, len(theirs)) for s in part.starts))

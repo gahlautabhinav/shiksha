@@ -20,14 +20,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 from shiksha_vedanga.exam import compare
-from shiksha_vedanga.labels import describe
+from shiksha_vedanga.labels import REPEATED, WHOLE, describe
 from shiksha_vedanga.order import ITI, NotEstablished
 from shiksha_vedanga.recite import Reciter
 from shiksha_vedanga.sandhi import samhita, share_of_eights
 from shiksha_vedanga.text import load
 
 PATHAS = "samhita pada krama jata mala shikha rekha dhvaja danda ratha ghana".split()
-WHOLE = {"dhvaja", "ratha"}  # said over the whole mantra
 COLUMNS = "mantra half patha text rules engine trust joins joins_matching_samhita notes".split()
 
 
@@ -180,6 +179,8 @@ def main():
     engine = git("rev-parse", "--short", "HEAD") + ("-changed" if git("status", "--porcelain", "shiksha_vedanga", "tools", "tests") else "")
     total, failed = Counter(), []
     said_before = repeated(a.csv)
+    key = lambda x: (*map(int, x[0].split(".")), x[1])
+    REPEATED.write_text("".join(f"{id} {h}\n" for id, h in sorted(said_before, key=key)), encoding="utf-8", newline="\n")
     with ProcessPoolExecutor(6) as pool:
         for _, count, bad in pool.map(mandala, [(a.csv, n, str(folder), engine, said_before) for n in wanted]):
             total += count

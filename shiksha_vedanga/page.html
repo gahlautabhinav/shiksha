@@ -24,7 +24,7 @@ mark { background: none; color: var(--bad); text-decoration: underline wavy; tex
 <label for="mantra">Mantra <small>such as 1.1.1, if this computer has the text</small></label><input id="mantra" autocomplete="off" size="12">
 <label for="pada">or its padapāṭha <small>with svara; । between words, ॥ after each half-verse</small></label><textarea id="pada" rows="2" lang="sa"></textarea>
 <div id="padasbox" hidden><label for="padas">Words in each pāda <small>such as 3,3,3</small></label><input id="padas" size="12"></div>
-<label for="text">Text to check <small>all of the pāṭha, or some units in a row</small></label><textarea id="text" rows="5" lang="sa"></textarea>
+<label for="text">Text to check <small>all of the pāṭha, or some units in a row; । ॥ or a new line between steps</small></label><textarea id="text" rows="5" lang="sa"></textarea>
 <button type="submit">Check this text</button><button type="button" id="say">Write out the pāṭha</button>
 </form>
 <p id="error" role="alert"></p>
@@ -58,7 +58,7 @@ function showText(d) {
 }
 function showCheck(d) {
   const out = $("result");
-  add(out, "h2", d.agrees ? "No difference found" : `${d.errors} ${d.errors === 1 ? "difference" : "differences"}`);
+  add(out, "h2", d.agrees ? (d.complete ? "No difference found" : "No difference in the part given") : `${d.errors} ${d.errors === 1 ? "difference" : "differences"}`);
   add(out, "p", `Compared with ${d.compared_with}. Your text covers ${d.covers}.`);
   const marked = add(out, "div", "", "deva"); marked.lang = "sa";
   let done = 0;

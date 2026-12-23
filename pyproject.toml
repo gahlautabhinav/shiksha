@@ -17,7 +17,7 @@ mcp = ["mcp>=1.2"]
 packages = ["shiksha_vedanga"]
 
 [tool.setuptools.package-data]
-shiksha_vedanga = ["*.tsv", "page.html"]
+shiksha_vedanga = ["*.tsv", "repeated.txt", "page.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

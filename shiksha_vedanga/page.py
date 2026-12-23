@@ -54,7 +54,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "not found"})
         except service.Problem as error:
             return self._send(400, {"error": str(error)})
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, RecursionError):
             return self._send(400, {"error": "The request could not be read."})
 
     def log_message(self, *args):

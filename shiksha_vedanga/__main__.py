@@ -30,7 +30,7 @@ def main(argv=None):
         c.add_argument("--padas", default="", help="words in each pāda, such as 3,3,3, for ratha of 3 or 4 wheels")
         c.add_argument("--json", action="store_true")
         if name == "check":
-            c.add_argument("file", help="a UTF-8 text file with the pāṭha, or - for standard input")
+            c.add_argument("file", help="a UTF-8 text file with the pāṭha, or - for standard input; । ॥ or a new line between steps")
     r = sub.add_parser("rule", help="what a rule id means")
     r.add_argument("id")
     g = sub.add_parser("page", help="open the checker as a page on this computer only")
