@@ -87,6 +87,26 @@ def test_every_step_matches_the_page_but_the_listed_slips():
     assert (len(whole), sum(whole.values())) == UNITS
 
 
+def test_avagraha_in_repetitions_is_where_the_page_has_it():
+    checked = 0
+    for patha, page, lengths, words, rows in PASSAGES:
+        halves = [pada_words(text + " ॥")[0] for id, text in PADA if id in MANTRAS[words[0]]]
+        said = {p.text for unit in recite(halves, patha, MANTRAS[words[0]][0], lengths=lengths) for p in unit}
+        plain = lambda t: re.sub("[ ,;–()]", "", t).replace("म्", "ं")
+        said = {plain(t) for t in said}
+        for _, text in rows:
+            for t in re.split("[।॥]", text):
+                if "ऽ" in t and re.search("इति|ेति|ीति|इत्य|ेत्य", t):
+                    assert plain(t) in said, t
+                    checked += 1
+    assert checked == 3
+    assert said_iti("सु॒दुघा॑म्ऽइव") == "सु॒दुघा॑मि॒वेति॑ सु॒दुघा॑म्ऽइव"
+
+
+def said_iti(word):
+    return recite([pada_words(word + " ॥")[0]], "krama")[0][-1].text
+
+
 def test_a_repetition_already_in_the_padapatha_is_kept():
     assert said("दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव । क्र॒तु॒ऽविदा॑", "jata")[1] == "दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव"
 

@@ -159,6 +159,7 @@ def render(tokens, gaps=None, level=()):
     """Render decoded tokens as Devanagari, including their svara marks. gaps: {index: text to put before it}.
     level: indexes of svaritas said without kampa."""
     chunks = []
+    gaps = gaps or {}  # a vowel after a gap is written in full: सुदुघाम्ऽइव
     for index, token in enumerate(tokens):
         letter = token[0]
         following = tokens[index + 1][0] if index + 1 < len(tokens) else None
@@ -166,11 +167,11 @@ def render(tokens, gaps=None, level=()):
             chunks.append("")
         elif letter in _CONSONANT_LETTERS:
             chunk = _TO_DEVANAGARI_CONSONANT[letter]
-            if following not in _VOWEL_LETTERS:
+            if following not in _VOWEL_LETTERS or index + 1 in gaps:
                 chunk += "्"
             chunks.append(chunk)
         elif letter in _VOWEL_LETTERS:
-            if index and tokens[index - 1][0] in _CONSONANT_LETTERS:
+            if index and index not in gaps and tokens[index - 1][0] in _CONSONANT_LETTERS:
                 chunks.append("" if letter == "a" else _TO_DEVANAGARI_SIGN[letter])
             else:
                 chunks.append(_TO_DEVANAGARI_VOWEL[letter])
@@ -184,7 +185,7 @@ def render(tokens, gaps=None, level=()):
     marks = _svara_marks(tokens, level)
     output = []
     for index, chunk in enumerate(chunks):
-        if gaps and index in gaps:
+        if index in gaps:
             output.append(gaps[index])
         output.append(chunk)
         if index in marks:
