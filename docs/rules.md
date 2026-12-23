@@ -163,7 +163,7 @@ All of these are **extensions**.
 | `RV-SK-REV-03` | Vowel sandhi such as kṣaipra is made in the reversed join | JPK 5, 10 | T | High |
 | `RV-SK-REV-04` | अ is absorbed after ए and ओ in the reversed join: ईळेऽग्निं | JPK 12; SAT 802 | T, P | High |
 | `RV-SK-REV-05` | Some pragṛhya words lose that status in the reversed join: उ, vocatives in ओ, and words like दम्पतीव. Other words in ई, ऊ, ए keep it | JPK 11; VV 13 with its commentary, p. 11 (इन्दो सूक्ताय: इन्दविन्दो) | T | Medium. Coded for उ and vocatives. **Open:** JPK reads त्र्यक्षरान्त where VV reads अक्षरान्त; TH verse 4 treats pragṛhya as in the saṃhitā |
-| `RV-SK-REV-06` | Kampa in reversed joins. JPK 13 and VV 15: not made in praśliṣṭa, kṣaipra and abhinihita, only in jātya. TH verse 8 seems to say the opposite: all svaras as in krama, kampas included | JPK 13; VV 15, p. 13; TH verse 8, p. 12 | T | **Open:** the texts conflict. Until the owner rules, the code makes kampa in reversed joins too |
+| `RV-SK-REV-06` | **Choice between sources.** In a reversed join, a svarita made by vowel sandhi (praśliṣṭa, kṣaipra, abhinihita) is said without kampa: ही॑मे. A word's own svarita (jātya) keeps it: अ॒सु॒र्यं१॒॑ त्वे. **The other reading:** TH verse 8 seems to give all svaras as in krama, kampas included: ही॒३॒॑मे | JPK 13; VV 15, p. 13. Against: TH verse 8, p. 12 | T | Medium. Owner's ruling, 2026-12-23. A turn, where a word meets itself (अ॒भ्य॑भि), is treated the same way; the ruling does not name it. Corpus rows it touches carry `rule-choice`, and the reciter's sheet asks about it |
 | `RV-SK-REV-07` | A unit of three, four or five words is said forward, fully reversed, and forward: वायवायाहि याह्यावायो वायवायाहि | VV 9 with its commentary, p. 8; JPK 7; TH verses 2 and 4 | T | Medium. Coded for jaṭā only |
 | `RV-SK-REV-08` | At a samaya, turn the first word with the simple form. A samaya is not entered without its first step | JPK 8-9 | T | **Open:** exact reading |
 | `RV-SK-REV-09` | Vocative ओ before a vowel other than अ becomes अव् in the reversed join | TH verse 10, p. 12; VV 13, p. 11 | T | Medium |
@@ -268,6 +268,6 @@ None of these blocks P1. All that touch joining must be settled or marked in P2.
    Units of three or more words are coded for krama and jaṭā. No Ṛgveda source read so far gives them for the other vikṛtis, which use two-word steps. The words split by another word (RPr 2.78: 5.2.7, 10.64.3, 9.86.42) are not coded.
 6. How इति repetitions are placed in mālā, rekhā, dhvaja, daṇḍa and ratha when a compound falls inside a half-verse. SAT 802-803 shows it for ratha only.
 7. Pāda boundaries. Absorption of अ, loss of न्, ṣatva and several hiatus rules depend on them, and the project's text does not mark them. They must be worked out from metre and syllable counts in the padapāṭha, never by looking at the saṃhitā that the exam compares with.
-8. Kampa in reversed joins (`RV-SK-REV-06`), and two causes in a row in krama (`RV-SK-KRM-03`).
+8. Two causes in a row in krama (`RV-SK-KRM-03`). Kampa in reversed joins is decided (`RV-SK-REV-06`), but a reciter should confirm it.
 9. JPK 14-15, on svara in इति repetitions and in words with two udāttas, is not yet used.
 10. Most rules in part 2 still need an example with its place in the Ṛgveda. Each gets one before its code is written.

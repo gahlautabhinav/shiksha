@@ -1,5 +1,5 @@
 # Other mantras, typed from the page images of Sātavaḷekar's Ṛgveda, 1940, pp. 803-806.
-# Not yet checked by the project owner. The format is explained in rv_10_97_22.txt.
+# Checked against the page images by three separate AI proofreaders, 2026-12-23: no differences. The format is explained in rv_10_97_22.txt.
 # A step starting with "!" is on the page but is not made by the order layer: it is the इति
 # repetition of a compound (docs/rules.md, RV-SK-ITI-*), which the join layer has to add.
 # On p. 803 the numbers in brackets are left out, and each numbered round is one unit.

@@ -1,5 +1,5 @@
 # RV 10.97.22, typed from the page images of Sātavaḷekar's Ṛgveda, 1940, pp. 792-805.
-# Not yet checked by the project owner.
+# Checked against the page images by three separate AI proofreaders, 2026-12-23: no differences.
 #
 # One line is one unit:   word numbers | text as printed
 # Words 1-6 are the first half, 7-12 the second. "·" is a pause. 6=6 is the word said with इति.

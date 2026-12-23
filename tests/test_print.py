@@ -50,8 +50,10 @@ def spelt(text):
     return out
 
 
-def compared():
-    """(page, pāṭha, unit number, step, matches) for every step on the pages."""
+def compared(everything=False):
+    """(page, pāṭha, unit number, step, matches) for every step on the pages.
+
+    everything: also give the steps that are not on the page, as None, and the mantras."""
     for patha, page, lengths, words, rows in PASSAGES:
         mantras = MANTRAS[words[0]]
         halves = [pada_words(text + " ॥")[0] for id, text in PADA if id in mantras]
@@ -66,8 +68,11 @@ def compared():
                 typed.append((k, step, None if supplied else t))
                 supplied &= ")" not in t
         for part, (k, step, text) in zip(got, typed, strict=True):
-            if text is not None:  # not on the page, so not compared
-                yield page, patha, k, step, spelt(part.text) == spelt(text)
+            ok = None if text is None else spelt(part.text) == spelt(text)  # None: not on the page
+            if everything:
+                yield page, patha, k, step, ok, mantras
+            elif ok is not None:
+                yield page, patha, k, step, ok
 
 
 def test_every_step_matches_the_page_but_the_listed_slips():
@@ -100,6 +105,13 @@ def test_long_krama_units(pada, parts):
 
 def test_u_loses_its_hiatus_in_the_reversed_join():  # VV 13: इदमु त्यत् । त्यद्विदम्
     assert "त्यद्वि॒दमि॒दमु॒ त्यत्" in said("इ॒दम् । ऊँ॒ इति॑ । त्यत्", "jata")[0]
+
+
+def test_kampa_in_a_reversed_join_is_kept_only_for_a_words_own_svarita():  # RV-SK-REV-06
+    part = recite([pada_words("इ॒मे । हि । ॥")[0]], "jata")[0][0]
+    assert "हि ही॑म इ॒मे" in part.text and "३" in part.other and "३" not in part.text
+    part = recite([pada_words("त्वे । अ॒सु॒र्य॑म् ॥")[0]], "jata")[0][0]
+    assert "१" in part.text and not part.other
 
 
 def said(pada, patha):

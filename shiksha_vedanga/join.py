@@ -117,7 +117,7 @@ def _next_vowel(tokens, index):
     )
 
 
-def _svara_marks(tokens):
+def _svara_marks(tokens, level=()):
     marks = {}
     pracaya = False
     previous = None
@@ -131,7 +131,7 @@ def _svara_marks(tokens):
             pracaya = False
         elif accent == "S":
             mark = "॑"
-            if following in {"U", "S"}:
+            if following in {"U", "S"} and index not in level:
                 mark = "१॒॑" if token[0] in _SHORT else "॒३॒॑"
             pracaya = True
         elif accent == "A":
@@ -155,8 +155,9 @@ def _svara_marks(tokens):
     return marks
 
 
-def render(tokens, gaps=None):
-    """Render decoded tokens as Devanagari, including their svara marks. gaps: {index: text to put before it}."""
+def render(tokens, gaps=None, level=()):
+    """Render decoded tokens as Devanagari, including their svara marks. gaps: {index: text to put before it}.
+    level: indexes of svaritas said without kampa."""
     chunks = []
     for index, token in enumerate(tokens):
         letter = token[0]
@@ -180,7 +181,7 @@ def render(tokens, gaps=None):
         else:
             chunks.append(_TO_DEVANAGARI_OTHER[letter])
 
-    marks = _svara_marks(tokens)
+    marks = _svara_marks(tokens, level)
     output = []
     for index, chunk in enumerate(chunks):
         if gaps and index in gaps:

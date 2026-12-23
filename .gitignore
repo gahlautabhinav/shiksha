@@ -20,3 +20,6 @@ __pycache__/
 AGENTS.md
 GEMINI.md
 handoff/
+
+# built by tools/build_corpus.py; large, and shared separately
+corpus/

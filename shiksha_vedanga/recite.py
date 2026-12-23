@@ -17,6 +17,7 @@ class Part(NamedTuple):
     numbers: tuple  # word numbers, as in order.py
     text: str
     rules: tuple  # for each join, the ids of its rules
+    other: str = ""  # the text by the other reading of RV-SK-REV-06, where that differs
 
 
 class _Half:
@@ -67,10 +68,26 @@ class _Voice(Joined):
 
     natural = True
 
+    def __init__(self):
+        super().__init__()
+        self.level = []  # REV-06: svaritas made by a reversed join or a turn, said without kampa
+
     def _s(self, left, right, new):  # REV-02: no ṣatva from the neighbour
         return self.natural and super()._s(left, right, new)
 
     def _join(self, new, right, compound, rules):
+        out = self.tokens
+        if not self.natural and not compound:
+            vowels = [t for t in out if t[0] in VOWELS][-1:] + [t for t in new if t[0] in VOWELS][:1]
+            own = any(t[1] == "S" and not any(t is x for x in self.level) for t in vowels)
+            merged = self._sandhi(new, right, compound, rules)
+            made = out[-1] if merged else next((t for t in new if t[0] in VOWELS), None)
+            if not own and made and made[1] == "S":
+                self.level.append(made)
+            return merged
+        return self._sandhi(new, right, compound, rules)
+
+    def _sandhi(self, new, right, compound, rules):
         out = self.tokens
         # REV-10: print has राजंस्तम् for राजन् + तम्; the RPr has स् here only for listed words
         if not self.natural and not compound and out and new and out[-1][0] == "n" and new[0][0] == "t":
@@ -130,7 +147,7 @@ def _with_iti(half, i):
 
 
 def _written(out, gaps):
-    """Devanagari with spaces between words, and ऽ where अ was absorbed."""
+    """(Devanagari with spaces between words, and ऽ where अ was absorbed; the other reading or "")."""
     gaps = dict(gaps)
     for start, merged, rules in out.joins:
         if merged:
@@ -138,28 +155,55 @@ def _written(out, gaps):
                 gaps[start + 1] = "ऽ"
         elif out.tokens[start - 1][0] in VOWELS or out.tokens[start - 1][0] in "HM~":
             gaps.setdefault(start, " ")
-    return render(out.tokens, gaps)
+    level = {i for i, t in enumerate(out.tokens) if any(t is x for x in out.level)}
+    text, other = render(out.tokens, gaps, level), render(out.tokens, gaps)
+    return text, "" if other == text else other
+
+
+def _made(numbers, out, gaps):
+    text, other = _written(out, gaps)
+    return Part(numbers, text, tuple(tuple(j[2]) for j in out.joins), other)
 
 
 def recite(halves, patha, mantra="", eights=None, lengths=None, iti=True):
     """The units of a pāṭha, each a list of Parts.
 
     halves: the Words of each half-verse, as in Mantra.pada. lengths: the parts the order works on,
-    if they are not the half-verses (pādas for some rathas). iti: also repeat with इति the words of RV-SK-ITI-01, such as compounds.
+    if they are not the half-verses (pādas for some rathas).
+    iti: also repeat with इति the words of RV-SK-ITI-01, such as compounds.
     """
-    ready = [_Half(tuple(h), mantra, halves, eights) for h in halves]
-    where = [(half, i) for half in ready for i in range(len(half.words))]
-    lengths = lengths or [len(h) for h in halves]
-    if sum(lengths) != len(where):
-        raise ValueError(f"lengths {lengths} do not add up to {len(where)} words")
-    again, passed, back, n = set(), set(), set(), 1
-    for half in ready:
-        if iti:
-            again |= {n + i for i in range(len(half.words)) if half.again(i)}
-        for found, more in zip((passed, back), half.passed()):
-            found |= {n + i for i in more}
-        n += len(half.words)
-    return [[_part(p, where) for p in unit] for unit in order(patha, lengths, again, passed, back)]
+    return Reciter(halves, mantra, eights).say(patha, lengths, iti)
+
+
+class Reciter:
+    """A mantra prepared once, for saying it in several pāṭhas. See recite()."""
+
+    def __init__(self, halves, mantra="", eights=None):
+        ready = [_Half(tuple(h), mantra, halves, eights) for h in halves]
+        self.where = [(half, i) for half in ready for i in range(len(half.words))]
+        self.lengths = [len(h) for h in halves]
+        self.again, self.passed, self.back, n = set(), set(), set(), 1
+        for half in ready:
+            self.again |= {n + i for i in range(len(half.words)) if half.again(i)}
+            for found, more in zip((self.passed, self.back), half.passed()):
+                found |= {n + i for i in more}
+            n += len(half.words)
+        self.parts = {}
+
+    def say(self, patha, lengths=None, iti=True):
+        lengths = lengths or self.lengths
+        if sum(lengths) != len(self.where):
+            raise ValueError(f"lengths {lengths} do not add up to {len(self.where)} words")
+        if patha == "pada":  # the words exactly as the padapāṭha gives them
+            words = [Part((n,), half.words[i].raw, ()) for n, (half, i) in enumerate(self.where, 1)]
+            return [[words[p[0] - 1] for p in unit] for unit in order(patha, lengths)]
+        units = order(patha, lengths, self.again if iti else (), self.passed, self.back)
+        return [[self._part(p) for p in unit] for unit in units]
+
+    def _part(self, numbers):
+        if numbers not in self.parts:
+            self.parts[numbers] = _part(numbers, self.where)
+        return self.parts[numbers]
 
 
 def _part(numbers, where):
@@ -170,7 +214,7 @@ def _part(numbers, where):
         if word.iti and word.repeat:  # the padapāṭha already gives the whole step
             return Part(numbers, word.raw, (("RV-SK-ITI-05",),))
         out, gaps = _with_iti(*where[numbers[0] - 1])
-        return Part(numbers, _written(out, gaps), tuple(tuple(j[2]) for j in out.joins))
+        return _made(numbers, out, gaps)
     out = _Voice()
     for k, n in enumerate(numbers):
         half, i = where[n - 1]
@@ -187,4 +231,4 @@ def _part(numbers, where):
             _add(out, forms)
         if before and same(n - 1) and i - 1 in half.longer:
             out.joins[-1][2].append("RV-SK-LEN-01")
-    return Part(numbers, _written(out, {}), tuple(tuple(j[2]) for j in out.joins))
+    return _made(numbers, out, {})
