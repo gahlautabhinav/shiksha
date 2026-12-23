@@ -118,11 +118,20 @@ def test_what_say_writes_passes_check(patha, tmp_path, capsys):
         pada = " । ".join(pada.split(" । ")[: 3 * service.IN_PADAS[patha]])
     assert main(["say", patha, "--pada", pada, *padas]) == 0
     said = capsys.readouterr()
-    assert "Not checked by a reciter" in said.err or patha == "pada"
+    first, *rest = said.out.splitlines()
+    assert first.startswith("# ") and not any(line.startswith("#") for line in rest)
+    assert ("by the cited rules" in first or patha == "pada") and "Not checked by a reciter" in first
     file = tmp_path / "said.txt"
     file.write_text(said.out, encoding="utf-8")
     assert main(["check", patha, str(file), "--pada", pada, *padas]) == 0
     assert "The text covers all of it" in capsys.readouterr().out
+
+
+def test_lines_with_a_hash_are_skipped_and_nothing_else():
+    plain = service.check("krama", "इ॒मे ही ॥\nहीति॒ हि ॥", pada="इ॒मे । हि ॥")
+    assert plain["errors"] == 1
+    assert service.check("krama", "# note ॥ इ॒मे\nइ॒मे ही ॥\n  # more\nहीति॒ हि ॥\n# end", pada="इ॒मे । हि ॥") == plain
+    assert service.check("krama", "इ॒मे हि # ही", pada="इ॒मे । हि ॥")["errors"]  # only at the start of a line
 
 
 def test_page_answers_only_itself():

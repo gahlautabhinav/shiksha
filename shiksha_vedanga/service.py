@@ -129,7 +129,7 @@ def say(patha, mantra="", pada="", padas=()):
         "words": words,
         "rules": _rules(rules),
         "notes": [{"id": n, "note": NOTES[n]} for n in notes],
-        "label": "Copied from the padapāṭha given." if patha == "pada" else LABEL,
+        "label": "Copied from the padapāṭha given, not made by rules. Not checked by a reciter." if patha == "pada" else LABEL,
     }
 
 
@@ -137,6 +137,7 @@ def check(patha, text, mantra="", pada="", padas=()):
     """Where a pasted pāṭha differs from the engine's, word by word."""
     if len(text) > LIMIT:
         raise Problem("The text is too long.")
+    text = re.sub(r"(?m)^[ \t]*#.*", "", text)  # such as the line that `say` puts first
     units, words, _, notes, target = _said(patha, mantra, pada, tuple(padas))
     against = "the padapāṭha" if patha == "pada" else "the engine's text"
     if patha == "samhita" and target:  # the source is the authority, not the engine

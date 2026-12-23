@@ -112,7 +112,7 @@ python -m shiksha_vedanga mcp
 - `page` starts a small page for the browser with the same two things. It answers only this computer.
 - `mcp` is for AI tools and needs `pip install -e ".[mcp]"`. Its tools are `recite`, `check`, `rule` and `list_pathas`.
 - `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text. This is the better way: rules for particular mantras apply, and a saṃhitā is checked against the source itself.
-- With every text, `say`, the page and the MCP server give a notice that no reciter has checked it, and the open questions we know of. **A file made with `say ... > file` does not contain this notice:** it is shown on the screen, so that the file can be checked as it is. The Python functions give the bare text too. If you pass such a text on, say that it was made by rules only.
+- The first line `say` writes starts with `#` and says that the text was made by the cited rules and that no reciter has checked it (for pada, that it is a copy and unchecked). It goes with the text into a file; please leave it there. `check` skips every line that starts with `#`. The page and the MCP server give the same notice, and all of them list the open questions we know of. The Python functions give the bare text: if you pass that on, say how it was made.
 
 To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository. The automatic tests on GitHub cannot run them either, and say which ones they left out. This README is written by `tools/readme.py`; the automatic tests fail if it is out of date.
 

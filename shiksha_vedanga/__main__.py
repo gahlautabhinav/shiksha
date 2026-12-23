@@ -11,7 +11,6 @@ KIND = {"letters": "letters", "svara": "svara", "missing": "missing", "extra": "
 
 
 def _show_notes(result, file=None):
-    print(f"\n{result['label']}", file=file)
     for n in result["notes"]:
         print(f"Note: {n['note']}", file=file)
 
@@ -30,7 +29,7 @@ def main(argv=None):
         c.add_argument("--padas", default="", help="words in each pāda, such as 3,3,3, for ratha of 3 or 4 wheels")
         c.add_argument("--json", action="store_true")
         if name == "check":
-            c.add_argument("file", help="a UTF-8 text file with the pāṭha, or - for standard input; । ॥ or a new line between steps")
+            c.add_argument("file", help="a UTF-8 text file with the pāṭha, or - for standard input; lines starting with # are skipped; । ॥ or a new line between steps")
     r = sub.add_parser("rule", help="what a rule id means")
     r.add_argument("id")
     g = sub.add_parser("page", help="open the checker as a page on this computer only")
@@ -63,9 +62,10 @@ def main(argv=None):
     if a.json:
         print(json.dumps(result, ensure_ascii=False, indent=1))
     elif a.command == "say":
+        print(f"# {result['label']}")  # goes with the text into a file; check skips it
         for u in result["units"]:
             print(" । ".join(s["text"] for s in u) + " ॥")
-        _show_notes(result, sys.stderr)  # so that the text alone can go to a file and be checked
+        _show_notes(result, sys.stderr)
     else:
         print(f"{result['errors']} differences from {result['compared_with']}. The text covers {result['covers']}.")
         for f in result["findings"]:
@@ -74,6 +74,7 @@ def main(argv=None):
             print(f"  given:    {f['given'] or '(nothing)'}\n  expected: {f['expected'] or '(nothing)'}   in: {f['expected_step']}")
             for x in f["rules"]:
                 print(f"  {x['id']}: {x['rule']} [{x['source']}]")
+        print(f"\n{result['label']}")
         _show_notes(result)
     return 0 if a.command == "say" or result["agrees"] else 1
 
