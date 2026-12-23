@@ -209,6 +209,7 @@ def run(path, mandalas, svara_fixes=True, exceptions=True, o_list=True):
 
 ROOT = Path(__file__).resolve().parent.parent
 OPENED = ROOT / "docs" / "holdout.txt"  # written when the hold-out is opened; it is opened once
+POST = ROOT / "docs" / "post_holdout.txt"  # the same maṇḍalas after later rule changes; never replaces OPENED
 
 
 def _git(*args):
@@ -232,6 +233,11 @@ optimistic, because rules and lists were improved by looking at the development 
 The weight of the hymn's metre in dividing pādas (RPr 17.25) was chosen by testing on the
 development part, where other weights of the metre were tried too; the sūtra gives the
 principle, not the numbers. The visarga lines are the joins of RPr 4.36 (docs/rules.md, CON-10).
+"""
+
+
+POST_NOTE = """POST-HOLD-OUT. Not the hold-out score, and not a test on unseen text: the rules were changed after
+the mismatches of maṇḍalas 4 and 8 had been read. The hold-out score is in docs/holdout.txt.
 """
 
 
@@ -259,6 +265,7 @@ def main(argv=None):
     p.add_argument("csv")
     p.add_argument("--mismatches", help="write every mismatch to this TSV file")
     p.add_argument("--holdout", action="store_true", help="only once, after the tag holdout-ready")
+    p.add_argument("--post-holdout", action="store_true", help="maṇḍalas 4 and 8 after later rule changes, reported apart")
     p.add_argument("--as-typed", action="store_true", help="without the svara and letter corrections found through the saṃhitā")
     p.add_argument("--no-exceptions", action="store_true", help="without the word lists")
     p.add_argument("--no-o-list", action="store_true", help="without the project's own list of words in ओ (docs/rules.md)")
@@ -275,7 +282,9 @@ def main(argv=None):
         except Exception as error:
             p.error(f"the hold-out was not opened: {type(error).__name__}")
         OPENED.write_text("opened\n", encoding="utf-8", newline="\n")
-    mandalas = HOLDOUT if args.holdout else DEVELOPMENT
+    if args.post_holdout and (args.holdout or args.no_exceptions or args.no_o_list or not OPENED.exists()):
+        p.error("--post-holdout stands alone, and only after the hold-out has been opened")
+    mandalas = HOLDOUT if args.holdout or args.post_holdout else DEVELOPMENT
     n, wrong = run(args.csv, mandalas, not args.as_typed, not args.no_exceptions, not args.no_o_list)
     text = report(n)
     if args.mismatches:
@@ -286,6 +295,9 @@ def main(argv=None):
         text += "without the list of words in ओ\n" + report(run(args.csv, mandalas, not args.as_typed, o_list=False)[0])
         text += f"without exceptions ({exceptions_used()} entries)\n" + report(run(args.csv, mandalas, not args.as_typed, False)[0])
         OPENED.write_text(text, encoding="utf-8", newline="\n")
+    if args.post_holdout:
+        text = POST_NOTE + f"Python {platform.python_version()}\n" + text
+        POST.write_text(text, encoding="utf-8", newline="\n")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     print(text, end="")

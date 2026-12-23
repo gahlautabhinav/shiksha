@@ -14,6 +14,7 @@ from .text import phonemes
 
 VOWELS = set("aAiIuUfFxeEoO")
 LONG = {"a": "A", "i": "I", "u": "U", "f": "F", "A": "A", "I": "I", "U": "U", "F": "F"}
+PARTICLE_U = ("U~", "Um")  # ऊँ इति, which maṇḍala 4 of the source text writes ऊम् इति
 SEMIVOWEL = {"i": "y", "I": "y", "u": "v", "U": "v", "f": "r", "F": "r"}
 VOICELESS = set("kKcCwWtTpPSzsH")
 SIBILANTS = set("Szs")
@@ -103,7 +104,7 @@ def word_forms(word, inside=None):
     text, from_r = (first, False) if iva else _cut_iti(word.first)
     tokens = decode(text)
     letters = _letters(tokens)
-    if letters == "U~":  # 1.75: ऊँ is how the padapāṭha shows the particle उ
+    if letters in PARTICLE_U:  # 1.75: ऊँ is how the padapāṭha shows the particle उ
         return [Form([["u", tokens[0][1]]], False, False, "u")]
     if iva:
         return [Form(tokens, True, False, letters), Form([["i", "A"], ["v", None], ["a", "A"]], False, False, "iva")]
@@ -341,7 +342,7 @@ class Joined:
                 new[1][0] = {"t": "w", "T": "W", "n": "R"}[new[1][0]]
             rules.append("RV-SK-RTR-01")
         a, b = out[-1][0], new[0][0]
-        if compound and a in "aiuf" and _letters(new).startswith("candr"):  # 4.84
+        if (compound and a in "aiuf" or left.whole in ("puru", "pfTu", "aDi")) and _letters(new).startswith("candr"):  # 4.84
             new.insert(0, ["S", None])
             return 0
         if compound and left.whole == "pari" and _letters(new).startswith("kf"):  # 4.85
@@ -622,7 +623,7 @@ def samhita(words, lengthen=True, mantra="", stanza=(), eights=None):
     starts = {i for i, p in enumerate(place) if p.start and i}
     if not lengthen:
         return _fold(plain, starts)
-    names = ["u" if w.letters == "U~" else w.letters for w in words]
+    names = ["u" if w.iti and w.letters in PARTICLE_U else w.letters for w in words]
     forms = []
     for i, w in enumerate(words):
         before, after = names[:i], names[i + 1 :]
@@ -682,7 +683,7 @@ def _draft(words):
     """The words joined without lengthening, and whether each may begin a pāda (17.27)."""
     plain = [word_forms(w) for w in words]
     bare = [not any(t[1] in ("U", "S") for t in group[0].tokens) for group in plain]
-    names = ["u" if w.letters == "U~" else w.letters for w in words]
+    names = ["u" if w.iti and w.letters in PARTICLE_U else w.letters for w in words]
     return plain, _fold(plain, set()), openings(names, bare)
 
 

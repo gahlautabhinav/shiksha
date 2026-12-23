@@ -1,0 +1,13 @@
+POST-HOLD-OUT. Not the hold-out score, and not a test on unseen text: the rules were changed after
+the mismatches of maṇḍalas 4 and 8 had been read. The hold-out score is in docs/holdout.txt.
+Python 3.10.9
+half_letters     4306 / 4597  93.67%
+half_svara       4072 / 4597  88.58%
+join_letters    26591 / 26878  98.93%
+join_svara      26317 / 26878  97.91%
+base_letters    12981 / 26878  48.30%
+base_svara      12789 / 26878  47.58%
+changed_letters    13827 / 14089  98.14%
+changed_svara      13556 / 14089  96.22%
+visarga_letters       44 / 44  100.00%
+visarga_svara         44 / 44  100.00%

@@ -21,6 +21,7 @@ def word(raw):
     [
         ("वा॒जि॒नी॒व॒सू॒ इति॑ वाजिनीऽवसू", ["वा॒जि॒नी॒व॒सू॒"], [True]),
         ("ऊँ॒ इति॑", ["उ॒"], [False]),
+        ("ऊ॒म् इति॑", ["उ॒"], [False]),  # so written in maṇḍala 4; post-hold-out
         ("त॒ इति॑ ते", ["ते॒"], [True]),
         ("इन्दो॒ इति॑", ["इन्दो॑"], [False]),  # vocative: joined normally in the saṃhitā
         ("अथो॒ इति॑", ["अथो॑"], [True]),
@@ -56,6 +57,10 @@ def test_visarga_from_r_is_known():
         ("राज्ञा॑ । यस्मै॑", "राज्ञा॒यस्मै॑", None),
         ("सम् । व॒द॒न्ते॒", "संव॑दन्ते", "RV-SK-CON-03"),
         ("तत् । श॒क्रः", "तच्छ॒क्रः", "RV-SK-CON-04"),
+        # post-hold-out: 4.84 names पुरु, पृथु and अधि as separate words (8.65.11); अभि is not one (9.97.50)
+        ("अधि॑ । च॒न्द्रम् । बृ॒हत्", "अधि॑श्च॒न्द्रंबृ॒हत्", None),
+        ("अ॒भि । च॒न्द्रा", "अ॒भिच॒न्द्रा", None),
+        ("स॒साह॑ । यः", "सा॒साह॒यः", None),  # post-hold-out: 9.50, RV 5.25.6
         ("तत् । हि", "तद्धि", "RV-SK-CON-02"),
         ("वि । अ॒स्य॒", "व्य॑स्य", "RV-SK-VOW-02"),
         ("वायो॒ इति॑ । आ", "वाय॒वा", "RV-SK-VOW-04"),
@@ -197,6 +202,18 @@ def test_holdout_report_rehearsal(monkeypatch, tmp_path):
     assert "optimistic" in text and "17.25" in text and text.count("half_letters") == 3 and "entries)" in text
 
 
+def test_post_holdout_stands_apart(monkeypatch, tmp_path):
+    monkeypatch.setattr(exam, "run", lambda *a, **k: (dict.fromkeys(SCORES, 1), []))
+    monkeypatch.setattr(exam, "OPENED", tmp_path / "holdout.txt")
+    monkeypatch.setattr(exam, "POST", tmp_path / "post.txt")
+    with pytest.raises(SystemExit):  # not before the hold-out has been opened
+        exam.main(["none.csv", "--post-holdout"])
+    exam.OPENED.write_text("the score", encoding="utf-8")
+    exam.main(["none.csv", "--post-holdout"])
+    assert exam.OPENED.read_text(encoding="utf-8") == "the score"
+    assert exam.POST.read_text(encoding="utf-8").startswith("POST-HOLD-OUT. Not the hold-out score")
+
+
 def test_the_metre_of_the_hymn_divides_a_short_half_verse():
     """17.25: 10 + 10 syllables of RV 10.23.5 are two pādas of 11 in its hymn, so 7.33 lengthens पुरु."""
     words = pada_words("यः । वा॒चा । विऽवा॑चः । मृ॒ध्रऽवा॑चः । पु॒रु । स॒हस्रा॑ । अशि॑वा । ज॒घान॑ ॥")[0]
@@ -237,14 +254,14 @@ def test_development_scores(svara_fixes):
 # Pinned so that any change shows itself. A rule may raise these; note the change in the log.
 SCORES = dict(
     halves=16438, joins=115596, changed=58586,
-    half_letters=16054, half_svara=15552, join_letters=115258, join_svara=114697,
-    base_letters=57551, base_svara=57010, changed_letters=58315, changed_svara=57758,
+    half_letters=16056, half_svara=15553, join_letters=115260, join_svara=114699,
+    base_letters=57551, base_svara=57010, changed_letters=58317, changed_svara=57760,
     visarga=194, visarga_letters=182, visarga_svara=180,
 )
 # without the owner's 302 svara and 506 letter corrections, which rest on the saṃhitā
 AS_TYPED = dict(
     joins=115574, changed=58801,
-    half_letters=15559, half_svara=14783, join_letters=114850, join_svara=113933,
-    base_letters=57450, base_svara=56773, changed_letters=58189, changed_svara=57290,
+    half_letters=15562, half_svara=14785, join_letters=114853, join_svara=113936,
+    base_letters=57450, base_svara=56773, changed_letters=58192, changed_svara=57293,
     visarga_letters=181, visarga_svara=179,
 )
