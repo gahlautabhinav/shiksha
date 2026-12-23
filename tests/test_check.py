@@ -109,6 +109,22 @@ def test_command_line(tmp_path, capsys):
     assert main(["rule", "RV-SK-REV-04"]) == 0
 
 
+@pytest.mark.parametrize("patha", service.KINDS)
+def test_what_say_writes_passes_check(patha, tmp_path, capsys):
+    pada, padas = OSHADHI, []
+    if patha in service.IN_PADAS:
+        padas = ["--padas", ",".join(["3"] * service.IN_PADAS[patha])]
+        pada = " । ".join(w.raw for h in HALVES for w in h[:6])
+        pada = " । ".join(pada.split(" । ")[: 3 * service.IN_PADAS[patha]])
+    assert main(["say", patha, "--pada", pada, *padas]) == 0
+    said = capsys.readouterr()
+    assert "Not checked by a reciter" in said.err or patha == "pada"
+    file = tmp_path / "said.txt"
+    file.write_text(said.out, encoding="utf-8")
+    assert main(["check", patha, str(file), "--pada", pada, *padas]) == 0
+    assert "The text covers all of it" in capsys.readouterr().out
+
+
 def test_page_answers_only_itself():
     from shiksha_vedanga.page import Handler
 

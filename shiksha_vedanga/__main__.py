@@ -10,10 +10,10 @@ from .labels import rule_texts
 KIND = {"letters": "letters", "svara": "svara", "missing": "missing", "extra": "extra", "other-reading": "other reading, not an error"}
 
 
-def _show_notes(result):
-    print(f"\n{result['label']}")
+def _show_notes(result, file=None):
+    print(f"\n{result['label']}", file=file)
     for n in result["notes"]:
-        print(f"Note: {n['note']}")
+        print(f"Note: {n['note']}", file=file)
 
 
 def main(argv=None):
@@ -65,7 +65,7 @@ def main(argv=None):
     elif a.command == "say":
         for u in result["units"]:
             print(" । ".join(s["text"] for s in u) + " ॥")
-        _show_notes(result)
+        _show_notes(result, sys.stderr)  # so that the text alone can go to a file and be checked
     else:
         print(f"{result['errors']} differences from {result['compared_with']}. The text covers {result['covers']}.")
         for f in result["findings"]:
