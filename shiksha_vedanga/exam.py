@@ -15,27 +15,35 @@ CLASS = dict(zip("kKgGcCjJwWqQtTdDpPbB", "NNNNYYYYRRRRnnnnmmmm"))
 _FINAL = "MH~"
 
 
-def _split(text):
-    """units(), each nasal as written. An unknown character stays, so that it cannot match."""
+def _split(text, at=None):
+    """units(), each nasal as written. An unknown character stays, so that it cannot match.
+
+    at: a list that gets the place of each unit in the text."""
     out, vowel = [], None
-    for ch in text:
+    at = [] if at is None else at
+    for place, ch in enumerate(text):
         if ch in _CONSONANTS:
             out += [[_CONSONANTS[ch], ""], ["a", ""]]
+            at += [place, place]
             vowel = out[-1]
         elif ch in _SIGNS:
             out[-1][0] = _SIGNS[ch]
         elif ch == "्":
             out.pop()
+            at.pop()
             vowel = next((u for u in reversed(out) if u[0] in VOWELS), None)
         elif ch in _VOWELS:
             out.append([_VOWELS[ch], ""])
+            at.append(place)
             vowel = out[-1]
         elif ch in "॒॑१३" and vowel:
             vowel[1] += ch
         elif _OTHER.get(ch):
             out.append([_OTHER[ch], ""])
+            at.append(place)
         elif ch not in " ऽ।॥॒॑१३":
             out.append([ch, ""])
+            at.append(place)
     return out
 
 

@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 from shiksha_vedanga.exam import compare
+from shiksha_vedanga.labels import describe
 from shiksha_vedanga.order import ITI, NotEstablished
 from shiksha_vedanga.recite import Reciter
 from shiksha_vedanga.sandhi import samhita, share_of_eights
@@ -27,7 +28,6 @@ from shiksha_vedanga.text import load
 
 PATHAS = "samhita pada krama jata mala shikha rekha dhvaja danda ratha ghana".split()
 WHOLE = {"dhvaja", "ratha"}  # said over the whole mantra
-SPLIT = {"5.2.7", "10.64.3", "9.86.42"}  # RPr 2.78 is not coded
 COLUMNS = "mantra half patha text rules engine trust joins joins_matching_samhita notes".split()
 
 
@@ -67,47 +67,12 @@ def repeated(path):
 def row(m, half, patha, units, reciter, good, whole_ok, printed, stretch, halves, ends, again):
     """One corpus row as a dict. ends: the last word of each half-verse. again: see repeated(). good: {word number: its join to the next word matches the saṃhitā}."""
     parts = [p for u in units for p in u]
-    joins = matching = 0
-    rules, notes = set(), set()
-    iti = False
-    for p in parts:
-        if ITI in p.numbers:
-            iti = True
-            n = p.numbers[0]
-            rules |= {"RV-SK-ITI-05", "RV-SK-ITI-03" if n in ends else "RV-SK-ITI-02" if n in reciter.passed else "RV-SK-ITI-01"}
-        else:
-            for k, (a, b) in enumerate(zip(p.numbers, p.numbers[1:])):
-                joins += 1
-                if b == a + 1:
-                    matching += good.get(a, False)
-                    if a in good and not good[a]:
-                        notes.add("samhita-differs")
-                else:
-                    rules.add("RV-SK-REV-01")
-                    if {"RV-SK-VOW-07", "RV-SK-REV-05"} & set(p.rules[k]):
-                        notes.add("open:RV-SK-REV-05")
-            if patha in ("krama", "jata") and len(set(p.numbers)) > 2:
-                rules |= {"RV-SK-KRM-01", "RV-SK-REV-07"} if patha == "jata" else {"RV-SK-KRM-01"}
-                if len(set(p.numbers)) > 3:
-                    notes.add("open:RV-SK-KRM-03")
-        rules.update(r for j in p.rules for r in j)
-        if p.other:
-            rules.add("RV-SK-REV-06")
-            notes.add("rule-choice")
-    if "RV-SK-REV-10" in rules:
-        notes.add("open:RV-SK-REV-10")
-    n = len(stretch)
-    if patha not in ("samhita", "pada"):
-        if n < 3 or halves != 2 or (patha == "rekha" and n != 6):
-            notes.add("extension")
-        if patha not in ("krama", "jata") and reciter.passed & set(stretch):
-            notes.add("open:longer-units")
-        if patha in ("mala", "rekha", "dhvaja", "danda") and reciter.again & set(stretch[:-1]):
-            notes.add("open:RV-SK-ITI-09")
-        if again:
-            notes.add("open:RV-SK-KRM-06")
-    if m.id in SPLIT and patha != "pada":
-        notes.add("open:RPr-2.78")
+    natural = [(a, b == a + 1) for p in parts if ITI not in p.numbers for a, b in zip(p.numbers, p.numbers[1:])]
+    joins, matching = len(natural), sum(good.get(a, False) for a, ok in natural if ok)
+    iti = any(ITI in p.numbers for p in parts)
+    rules, notes = describe(parts, patha, reciter, stretch, halves, ends, m.id)
+    if again and patha not in ("samhita", "pada"):
+        notes.add("open:RV-SK-KRM-06")
     if patha != "pada" and not whole_ok:
         notes.add("samhita-differs")
     if any(i.startswith("corrected") for i in m.issues):

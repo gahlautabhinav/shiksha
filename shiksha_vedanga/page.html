@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Śikṣā: say or check a Ṛgveda pāṭha</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --bad: #b3261e; --note: #7a5b00; }
+@media (prefers-color-scheme: dark) { :root { --bad: #ffb4ab; --note: #e8c26a; } }
+body { font: 1rem/1.5 "Noto Sans", "Segoe UI", system-ui, sans-serif; max-width: 52rem; margin: 1.5rem auto; padding: 0 1rem; }
+h1 { font-size: 1.4rem; margin-bottom: 0 } h2 { font-size: 1.1rem; margin-top: 1.6rem }
+label { display: block; margin: .8rem 0 .2rem; font-weight: 600 } small { font-weight: 400 }
+input, select, textarea, button { font: inherit; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box }
+textarea { width: 100% } button { cursor: pointer; margin: .8rem .5rem 0 0; padding: .5rem 1rem }
+.deva, textarea, #mantra { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", serif }
+.deva, textarea { font-size: 1.3rem; line-height: 2.1 }
+.item { border-left: 3px solid var(--bad); padding: .1rem 0 .1rem .8rem; margin: 1rem 0 } .item.choice { border-color: var(--note) }
+mark { background: none; color: var(--bad); text-decoration: underline wavy; text-underline-offset: .5em }
+.rule { font-size: .9rem; margin: .2rem 0 } .label { border: 1px solid var(--line); padding: .6rem; border-radius: 4px; font-size: .92rem }
+#error { color: var(--bad) }
+</style></head><body>
+<h1>Śikṣā</h1>
+<p>Say or check a recitation path (pāṭha) of the Ṛgveda, Śākala śākhā, by cited rules.</p>
+<form id="form">
+<label for="patha">Pāṭha</label><select id="patha"></select>
+<label for="mantra">Mantra <small>such as 1.1.1, if this computer has the text</small></label><input id="mantra" autocomplete="off" size="12">
+<label for="pada">or its padapāṭha <small>with svara; । between words, ॥ after each half-verse</small></label><textarea id="pada" rows="2" lang="sa"></textarea>
+<div id="padasbox" hidden><label for="padas">Words in each pāda <small>such as 3,3,3</small></label><input id="padas" size="12"></div>
+<label for="text">Text to check <small>all of the pāṭha, or some units in a row</small></label><textarea id="text" rows="5" lang="sa"></textarea>
+<button type="submit">Check this text</button><button type="button" id="say">Write out the pāṭha</button>
+</form>
+<p id="error" role="alert"></p>
+<div id="result" aria-live="polite"></div>
+<script>
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+fetch("/pathas").then(r => r.json()).then(all => { for (const p of all) add($("patha"), "option", p); $("patha").value = "jata"; });
+$("patha").onchange = () => { $("padasbox").hidden = !/tricakra|catushcakra/.test($("patha").value); };
+async function ask(path) {
+  $("error").textContent = ""; $("result").replaceChildren();
+  const body = Object.fromEntries(["patha", "mantra", "pada", "text"].map(k => [k, $(k).value]));
+  body.padas = $("padasbox").hidden ? "" : $("padas").value;
+  try {
+    const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), data = await r.json();
+    if (!r.ok) { $("error").textContent = data.error; return; }
+    (path === "/say" ? showText : showCheck)(data);
+    const box = add($("result"), "div", "", "label");
+    add(box, "div", data.label);
+    for (const n of data.notes) add(box, "div", "Note: " + n.note);
+  } catch (e) { $("error").textContent = "No answer from the program. Is it still running?"; }
+}
+function rules(parent, list) {
+  for (const r of list) add(parent, "div", `${r.id}: ${r.rule} [${r.source}]`, "rule");
+}
+function showText(d) {
+  const out = $("result");
+  add(out, "h2", d.patha);
+  for (const u of d.units) { const p = add(out, "div", u.map(s => s.text).join(" । ") + " ॥", "deva"); p.lang = "sa"; }
+  const more = add(out, "details"); add(more, "summary", `Rules used (${d.rules.length})`); rules(more, d.rules);
+}
+function showCheck(d) {
+  const out = $("result");
+  add(out, "h2", d.agrees ? "No difference found" : `${d.errors} ${d.errors === 1 ? "difference" : "differences"}`);
+  add(out, "p", `Compared with ${d.compared_with}. Your text covers ${d.covers}.`);
+  const marked = add(out, "div", "", "deva"); marked.lang = "sa";
+  let done = 0;
+  for (const f of d.findings.filter(f => f.kind !== "other-reading").sort((a, b) => a.at - b.at)) {
+    if (f.at < done || !f.given) continue;
+    marked.append(d.text.slice(done, f.at)); add(marked, "mark", d.text.slice(f.at, f.at + f.given.length)); done = f.at + f.given.length;
+  }
+  marked.append(d.text.slice(done));
+  const names = { letters: "Letters", svara: "Svara", missing: "Missing", extra: "Extra", "other-reading": "Another reading, not an error" };
+  for (const f of d.findings) {
+    const box = add(out, "div", "", "item" + (f.kind === "other-reading" ? " choice" : ""));
+    add(box, "strong", `${names[f.kind]}, unit ${f.unit}, step ${f.step}`);
+    add(box, "div", "Word: " + (f.words.map(w => `${w.number} ${w.word}`).join(", ") || "-"), "deva");
+    add(box, "div", `Given: ${f.given || "-"}   Expected: ${f.expected || "-"}`, "deva");
+    add(box, "div", f.expected_step, "deva");
+    rules(box, f.rules);
+  }
+}
+$("form").onsubmit = e => { e.preventDefault(); ask("/check"); };
+$("say").onclick = () => ask("/say");
+</script>
+</body></html>

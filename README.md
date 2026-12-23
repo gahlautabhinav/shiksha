@@ -22,7 +22,7 @@ The number pattern of each is simple. The hard part is that a new word order nee
 | Joining words in reversed order, and इति repetitions | Working. On the few printed pages we have, 437 of 445 steps match; the other 8 are slips of the print, 6 shown by another page and 2 ruled by the project owner. Not yet checked by a reciter |
 | Full text of the 11 pāṭhas | Working, with open questions marked. Repeated passages (samaya) are not yet handled in their special way. Ratha is made only where the parts have equal length |
 | Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. The pada rows are copied from the source. Nearly every other row outside saṃhitā is `generated`: made by rules only, checked by nobody |
-| A checker that finds the wrong word in a pasted pāṭha | Not built yet |
+| A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
 
 Results will be added here when the check against the saṃhitā is finished. Its targets were fixed before the engine was written: see [docs/preregistration.md](docs/preregistration.md).
 
@@ -54,6 +54,24 @@ print(recite([words], "jata")[0][0].text)
 ```
 
 `4=4` is the last word repeated with इति. The joined text has no spaces between words.
+
+### Say or check a pāṭha
+
+From the project folder:
+
+```
+python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga check jata my_text.txt --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga rule RV-SK-REV-04
+python -m shiksha_vedanga page
+python -m shiksha_vedanga mcp
+```
+
+- `check` names the step, the word, what was expected and the rule at that place. The text may be the whole pāṭha or some units in a row.
+- `page` starts a small page for the browser with the same two things. It answers only this computer.
+- `mcp` is for AI tools and needs `pip install -e ".[mcp]"`. Its tools are `recite`, `check`, `rule` and `list_pathas`.
+- `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text.
+- Every answer says that no reciter has checked it, and lists what is not settled about that text.
 
 To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository.
 

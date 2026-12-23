@@ -3,6 +3,7 @@
 Joins in natural order are those of the saṃhitā (sandhi.py). Reversed joins (2-1) and turns (2-2)
 are made from the separate words by the general rules (docs/rules.md, RV-SK-REV-*).
 """
+from itertools import accumulate
 import re
 from typing import NamedTuple
 
@@ -18,6 +19,7 @@ class Part(NamedTuple):
     text: str
     rules: tuple  # for each join, the ids of its rules
     other: str = ""  # the text by the other reading of RV-SK-REV-06, where that differs
+    starts: tuple = (0,)  # where each word begins, counted in letters
 
 
 class _Half:
@@ -200,7 +202,8 @@ def _written(out, gaps):
 
 def _made(numbers, out, gaps):
     text, other = _written(out, gaps)
-    return Part(numbers, text, tuple(tuple(j[2]) for j in out.joins), other)
+    before = [0, *accumulate(t[0] not in "+13" for t in out.tokens)]
+    return Part(numbers, text, tuple(tuple(j[2]) for j in out.joins), other, (0, *(before[j[0]] for j in out.joins)))
 
 
 def recite(halves, patha, mantra="", eights=None, lengths=None, iti=True):

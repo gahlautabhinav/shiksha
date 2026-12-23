@@ -266,8 +266,9 @@ def correct(id, field, text, fixes):
     return text, issues
 
 
-def load(path, mandalas=None, svara_fixes=True):
-    """Read the source CSV. `mandalas` limits the read, so the hold-out can stay closed."""
+def load(path, mandalas=None, svara_fixes=True, hymn=None):
+    """Read the source CSV. `mandalas` limits the read, so the hold-out can stay closed; `hymn`, such as
+    "1.1", limits it to one hymn."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         previous, which, fixes = None, 0, _corrections(svara_fixes)
         for row in csv.DictReader(f):
@@ -278,6 +279,8 @@ def load(path, mandalas=None, svara_fixes=True):
             texts = _mantras(samhita)
             which = which + 1 if texts == previous and which + 1 < len(texts) else 0
             previous = texts
+            if hymn not in (None, f"{row['Mandal']}.{row['Sukta']}"):
+                continue
             if mandalas is None or int(row["Mandal"]) in mandalas:
                 mantra = read_mantra(id, samhita, pada, which)
                 yield mantra._replace(issues=fixed + more + mantra.issues)
