@@ -27,7 +27,7 @@ These are **not** the strongest models. The owner chose Claude Sonnet 5.6 at med
 - Every run's log is searched for tool use. A run that used a tool is thrown away and asked again, up to 3 tries; after that it counts as wrong. The number is reported.
 - A run over 20 minutes is stopped and tried again, up to 3 tries; after that it counts as wrong. A run that fails because of a limit, the login or the network is not counted and is asked again later.
 - After the first 10 calls of each tool the run stops, to report the usage. The answers are not scored at that point.
-- The questions, the rules given and the scoring do not change after the first call. A change of tool or model is logged with its date, before that tool is called. `run.py` refuses to start if these files are not committed.
+- The questions, the rules given and the scoring do not change after the first call. One exception: after 17 answers, before any was scored, the owner cut three runs per question to one, and the main score was changed to fit (see Limits). A change of tool or model is logged with its date, before that tool is called. `run.py` refuses to start if these files are not committed.
 
 ## Scoring
 

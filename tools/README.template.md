@@ -6,7 +6,7 @@
 
 ## Main result
 
-The engine joins the separate words of the padapāṭha and is compared with the saṃhitā, letter by letter and svara by svara. The rules were written on eight maṇḍalas. The other two (4 and 8) were the hold-out, opened once. The targets were fixed before the engine was written.
+The engine joins the separate words of the padapāṭha and is compared with the saṃhitā, letter by letter and svara by svara. The rules were written on eight maṇḍalas. The other two (4 and 8) were the hold-out, opened once. (Before the engine existed, characters, words and two spelling habits had been counted over the whole text, these two included.) The targets were fixed before the engine was written.
 
 | Hold-out score | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
 |---|---|---|---|---|
@@ -22,17 +22,17 @@ This says nothing about reversed joins, which the saṃhitā does not contain.
 
 | Figure | What it is | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
 |---|---|---|---|---|---|
-| Development, text as typed | Optimistic: the rules were improved on this part. Measured with the present rules, so later changes are included | {{dev.join_letters}} | {{dev.join_svara}} | {{dev.half_letters}} | {{dev.half_svara}} |
-| Development, with approved corrections | More optimistic: the corrections were found through the exam's own mismatches | {{fixed.join_letters}} | {{fixed.join_svara}} | {{fixed.half_letters}} | {{fixed.half_svara}} |
+| Development, text as typed | Not computed again on GitHub, which lacks the text. Optimistic: the rules were improved on this part. Measured with the present rules, so later changes are included | {{dev.join_letters}} | {{dev.join_svara}} | {{dev.half_letters}} | {{dev.half_svara}} |
+| Development, with approved corrections | Not computed again on GitHub either. More optimistic: the corrections were found through the exam's own mismatches | {{fixed.join_letters}} | {{fixed.join_svara}} | {{fixed.half_letters}} | {{fixed.half_svara}} |
 | Post-hold-out | Not a test on unseen text: rules were changed after reading the hold-out's mismatches | {{post.join_letters}} | {{post.join_svara}} | {{post.half_letters}} | {{post.half_svara}} |
 | Estimate without typing slips | An estimate, not a score, from {{sample.all}} sorted hold-out mismatches, {{sample.slips}} of them suspected slips in the source text. An AI model did the sorting, and the project owner has not ruled on most of them | {{estimate.join_letters}} | {{estimate.join_svara}} | {{estimate.half_letters}} | {{estimate.half_svara}} |
 
-Everything that was fixed in advance, and every later change, is in [docs/preregistration.md](docs/preregistration.md).
+What was fixed in advance, and the later changes to the rules, the tests and the plan, are in [docs/preregistration.md](docs/preregistration.md).
 
 ## Known gaps
 
 - **No reciter has checked the text.** A [sheet for a reciter](docs/reciter_sheet.html) is ready, but nobody has marked it yet.
-- **Reversed joins rest on few printed pages.** {{print.raw}} of {{print.all}} steps match the pages. The project counts the other {{print.slips}} as slips of the print: {{print.page}} are shown by another page, and {{print.owner}} were ruled on by the project owner. These pages were read before the rules were written, so this is a consistency check, not an independent test.
+- **Reversed joins rest on few printed pages.** {{print.raw}} of {{print.all}} steps match the pages. The project counts the other {{print.slips}} as slips of the print: {{print.page}} are shown by another page, and {{print.owner}} were ruled on by the project owner. These pages were read before the rules were written, so this is a consistency check, not an independent test. An AI typed the pages, and other AI sessions compared the typing with the page images; the project owner has not read it through.
 - **Ratha is missing for {{corpus.no_ratha}} of {{corpus.mantras}} mantras,** because we found no Ṛgveda source for halves of unequal length.
 - **Repeated passages (samaya) are only flagged,** not handled in their special way: {{corpus.samaya}} half-verses.
 - **Units of three or more words** are made only in krama and jaṭā. In the other vikṛtis this is not settled ({{corpus.longer}} half-verses in ghana).
@@ -62,7 +62,14 @@ The number pattern of each is simple. The hard part is that a new word order nee
 
 ## Try it
 
-Python 3.10 or newer, nothing else to install. From the project folder:
+Python 3.10 or newer, nothing else to install. On Windows, set `PYTHONUTF8=1` first, or redirected output can fail.
+
+```
+git clone https://github.com/gahlautabhinav/shiksha
+cd shiksha
+```
+
+Then, in Python:
 
 ```python
 from shiksha_vedanga.join import render
@@ -89,7 +96,7 @@ print(recite([words], "jata")[0][0].text)
 From the project folder:
 
 ```
-python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥" > my_text.txt
 python -m shiksha_vedanga check jata my_text.txt --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
 python -m shiksha_vedanga rule RV-SK-REV-04
 python -m shiksha_vedanga page
@@ -100,7 +107,7 @@ python -m shiksha_vedanga mcp
 - `page` starts a small page for the browser with the same two things. It answers only this computer.
 - `mcp` is for AI tools and needs `pip install -e ".[mcp]"`. Its tools are `recite`, `check`, `rule` and `list_pathas`.
 - `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text. This is the better way: rules for particular mantras apply, and a saṃhitā is checked against the source itself.
-- Every generated text says that no reciter has checked it, and lists the open questions we know of for it.
+- With every text, `say`, the page and the MCP server give a notice that no reciter has checked it, and the open questions we know of. **A file made with `say ... > file` does not contain this notice:** it is shown on the screen, so that the file can be checked as it is. The Python functions give the bare text too. If you pass such a text on, say that it was made by rules only.
 
 To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository. The automatic tests on GitHub cannot run them either, and say which ones they left out. This README is written by `tools/readme.py`; the automatic tests fail if it is out of date.
 
@@ -112,7 +119,7 @@ To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the
 
 ## Can AI models do this?
 
-**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, and for Gemini Helium at high effort once it is finished. They are not about AI models in general. The models had no tools or web access.
+**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, and for Gemini Helium at high effort once it is finished. They are not about AI models in general. Three runs were planned; the project owner cut them to one, to save usage, before anything was scored. Sonnet had no tools or web access. Gemini's web search has no documented switch, so its logs are searched for tool use instead. The engine and this test were built with Claude, which belongs to the same family as Sonnet.
 
 {{ai.table}}
 
@@ -126,7 +133,8 @@ The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/READM
 
 ## Credits
 
-- The saṃhitā and padapāṭha text comes from [वेद.com](https://www.xn--j2b3a4c.com). Suspected typing errors are kept in a separate list, `shiksha_vedanga/corrections.tsv`, and only after the project owner approves each one. The source text itself is never changed.
+- The saṃhitā and padapāṭha text comes from [वेद.com](https://www.xn--j2b3a4c.com). Suspected typing errors are kept in a separate list, `shiksha_vedanga/corrections.tsv`, and only after the project owner approves them; the svara corrections were approved as one group. The source text itself is never changed.
+- [VedaWeb](https://github.com/VedaWebProject/vedaweb-data)'s padapāṭha (CC BY-NC-SA 4.0) was used only to compare doubtful places. None of its files are in this repository.
 - Questions of tradition are decided by Abhinav Gahlaut, who owns the project.
 - AI assistance: much of the code, the rule lists and the documentation was written with AI models (mainly Claude, with some use of Gemini), under Abhinav's direction.
 
@@ -136,5 +144,6 @@ The long-term aim is one engine for the Śikṣā and Prātiśākhya rules of al
 
 ## Licences
 
-- **Code and documentation:** MIT, see [LICENSE](LICENSE).
+- **Code and documentation:** MIT, see [LICENSE](LICENSE). This does not cover the Vedic text quoted in them.
+- **Vedic text and pāṭhas in this repository** (in the tests, lists, sheet and AI questions): CC BY 4.0, with the same credit as the corpus.
 - **Corpus:** CC BY 4.0, see [LICENSE-CORPUS.md](LICENSE-CORPUS.md). Credit वेद.com for the source text and this project for the pāṭhas made from it. The corpus is not published yet.

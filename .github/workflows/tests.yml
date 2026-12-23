@@ -33,6 +33,11 @@ jobs:
       - name: What ran and what did not
         if: always()
         run: python tools/ci_summary.py junit.xml
+      - name: The AI test's scores are what the script gives for the saved answers
+        if: always()
+        run: |
+          python ai_test/score.py
+          git diff --exit-code -- ai_test/results.tsv ai_test/results.txt
       - name: README.md is what the script writes
         if: always()
         run: python tools/readme.py --check

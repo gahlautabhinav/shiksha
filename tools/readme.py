@@ -15,8 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "ai_test")]
 FOUR = ("join_letters", "join_svara", "half_letters", "half_svara")
-# Numbers that may stand in the template: names, places in texts and versions. Results may not.
-PLAIN = {"11", "4", "8", "3.10", "1", "1.1.1", "5.6", "4.0", "2.78", "5.2.7", "9.86.42", "10.64.3", "04"}
+# The only places where a digit may be typed into the template: names, places in texts, versions. Results may not.
+ALLOWED = (
+    "Version 1 covers", "(4 and 8)", "11 pāṭhas", "11 ways", "RPr 2.78", "RV 5.2.7, 9.86.42 and 10.64.3", "Python 3.10", "PYTHONUTF8=1", "`4=4`",
+    "`--mantra 1.1.1`", "Sonnet 5.6", "CC BY 4.0", "CC BY-NC-SA 4.0",
+)
 
 
 def read(name):
@@ -139,10 +142,12 @@ def example(template):
 
 def make():
     template = read("tools/README.template.md")
-    bare = re.sub(r"```.*?```|`[^`]*`|\{\{.*?\}\}|\]\([^)]*\)", "", template, flags=re.S)
-    stray = {n for n in re.findall(r"\d+(?:[.,]\d+)*", bare)} - PLAIN
+    bare = re.sub(r"```.*?```|\{\{.*?\}\}|\]\([^)]*\)", "", template, flags=re.S)
+    for phrase in ALLOWED:
+        bare = bare.replace(phrase, "")
+    stray = [line for line in bare.splitlines() if re.search(r"\d", line)]
     if stray:
-        sys.exit(f"Numbers typed into the template: {sorted(stray)}. Results have to be computed in tools/readme.py.")
+        sys.exit("Numbers typed into the template. Results have to be computed in tools/readme.py:\n" + "\n".join(stray))
     values = {**exam(), "print": printed(), "corpus": corpus(), "ai": ai(), "example": example(template)}
 
     def fill(m):

@@ -79,6 +79,7 @@ def test_every_step_matches_the_page_but_the_listed_slips():
     rows = list(compared())
     assert {(page, patha, step) for page, patha, _, step, ok in rows if not ok} == set(SLIPS)
     raw = sum(ok for *_, ok in rows)
+    # by definition all of them, once the line above has passed; the raw count is the real check
     corrected = sum(ok or bool(SLIPS[page, patha, step]) for page, patha, _, step, ok in rows)
     whole = {}
     for page, patha, k, _, ok in rows:

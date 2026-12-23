@@ -8,4 +8,4 @@ You may share and change it, also commercially, if you give credit. Please write
 
 If you changed anything, say so. Please keep the trust level and the notes with the text: most rows are made by rules only, and no reciter has checked them. Without that label, a wrong pāṭha can spread as a right one.
 
-The corpus is not in this repository and has not been published yet. The code is under the MIT licence, see [LICENSE](LICENSE).
+The full corpus is not in this repository and has not been published yet. The Vedic text and pāṭhas that are in the repository (in the tests, word lists, corrections, exam results, reciter's sheet and AI questions) are under the same licence, CC BY 4.0, with the same credit. Everything else, the code and the documentation, is under the MIT licence, see [LICENSE](LICENSE).
