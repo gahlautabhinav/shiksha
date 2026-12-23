@@ -1,0 +1,140 @@
+# Śikṣā
+
+Śikṣā is the Vedāṅga of Vedic sound and recitation. This project is an engine for its rules: how Vedic words join, how their svara changes, and in what order they are recited. (In Hindi, *shiksha* also means education; this is not an education app.)
+
+**Status: in development.** Version 1 covers one Veda and one śākhā: the Ṛgveda, Śākala śākhā. **No reciter has checked its text yet.**
+
+## Main result
+
+The engine joins the separate words of the padapāṭha and is compared with the saṃhitā, letter by letter and svara by svara. The rules were written on eight maṇḍalas. The other two (4 and 8) were the hold-out, opened once. The targets were fixed before the engine was written.
+
+| Hold-out score | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
+|---|---|---|---|---|
+| **Engine** | **{{holdout.join_letters}}** | **{{holdout.join_svara}}** | **{{holdout.half_letters}}** | **{{holdout.half_svara}}** |
+| Target | {{target.join_letters}} | {{target.join_svara}} | {{target.half_letters}} | {{target.half_svara}} |
+| Result | {{verdict.join_letters}} | {{verdict.join_svara}} | {{verdict.half_letters}} | {{verdict.half_svara}} |
+
+**{{verdict.all}}** For comparison, writing the words side by side with no change gets {{holdout.base_letters}} of the joins right in letters. On the joins that need a change, the engine gets {{holdout.changed_letters}} right in letters and {{holdout.changed_svara}} with svara. Without the exceptions (rules and lists for particular words, mostly from the Prātiśākhya), the four scores are {{bare.join_letters}}, {{bare.join_svara}}, {{bare.half_letters}} and {{bare.half_svara}}.
+
+This says nothing about reversed joins, which the saṃhitā does not contain.
+
+**Other figures. None of them is the result:**
+
+| Figure | What it is | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
+|---|---|---|---|---|---|
+| Development, text as typed | Optimistic: the rules were improved on this part. Measured with the present rules, so later changes are included | {{dev.join_letters}} | {{dev.join_svara}} | {{dev.half_letters}} | {{dev.half_svara}} |
+| Development, with approved corrections | More optimistic: the corrections were found through the exam's own mismatches | {{fixed.join_letters}} | {{fixed.join_svara}} | {{fixed.half_letters}} | {{fixed.half_svara}} |
+| Post-hold-out | Not a test on unseen text: rules were changed after reading the hold-out's mismatches | {{post.join_letters}} | {{post.join_svara}} | {{post.half_letters}} | {{post.half_svara}} |
+| Estimate without typing slips | An estimate, not a score, from {{sample.all}} sorted hold-out mismatches, {{sample.slips}} of them suspected slips in the source text. An AI model did the sorting, and the project owner has not ruled on most of them | {{estimate.join_letters}} | {{estimate.join_svara}} | {{estimate.half_letters}} | {{estimate.half_svara}} |
+
+Everything that was fixed in advance, and every later change, is in [docs/preregistration.md](docs/preregistration.md).
+
+## Known gaps
+
+- **No reciter has checked the text.** A [sheet for a reciter](docs/reciter_sheet.html) is ready, but nobody has marked it yet.
+- **Reversed joins rest on few printed pages.** {{print.raw}} of {{print.all}} steps match the pages. The project counts the other {{print.slips}} as slips of the print: {{print.page}} are shown by another page, and {{print.owner}} were ruled on by the project owner. These pages were read before the rules were written, so this is a consistency check, not an independent test.
+- **Ratha is missing for {{corpus.no_ratha}} of {{corpus.mantras}} mantras,** because we found no Ṛgveda source for halves of unequal length.
+- **Repeated passages (samaya) are only flagged,** not handled in their special way: {{corpus.samaya}} half-verses.
+- **Units of three or more words** are made only in krama and jaṭā. In the other vikṛtis this is not settled ({{corpus.longer}} half-verses in ghana).
+- **A word split by another word** (RPr 2.78) is not handled, so RV 5.2.7, 9.86.42 and 10.64.3 come out wrong.
+- **In {{corpus.differs}} of {{corpus.halves}} half-verses** the engine's saṃhitā is not exactly that of the source, so a join there may be wrong in every pāṭha.
+- Some rules are a choice between sources, or rest on a single example. The places we know of are marked in the output, and the open questions are listed in [docs/rules.md](docs/rules.md).
+
+## What it is for
+
+The Ṛgveda is recited in 11 ways, called pāṭhas:
+
+- three natural ones: saṃhitā, pada, krama
+- eight built from them: jaṭā, mālā, śikhā, rekhā, dhvaja, daṇḍa, ratha, ghana
+
+The number pattern of each is simple. The hard part is that a new word order needs new sandhi and new svara, and the reversed joins do not occur in the saṃhitā at all. The engine works these out by rules, and names the rule behind a join. It uses no machine learning.
+
+## What works today
+
+| Part | State |
+|---|---|
+| Word orders of all 11 pāṭhas, with the named kinds of mālā, ratha and ghana | Working; tested against printed examples |
+| Joining words in their natural order, with sandhi and svara | Working; see the main result |
+| Joining words in reversed order, and इति repetitions | Working; checked only against a few printed pages |
+| Full text of the 11 pāṭhas | Working, with the gaps above; open questions are marked |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. Of {{corpus.krama_rows}} krama rows, {{corpus.krama_generated}} are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where {{corpus.samhita_pass}} of {{corpus.halves}} rows match the source |
+| A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
+
+## Try it
+
+Python 3.10 or newer, nothing else to install. From the project folder:
+
+```python
+from shiksha_vedanga.join import render
+from shiksha_vedanga.order import order, show
+from shiksha_vedanga.recite import recite
+from shiksha_vedanga.sandhi import samhita
+from shiksha_vedanga.text import pada_words
+
+print(show(order("jata", [4])))  # word order of jaṭā for four words
+
+words = pada_words("अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥")[0]
+print(render(samhita(words).tokens))
+print(recite([words], "jata")[0][0].text)
+```
+
+```
+{{example}}
+```
+
+`4=4` is the last word repeated with इति. The joined text has no spaces between words.
+
+### Say or check a pāṭha
+
+From the project folder:
+
+```
+python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga check jata my_text.txt --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga rule RV-SK-REV-04
+python -m shiksha_vedanga page
+python -m shiksha_vedanga mcp
+```
+
+- `check` names the step, the word, what was expected and the rule at that place. The text may be the whole pāṭha or some units in a row, with । or ॥ or a new line between steps. It does not check spaces, commas and ऽ, and the rules named are those of the nearest join, so read them as a pointer.
+- `page` starts a small page for the browser with the same two things. It answers only this computer.
+- `mcp` is for AI tools and needs `pip install -e ".[mcp]"`. Its tools are `recite`, `check`, `rule` and `list_pathas`.
+- `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text. This is the better way: rules for particular mantras apply, and a saṃhitā is checked against the source itself.
+- Every generated text says that no reciter has checked it, and lists the open questions we know of for it.
+
+To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository. The automatic tests on GitHub cannot run them either, and say which ones they left out. This README is written by `tools/readme.py`; the automatic tests fail if it is out of date.
+
+## Where the rules come from
+
+- The Ṛgveda-Prātiśākhya of Śaunaka comes first, then other works of the Ṛgveda tradition and printed recitation texts. Rules of other Vedas are not used.
+- Every rule is listed with its source and how sure we are of it in [docs/rules.md](docs/rules.md). That file also says what is not settled.
+- Output is "generated by the cited rules". It has not been certified by a reciter, and it does not replace learning from a teacher.
+
+## Can AI models do this?
+
+**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, and for Gemini Helium at high effort once it is finished. They are not about AI models in general. The models had no tools or web access.
+
+{{ai.table}}
+
+{{ai.gemini}}
+
+- Sonnet's {{ai.plain}} right answers without the rules are all krama, jaṭā, śikhā or ghana. It got none of the mālā, rekhā, daṇḍa, dhvaja and ratha items completely right.
+- **Two points of dispute, found after scoring; the score is unchanged.** {{ai.nt}} of Sonnet's {{ai.plain_wrong}} failures without the rules differ from the page only in राजंस्तम्, which this project itself rests on one printed pair of words. {{ai.iti}} of its {{ai.rules_wrong}} failures with the rules differ only in writing इति॑ where the page has इति, and the rules we gave would support इति॑.
+- The set is small: {{ai.one_mantra}} of the {{ai.items}} items are one mantra. The printed answers are online and may be in the training data.
+
+The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/README.md).
+
+## Credits
+
+- The saṃhitā and padapāṭha text comes from [वेद.com](https://www.xn--j2b3a4c.com). Suspected typing errors are kept in a separate list, `shiksha_vedanga/corrections.tsv`, and only after the project owner approves each one. The source text itself is never changed.
+- Questions of tradition are decided by Abhinav Gahlaut, who owns the project.
+- AI assistance: much of the code, the rule lists and the documentation was written with AI models (mainly Claude, with some use of Gemini), under Abhinav's direction.
+
+## Later
+
+The long-term aim is one engine for the Śikṣā and Prātiśākhya rules of all four Vedas. Today it covers only what is listed above.
+
+## Licences
+
+- **Code and documentation:** MIT, see [LICENSE](LICENSE).
+- **Corpus:** CC BY 4.0, see [LICENSE-CORPUS.md](LICENSE-CORPUS.md). Credit वेद.com for the source text and this project for the pāṭhas made from it. The corpus is not published yet.

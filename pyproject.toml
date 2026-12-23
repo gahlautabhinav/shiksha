@@ -7,6 +7,7 @@ name = "shiksha-vedanga"
 version = "0.1.0.dev0"
 description = "The Vedanga of Vedic sound and recitation: the 11 pathas of the Rgveda (Sakala) by cited rules"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 authors = [{ name = "Abhinav Gahlaut" }]
 
 [project.optional-dependencies]

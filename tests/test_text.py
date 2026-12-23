@@ -166,7 +166,7 @@ ISSUES = {
 }
 
 
-@pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
+@pytest.mark.skipif(not SOURCE, reason="needs the source text")
 def test_development_part():
     """Pins what the loader makes of the source, so that a change in the rules shows itself."""
     mantras = list(load(SOURCE, DEVELOPMENT))

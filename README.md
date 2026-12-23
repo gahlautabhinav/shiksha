@@ -2,7 +2,43 @@
 
 Śikṣā is the Vedāṅga of Vedic sound and recitation. This project is an engine for its rules: how Vedic words join, how their svara changes, and in what order they are recited. (In Hindi, *shiksha* also means education; this is not an education app.)
 
-**Status: in development.** Version 1 covers one Veda and one śākhā: the Ṛgveda, Śākala śākhā.
+**Status: in development.** Version 1 covers one Veda and one śākhā: the Ṛgveda, Śākala śākhā. **No reciter has checked its text yet.**
+
+## Main result
+
+The engine joins the separate words of the padapāṭha and is compared with the saṃhitā, letter by letter and svara by svara. The rules were written on eight maṇḍalas. The other two (4 and 8) were the hold-out, opened once. The targets were fixed before the engine was written.
+
+| Hold-out score | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
+|---|---|---|---|---|
+| **Engine** | **98.64%** | **97.62%** | **92.93%** | **87.97%** |
+| Target | 99% | 98% | 95% | 90% |
+| Result | missed | missed | missed | missed |
+
+**All four targets were missed.** For comparison, writing the words side by side with no change gets 48.20% of the joins right in letters. On the joins that need a change, the engine gets 97.58% right in letters and 95.66% with svara. Without the exceptions (rules and lists for particular words, mostly from the Prātiśākhya), the four scores are 95.51%, 94.50%, 78.33% and 74.40%.
+
+This says nothing about reversed joins, which the saṃhitā does not contain.
+
+**Other figures. None of them is the result:**
+
+| Figure | What it is | Joins: letters | Joins: with svara | Half-verses: letters | Half-verses: with svara |
+|---|---|---|---|---|---|
+| Development, text as typed | Optimistic: the rules were improved on this part. Measured with the present rules, so later changes are included | 99.38% | 98.58% | 94.67% | 89.94% |
+| Development, with approved corrections | More optimistic: the corrections were found through the exam's own mismatches | 99.71% | 99.22% | 97.68% | 94.62% |
+| Post-hold-out | Not a test on unseen text: rules were changed after reading the hold-out's mismatches | 98.93% | 97.91% | 93.67% | 88.58% |
+| Estimate without typing slips | An estimate, not a score, from 100 sorted hold-out mismatches, 63 of them suspected slips in the source text. An AI model did the sorting, and the project owner has not ruled on most of them | 99.3% | 99.3% | 96.3% | 95.4% |
+
+Everything that was fixed in advance, and every later change, is in [docs/preregistration.md](docs/preregistration.md).
+
+## Known gaps
+
+- **No reciter has checked the text.** A [sheet for a reciter](docs/reciter_sheet.html) is ready, but nobody has marked it yet.
+- **Reversed joins rest on few printed pages.** 437 of 445 steps match the pages. The project counts the other 8 as slips of the print: 6 are shown by another page, and 2 were ruled on by the project owner. These pages were read before the rules were written, so this is a consistency check, not an independent test.
+- **Ratha is missing for 8,767 of 10,552 mantras,** because we found no Ṛgveda source for halves of unequal length.
+- **Repeated passages (samaya) are only flagged,** not handled in their special way: 4,052 half-verses.
+- **Units of three or more words** are made only in krama and jaṭā. In the other vikṛtis this is not settled (3,001 half-verses in ghana).
+- **A word split by another word** (RPr 2.78) is not handled, so RV 5.2.7, 9.86.42 and 10.64.3 come out wrong.
+- **In 1,408 of 21,035 half-verses** the engine's saṃhitā is not exactly that of the source, so a join there may be wrong in every pāṭha.
+- Some rules are a choice between sources, or rest on a single example. The places we know of are marked in the output, and the open questions are listed in [docs/rules.md](docs/rules.md).
 
 ## What it is for
 
@@ -18,13 +54,11 @@ The number pattern of each is simple. The hard part is that a new word order nee
 | Part | State |
 |---|---|
 | Word orders of all 11 pāṭhas, with the named kinds of mālā, ratha and ghana | Working; tested against printed examples |
-| Joining words in their natural order, with sandhi and svara | Working; still being checked against the saṃhitā |
-| Joining words in reversed order, and इति repetitions | Working. On the few printed pages we have, 437 of 445 steps match; the other 8 are slips of the print, 6 shown by another page and 2 ruled by the project owner. Not yet checked by a reciter |
-| Full text of the 11 pāṭhas | Working, with open questions marked. Repeated passages (samaya) are not yet handled in their special way. Ratha is made only where the parts have equal length |
-| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. The pada rows are copied from the source. Nearly every other row outside saṃhitā is `generated`: made by rules only, checked by nobody |
+| Joining words in their natural order, with sandhi and svara | Working; see the main result |
+| Joining words in reversed order, and इति repetitions | Working; checked only against a few printed pages |
+| Full text of the 11 pāṭhas | Working, with the gaps above; open questions are marked |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. Of 21,035 krama rows, 21,033 are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where 19,627 of 21,035 rows match the source |
 | A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
-
-Results will be added here when the check against the saṃhitā is finished. Its targets were fixed before the engine was written: see [docs/preregistration.md](docs/preregistration.md).
 
 ## Try it
 
@@ -73,7 +107,7 @@ python -m shiksha_vedanga mcp
 - `--mantra 1.1.1` can stand in place of `--pada` if `SHIKSHA_RV_CSV` points to the text. This is the better way: rules for particular mantras apply, and a saṃhitā is checked against the source itself.
 - Every generated text says that no reciter has checked it, and lists the open questions we know of for it.
 
-To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository.
+To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the full text are skipped unless `SHIKSHA_RV_CSV` points to it; the text is not in this repository. The automatic tests on GitHub cannot run them either, and say which ones they left out. This README is written by `tools/readme.py`; the automatic tests fail if it is out of date.
 
 ## Where the rules come from
 
@@ -83,17 +117,20 @@ To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the
 
 ## Can AI models do this?
 
-**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, without tools or web access, not for AI models in general. A second model, Gemini Helium, is still being run and is reported only when it is finished.
+**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, and for Gemini Helium at high effort once it is finished. They are not about AI models in general. The models had no tools or web access.
 
-| Claude Sonnet 5.6, medium effort | Question alone | With the word order and joining rules given |
-|---|---|---|
-| Write the pāṭha: completely right, letters and svara (of 25) | **7** | 22 |
-| Find and correct one planted mistake (of 12) | 12 | 12 |
-| Clear a text that has no mistake (of 4) | 4 | 4 |
+| Model | Task | Question alone | With the word order and joining rules given |
+|---|---|---|---|
+| Claude Sonnet 5.6, medium | Write the pāṭha, all letters and svara right | 7 of 25 | 22 of 25 |
+| Claude Sonnet 5.6, medium | Find and correct one planted mistake | 12 of 12 | 12 of 12 |
+| Claude Sonnet 5.6, medium | Clear a text that has no mistake | 4 of 4 | 4 of 4 |
+| Gemini Helium, high | all | *not finished* | *not finished* |
 
-- All 7 are krama, jaṭā, śikhā and ghana. Without the rules it got none of the mālā, rekhā, daṇḍa, dhvaja and ratha items completely right.
-- **Two points of dispute, found after scoring; the score is unchanged.** Three of the 18 failures without the rules differ from the page only in राजंस्तम्, which this project itself rests on one printed pair of words. Two of the 3 failures with the rules differ only in writing इति॑ where the page has इति, and the rules we gave would support इति॑.
-- The set is small, 21 of the 25 items are one mantra, and the printed answers are online and may be in the training data.
+**Place kept for Gemini Helium.** Its runs are not finished. It is not scored or reported before every question is answered.
+
+- Sonnet's 7 right answers without the rules are all krama, jaṭā, śikhā or ghana. It got none of the mālā, rekhā, daṇḍa, dhvaja and ratha items completely right.
+- **Two points of dispute, found after scoring; the score is unchanged.** 3 of Sonnet's 18 failures without the rules differ from the page only in राजंस्तम्, which this project itself rests on one printed pair of words. 2 of its 3 failures with the rules differ only in writing इति॑ where the page has इति, and the rules we gave would support इति॑.
+- The set is small: 21 of the 25 items are one mantra. The printed answers are online and may be in the training data.
 
 The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/README.md).
 
@@ -107,4 +144,7 @@ The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/READM
 
 The long-term aim is one engine for the Śikṣā and Prātiśākhya rules of all four Vedas. Today it covers only what is listed above.
 
-No licence has been chosen yet.
+## Licences
+
+- **Code and documentation:** MIT, see [LICENSE](LICENSE).
+- **Corpus:** CC BY 4.0, see [LICENSE-CORPUS.md](LICENSE-CORPUS.md). Credit वेद.com for the source text and this project for the pāṭhas made from it. The corpus is not published yet.

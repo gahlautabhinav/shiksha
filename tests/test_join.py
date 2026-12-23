@@ -82,7 +82,7 @@ def test_decode_and_render_basic_tokens():
     assert render(decode("पुरःऽहितम्")) == "पुरःहितम्"
 
 
-@pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
+@pytest.mark.skipif(not SOURCE, reason="needs the source text")
 def test_step1_development_round_trip_counts():
     checked, issues = _development_roundtrip()
     assert checked == 148472

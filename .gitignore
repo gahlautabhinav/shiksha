@@ -14,6 +14,7 @@ data/raw/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+junit.xml
 .hypothesis/
 
 # prompt files for other AI tools: local only

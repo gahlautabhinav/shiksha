@@ -244,7 +244,7 @@ def test_exam_ignores_the_nasal_sign_only_for_final_m():
     assert not exam.compare(m, "तंदे॒वम्\uf131")[0]
 
 
-@pytest.mark.skipif(not SOURCE, reason="set SHIKSHA_RV_CSV to the source file")
+@pytest.mark.skipif(not SOURCE, reason="needs the source text")
 @pytest.mark.parametrize("svara_fixes", [True, False])
 def test_development_scores(svara_fixes):
     n, _ = exam.run(SOURCE, exam.DEVELOPMENT, svara_fixes)
