@@ -19,8 +19,9 @@ The number pattern of each is simple. The hard part is that a new word order nee
 |---|---|
 | Word orders of all 11 pāṭhas, with the named kinds of mālā, ratha and ghana | Working; tested against printed examples |
 | Joining words in their natural order, with sandhi and svara | Working; still being checked against the saṃhitā |
-| Joining words in reversed order | Not built yet |
-| Full text of the 11 pāṭhas | Not built yet |
+| Joining words in reversed order, and इति repetitions | Working; agrees with the few printed pages we have, apart from slips of the print. Not yet checked by a reciter |
+| Full text of the 11 pāṭhas | Working, with open questions marked. Ratha is made only where the parts have equal length |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. Nearly every row outside saṃhitā and pada is `generated`: made by rules only, checked by nobody |
 | A checker that finds the wrong word in a pasted pāṭha | Not built yet |
 
 Results will be added here when the check against the saṃhitā is finished. Its targets were fixed before the engine was written: see [docs/preregistration.md](docs/preregistration.md).
@@ -32,6 +33,7 @@ Python 3.10 or newer, nothing else to install. From the project folder:
 ```python
 from shiksha_vedanga.join import render
 from shiksha_vedanga.order import order, show
+from shiksha_vedanga.recite import recite
 from shiksha_vedanga.sandhi import samhita
 from shiksha_vedanga.text import pada_words
 
@@ -39,6 +41,7 @@ print(show(order("jata", [4])))  # word order of jaṭā for four words
 
 words = pada_words("अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥")[0]
 print(render(samhita(words).tokens))
+print(recite([words], "jata")[0][0].text)
 ```
 
 ```
@@ -47,6 +50,7 @@ print(render(samhita(words).tokens))
 3-4-4-3-3-4
 4=4
 अ॒ग्निमी॑ळेपु॒रोहि॑तम्
+अ॒ग्निमी॑ळ ईळे॒ऽग्निम॒ग्निमी॑ळे
 ```
 
 `4=4` is the last word repeated with इति. The joined text has no spaces between words.
