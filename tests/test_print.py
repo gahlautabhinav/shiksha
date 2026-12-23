@@ -107,6 +107,25 @@ def said_iti(word):
     return recite([pada_words(word + " ॥")[0]], "krama")[0][-1].text
 
 
+@pytest.mark.parametrize(
+    "pada, mantra, patha, there, absent",
+    [  # RPr 10.5: a change that a neighbour causes is made only beside it
+        ("अ॒सु॒र॒ । प्र॒चे॒तः॒ । राज॑न्", "1.24.14", "krama", ["असुर प्रचेतः", "प्रचेता राजन्"], ["असुर प्रचेता"]),
+        ("अधि॑ । सानौ॑ । अव्ये॑", "9.86.3", "krama", ["अधि सानौ", "सानो अव्ये"], ["अधि सानो"]),
+        ("परि॑ । कृ॒ण्व॒न्ति॒ । वे॒धसः॑", "9.64.23", "krama", ["परि ष्कृण्वन्ति", "कृण्वन्ति वेधसः"], ["। ष्कृ"]),
+        ("योनि॑म् । अ॒रै॒क् । पन्था॑म्", "1.113.16", "krama", ["योनिमारै"], ["योनिमरै"]),
+        # no र् from a rule that needs the pāda (1.99-100), in a join the text does not have
+        ("वि । वः॒ । मदे॑", "10.21.1", "jata", ["मदे मदे वो वो मदे"], ["वर्व"]),
+        # RPr 10.20: before इति a final न् keeps its form
+        ("वन॒स्पती॑न्", "", "krama", ["वनस्पतीनिति"], ["ँ"]),
+    ],
+)
+def test_a_change_goes_with_its_cause(pada, mantra, patha, there, absent):
+    units = recite([pada_words(pada + " ॥")[0]], patha, mantra)
+    text = re.sub("[॒॑]", "", " । ".join(p.text for unit in units for p in unit))
+    assert all(t in text for t in there) and not any(t in text for t in absent), text
+
+
 def test_a_repetition_already_in_the_padapatha_is_kept():
     assert said("दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव । क्र॒तु॒ऽविदा॑", "jata")[1] == "दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव"
 

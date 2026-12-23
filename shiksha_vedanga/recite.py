@@ -28,6 +28,20 @@ class _Half:
         self.forward, self.starts, self.names, self.longer = samhita_forms(words, mantra, stanza, eights)
         self.alone = [word_forms(w) for w in words]
 
+    def shown(self, i, before, after):
+        """The Forms of word i, where before and after say whether its own neighbours stand beside it.
+
+        A change that a neighbour causes is made only beside that neighbour (RPr 10.5): a changed end
+        needs the next word, a changed beginning the word before. A lengthened first vowel and द for ध
+        (4.98) belong to the word itself."""
+        if not before and not after:
+            return self.alone[i]
+        new, old = _sounds(self.forward[i]), _sounds(self.alone[i])
+        rhyme = lambda s: s[max((k for k, x in enumerate(s) if x in VOWELS), default=0) :]
+        end = rhyme(new) != rhyme(old)
+        start = new[0] != old[0] and new[0] != LONG.get(old[0]) and (new[0], old[0]) != ("d", "D")
+        return self.alone[i] if end and not after or start and not before else self.forward[i]
+
     def passed(self):
         """RV-SK-KRM-01, 02: (words a krama unit does not stop on, those that start the next unit).
 
@@ -57,16 +71,23 @@ class _Half:
         """RV-SK-ITI-01: with ऽ or इति in the padapāṭha, or changed inside. उ is repeated only as a
         word passed over."""
         word = self.words[i]
-        inside = lambda forms: [t[0] for f in forms for t in f.tokens if t[0] not in "+3"]
         return self.names[i] != "u" and (
-            "ऽ" in word.raw or word.iti or inside(self.forward[i]) != inside(self.alone[i])
+            "ऽ" in word.raw or word.iti or _sounds(self.shown(i, True, False)) != _sounds(self.alone[i])
+            or _sounds(self.shown(i, False, True)) != _sounds(self.alone[i])
         )
+
+
+def _sounds(forms):
+    return [t[0] for f in forms for t in f.tokens if t[0] not in "+3"]
 
 
 class _Voice(Joined):
     """A Joined that can also make the joins the saṃhitā does not have."""
 
     natural = True
+    # Readings that no source settles (REV-10, REV-05). The reciter's sheet shows both.
+    n_before_t = True
+    keep_pragrhya = True
 
     def __init__(self):
         super().__init__()
@@ -79,8 +100,19 @@ class _Voice(Joined):
         out = self.tokens
         if not self.natural and not compound:
             vowels = [t for t in out if t[0] in VOWELS][-1:] + [t for t in new if t[0] in VOWELS][:1]
+            if not self.keep_pragrhya:
+                self.last = self.last._replace(pragrhya=False)
             own = any(t[1] == "S" and not any(t is x for x in self.level) for t in vowels)
+            freed = self.freed
             merged = self._sandhi(new, right, compound, rules)
+            if freed:
+                rules.append("RV-SK-REV-05")
+            if "RV-SK-VOW-06" in rules:
+                rules.append("RV-SK-REV-04")
+            elif "RV-SK-VOW-04" in rules and self.last.whole[-1:] == "o":
+                rules.append("RV-SK-REV-09")
+            elif {"RV-SK-VOW-01", "RV-SK-VOW-02"} & set(rules):
+                rules.append("RV-SK-REV-03")
             made = out[-1] if merged else next((t for t in new if t[0] in VOWELS), None)
             if not own and made and made[1] == "S":
                 self.level.append(made)
@@ -90,18 +122,23 @@ class _Voice(Joined):
     def _sandhi(self, new, right, compound, rules):
         out = self.tokens
         # REV-10: print has राजंस्तम् for राजन् + तम्; the RPr has स् here only for listed words
-        if not self.natural and not compound and out and new and out[-1][0] == "n" and new[0][0] == "t":
+        if self.n_before_t and not self.natural and not compound and out and new and out[-1][0] == "n" and new[0][0] == "t":
             out[-1:] = [["M", None], ["s", None]]
             rules.append("RV-SK-REV-10")
             return 0
         return super()._join(new, right, compound, rules)
 
 
-def _add(out, forms, half=None, i=0):
-    """Add one word. half and i: its place in the text, if it follows the word before it there."""
+def _add(out, forms, half=None, i=0, keep_n=False):
+    """Add one word. half and i: its place in the text, if it follows the word before it there.
+
+    keep_n: before इति a final न् keeps its own form (RPr 10.20): वनस्पतीनिति."""
     out.natural = half is not None
-    if half is None and out.last is not None and out.last.whole == "u":  # REV-05: त्यद्विदम्
+    out.freed = half is None and out.last is not None and out.last.whole == "u"  # REV-05: त्यद्विदम्
+    if out.freed:
         out.last = out.last._replace(pragrhya=False)
+    if half is None:
+        out.pada = []  # no neighbour in the text, so no rule that looks at the pāda
     for k, form in enumerate(forms):
         first = half is not None and k == 0
         out.pada_end = out.absorb = first and i in half.starts if first else not k
@@ -112,10 +149,11 @@ def _add(out, forms, half=None, i=0):
             out.left_start = i - 1 in half.starts or i == 1
             out.right_end = i + 1 in half.starts or i + 1 == len(half.words)
         if half is None and k == 0:  # not the end of a pāda: only the general rules
-            out.pada_end = False
+            out.pada_end = keep_n
         out.add(form)
         if k:
             out.joins.pop()
+        out.freed = False
 
 
 def _with_iti(half, i):
@@ -127,7 +165,7 @@ def _with_iti(half, i):
     _add(out, forms)
     if word.iti and forms[-1].whole not in PARTICLE_U and forms[-1].whole != "u":  # so also शतक्रतो इति
         out.last = out.last._replace(pragrhya=out.last.pragrhya or out.last.whole[-1:] == "o")
-    _add(out, [SAID_ITI])
+    _add(out, [SAID_ITI], keep_n=True)
     if "ऽ" not in word.raw:
         _add(out, forms)
         return out, {}
@@ -218,17 +256,15 @@ def _part(numbers, where):
     out = _Voice()
     for k, n in enumerate(numbers):
         half, i = where[n - 1]
-        after = numbers[k + 1] == n + 1 if k + 1 < len(numbers) else False
-        before = k > 0 and numbers[k - 1] == n - 1
-        same = lambda m: where[m - 1][0] is half
-        # KRM-04, REV-02: a change that a neighbour causes is made only beside that neighbour
-        forms = half.forward[i] if before or after else half.alone[i]
-        if after and same(n + 1) and i in half.longer:
+        after = numbers[k + 1 : k + 2] == (n + 1,) and i + 1 < len(half.words)
+        before = k > 0 and numbers[k - 1] == n - 1 and i > 0
+        forms = half.shown(i, before, after)
+        if after and i in half.longer:
             forms = lengthened(forms)
-        if before and same(n - 1):
+        if before:
             _add(out, forms, half, i)
         else:
             _add(out, forms)
-        if before and same(n - 1) and i - 1 in half.longer:
+        if before and i - 1 in half.longer:
             out.joins[-1][2].append("RV-SK-LEN-01")
     return _made(numbers, out, {})

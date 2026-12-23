@@ -141,7 +141,7 @@ All of these are **extensions**.
 | `RV-SK-KRM-01` | These are passed over, so the unit runs on to the next word: a one-letter word except ओ; सु and स्म when cerebralized and followed by नः; a word split by another word, and the word that splits it; ईम् when its म् is lost; a word with a lengthened first vowel; स्कम्भनेन without its स्; the first words of इतो षिञ्चत and आवर्तमः; स्वसारम् and अस्कृत; एतन in वीरास एतन | RPr 10.3 | T | High for the list; the Sanskrit words need the page image |
 | `RV-SK-KRM-02` | A word that follows a word with a lengthened first vowel is also passed over | RPr 10.4 | T | Medium |
 | `RV-SK-KRM-03` | When three such causes meet, the Śākalas make a unit of four words. For two causes in a row the source gives only Gārgya's way: three words and again three. स्वसारम् अस्कृत with the words around it makes a unit of five | RPr 11.17-19 with Uvaṭa on 11.19; RPr 11.9 | T | High for three causes and for the five-word case. **Open:** two causes |
-| `RV-SK-KRM-04` | When a word is repeated, drop the change that its earlier neighbour caused. When a unit ends, drop the change that the word after the pause would cause | RPr 10.5, 11.44 | T | High |
+| `RV-SK-KRM-04` | When a word is repeated, drop the change that its earlier neighbour caused. When a unit ends, drop the change that the word after the pause would cause: असुर प्रचेतः, but प्रचेता राजन् | RPr 10.5, 11.44 | T | High |
 | `RV-SK-KRM-05` | Everything else inside a unit is as in the saṃhitā | RPr 10.6 | T | High |
 | `RV-SK-KRM-06` | Repeated passages (samaya) are joined as a whole. Stop on the first word of the samaya, then pass over it and stop on the two words after it | RPr 10.19, 11.24 | T | High for the rule. **Open:** which passages are samayas |
 | `RV-SK-ITI-01` | After its unit, a word is repeated with इति if it: has ऽ in the padapāṭha; has इति in the padapāṭha; is a form of the roots दह् or दुह् with a changed first sound; has a lengthened first vowel; or has an internal change not caused by another word | RPr 10.7, 11.25 | T | High |
@@ -264,10 +264,11 @@ None of these blocks P1. All that touch joining must be settled or marked in P2.
 2. Samaya: a list of the repeated passages, and whether the project's padapāṭha gives them in full.
 3. JPK 7, 8, 9 and 16: exact readings, from a printed edition.
 4. JPK says पदवत् for the reversed join in verses 4 and 6 but क्रमवत् in verse 10. Our working reading: क्रमवत् covers vowel sandhi (`RV-SK-REV-03`), and पदवत् covers the rest.
-5. Which pragṛhya words, besides उ and vocatives, lose their status in reversed joins.
+5. Which pragṛhya words, besides उ and vocatives, lose their status in reversed joins. Also: after a vowel, उ keeps its hiatus by RPr 2.56 (स्तोमास उ उदु), and the code follows that in reversed joins too; `RV-SK-REV-05` could be read against it.
    Units of three or more words are coded for krama and jaṭā. No Ṛgveda source read so far gives them for the other vikṛtis, which use two-word steps. The words split by another word (RPr 2.78: 5.2.7, 10.64.3, 9.86.42) are not coded.
 6. How इति repetitions are placed in mālā, rekhā, dhvaja, daṇḍa and ratha when a compound falls inside a half-verse. SAT 802-803 shows it for ratha only.
 7. Pāda boundaries. Absorption of अ, loss of न्, ṣatva and several hiatus rules depend on them, and the project's text does not mark them. They must be worked out from metre and syllable counts in the padapāṭha, never by looking at the saṃhitā that the exam compares with.
 8. Two causes in a row in krama (`RV-SK-KRM-03`). Kampa in reversed joins is decided (`RV-SK-REV-06`), but a reciter should confirm it.
 9. JPK 14-15, on svara in इति repetitions and in words with two udāttas, is not yet used.
 10. Most rules in part 2 still need an example with its place in the Ṛgveda. Each gets one before its code is written.
+11. VV 14 also speaks of kampa being dropped in nine places in forward order (नवधा कम्पलोपनम्), and its commentary seems to exempt words such as ते अग्रेपाः from the absorption of अ in reversed joins. The scan is too poor to read the list, so neither is coded.

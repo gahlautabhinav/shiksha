@@ -16,10 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from shiksha_vedanga.recite import Reciter
+from shiksha_vedanga.recite import Reciter, _Voice
 from shiksha_vedanga.text import load
 
 SEED = 1108
+OTHER = {"open:RV-SK-REV-10": "n_before_t", "open:RV-SK-REV-05": "keep_pragrhya"}  # questions with two readings
 AVOID = {"samhita-differs", "source-corrected", "open:RPr-2.78"}
 SEEN = {"10.97.22", "1.1.1", "1.20.1", "1.22.19", "1.10.1", "3.62.10"}  # printed examples we have read
 KAMPA = re.compile("॒?[१३][॒॑]+")
@@ -63,7 +64,8 @@ def reversed_with(test):
     def find(r):
         for a, b in pairs(r):
             if two_word(r, a) and test(r, a, b):
-                return (r._part((a, b, b, a, a, b)).text,)
+                find.unit = lambda r: (r._part((a, b, b, a, a, b)).text,)
+                return find.unit(r)
     return find
 
 
@@ -98,7 +100,7 @@ CASES = [  # (heading, what is asked, note the mantra's jaṭā row must have, f
     ("क. कम्प / Kampa", "a word meeting itself", "rule-choice", kampa("RV-SK-VOW-02", True), 1),
     ("क. कम्प / Kampa", "जात्य, a word's own svarita", "", own_svarita, 1),
     ("ख. उलटी सन्धि / Reversed joins", "न् + त्", "open:RV-SK-REV-10", reversed_with(lambda r, a, b: "RV-SK-REV-10" in r._part((b, a)).rules[0]), 2),
-    ("ख. उलटी सन्धि / Reversed joins", "प्रगृह्य + स्वर", "open:RV-SK-REV-05", reversed_with(lambda r, a, b: "RV-SK-VOW-07" in r._part((b, a)).rules[0]), 2),
+    ("ख. उलटी सन्धि / Reversed joins", "प्रगृह्य + स्वर", "open:RV-SK-REV-05", reversed_with(lambda r, a, b: "RV-SK-VOW-07" in r._part((b, a)).rules[0] and "RV-SK-REV-05" not in r._part((b, a)).rules[0]), 2),
     ("ख. उलटी सन्धि / Reversed joins", "सम्बोधन ओ + स्वर", "", reversed_with(VOCATIVE), 2),
     ("ग. लम्बे क्रम-पद / Units of three or more words", "three words", "", long_unit(3), 3),
     ("ग. लम्बे क्रम-पद / Units of three or more words", "four words", "open:RV-SK-KRM-03", long_unit(4), 1),
@@ -122,6 +124,10 @@ def draw(csv_path, folder):
         found = 0
         for i in take(note):
             texts = i not in used and find(reciter(i))
+            if texts and note in OTHER:  # the same unit by the other reading
+                setattr(_Voice, OTHER[note], False)
+                texts += find.unit(reciter(i))
+                setattr(_Voice, OTHER[note], True)
             if texts:
                 used.add(i)
                 out.append((heading, kind, i, padas(i), texts))
@@ -175,7 +181,7 @@ def main():
         if heading != last:
             body.append(f"<h2>{e(heading)}</h2>")
             if len(texts) == 2:
-                body.append("<p>दो रूप दिए हैं। कौन-सा ठीक है? / Two forms are given. Which one is right?</p>")
+                body.append("<p>जहाँ (अ) और (आ) हों, वहाँ दो रूप दिए हैं। कौन-सा ठीक है? / Where (अ) and (आ) are given, which one is right?</p>")
             last = heading
         order = list(texts)
         rng.shuffle(order)

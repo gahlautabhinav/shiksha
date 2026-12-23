@@ -28,7 +28,7 @@ def test_a_row_is_printed_only_if_every_step_matches_the_page():
 
 def test_without_a_page_only_natural_joins_that_match_are_rebuild_pass():
     got = made(OSHADHI, {})
-    assert got["samhita", 1]["trust"] == got["pada", 2]["trust"] == "rebuild-pass"
+    assert got["samhita", 1]["trust"] == "rebuild-pass" and got["pada", 2]["trust"] == "source"
     assert {r["trust"] for (p, _), r in got.items() if p not in ("samhita", "pada")} == {"generated"}
     wrong = made(OSHADHI._replace(samhita=["ओष॑धयः॒ सं व॑दन्ति॒ सोमे॑न स॒ह राज्ञा॑", OSHADHI.samhita[1]]), {})
     assert wrong["samhita", 1]["trust"] == "generated" and "samhita-differs" in wrong["jata", 1]["notes"]
