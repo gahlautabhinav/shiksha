@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS, SEED, TIMEOUT, TRIES = 3, 108, 1200, 3
-MODELS = {"claude": "claude-fable-5-2", "codex": "gpt-6-luna", "agy": "gemini-helium-high"}
+MODELS = {"claude": "claude-opus-5-6", "codex": "gpt-6-luna", "agy": "gemini-helium-high"}
 VERSIONS = {"claude": "2.1.357", "codex": "0.180.0", "agy": "1.6.2"}
 SYSTEM = "You are answering a question from your own knowledge. You have no tools."
 FROZEN = ["questions.jsonl", "rules.txt", "build.py", "score.py", "run.py", "README.md", "codex_off.txt"]

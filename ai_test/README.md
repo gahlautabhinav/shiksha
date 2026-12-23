@@ -13,11 +13,11 @@ This is the protocol. It was written before any model was called. The design com
 
 | Tool | Version | Model | Effort |
 |---|---|---|---|
-| `claude` | 2.1.357 | `claude-fable-5-2` | high |
+| `claude` | 2.1.357 | `claude-opus-5-6` | high |
 | `codex` | 0.180.0 | `gpt-6-luna` | high |
 | `agy` | 1.6.2 | `gemini-helium-high` | high |
 
-Each is meant to be the strongest model that the tool offers to the owner's account on 2026-12-23. For codex that is **not** OpenAI's strongest model: the account is offered only `gpt-6-luna` and an older one, so its result says nothing about the larger models. If a model or version has to change, the change is written here, with its date, before the next call.
+These are **not** all the strongest models. For `claude`, the owner chose Claude Opus 5.6 over the stronger and dearer Claude Fable 5.2, to spare the limits of the plan (2026-12-23, before any call). For `codex`, the owner's account is offered only `gpt-6-luna` and an older model, not OpenAI's strongest. For `agy`, Gemini Helium was taken as the stronger of the two families offered, from published comparisons, and at high effort, though xhigh is offered. So the results are about these models and settings, not about the best that each company has. If a model or version has to change, the change is written here, with its date, before the next call.
 
 ## How the runs are made
 
@@ -43,8 +43,8 @@ By `score.py`, never by hand. The answer is what stands between `<answer>` and `
 
 - **The printed answers are online** and may be in the models' training data. A high score would not prove that a model knows the rules.
 - **The set is small,** and narrow: 21 of the 25 items are one mantra, RV 10.97.22. The results say nothing about the Ṛgveda as a whole.
-- The project that built the engine also made the test, and the engine was itself written with Claude, one of the models tested.
+- The project that built the engine also made the test, and the engine was itself written with Claude Opus 5.6, one of the models tested.
 - The typed pages were checked by AI proofreaders. The owner has not read them all.
-- The rules given are this project's reading of its sources. Rule 7 (न् before त् in a reversed join) rests on one pair of words, which is in the test itself.
+- The rules given are this project's reading of its sources, approved as such by the owner (2026-12-23). Rule 7 (न् before त् in a reversed join) rests on one pair of words, which is in the test itself.
 - In the plain condition a name such as "the first of its two kinds" may not tell a model which pattern is meant.
 - The tools add their own hidden instructions, and "high" effort does not mean the same in each. This compares tools as they are, not bare models.
