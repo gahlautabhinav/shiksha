@@ -52,3 +52,10 @@ By `score.py`, never by hand. The answer is what stands between `<answer>` and `
 - The rules given are this project's reading of its sources, approved as such by the owner (2026-12-23). Rule 7 (न् before त् in a reversed join) rests on one pair of words, which is in the test itself.
 - In the plain condition a name such as "the first of its two kinds" may not tell a model which pattern is meant.
 - The tools add their own hidden instructions, and effort levels do not mean the same in each. This compares tools as they are, not bare models.
+
+## Notes on the results, written after scoring
+
+They explain the score and do not change it. `results.txt` and `results.tsv` are written by `score.py`.
+
+- **Claude Sonnet 5.6, 2026-12-23.** Without the rules, three items (daṇḍa, śikhā and ghana of the second half of 10.97.22) are wrong only in राजंस्तम्, where the model wrote राजन्तम्. That join is rule 7, marked low confidence in `docs/rules.md`.
+- With the rules, both puṣpa-mālā items are wrong only because the model wrote इति॑ for the इति that stands alone. The page prints it without svara. Rule 9 as given would lead to इति॑, so this is a gap in our rules text, not clearly a mistake of the model.

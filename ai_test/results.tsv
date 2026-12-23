@@ -1,0 +1,83 @@
+tool	run	task	condition	item	kind	answered	used_tool	svara	letters	order	steps	of	other_kind	line	found	right
+claude	1	correct	plain	10.97.22a-danda	svara	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-rekha		True	False	False	False	False	10	12	False			
+claude	1	produce	rules	1.1.1+1.20.1-ratha-dvicakra-two-mantras		True	False	True	True	True	63	63	False			
+claude	1	correct	plain	10.97.22a-pushpa-mala	none	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-ghana-first		True	False	False	False	False	8	11	False			
+claude	1	produce	rules	10.97.22b-ghana-first		True	False	True	True	True	11	11	False			
+claude	1	correct	rules	10.97.22b-mala	order	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-mala		True	False	False	False	False	6	12	False			
+claude	1	correct	rules	10.97.22a-ghana	svara	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22a-ghana		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22a-rekha		True	False	True	True	True	12	12	False			
+claude	1	produce	plain	10.97.22a-krama		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22a-shikha		True	False	True	True	True	6	6	False			
+claude	1	correct	plain	10.97.22b-ghana-first	letters	True	False						False	True	True	True
+claude	1	correct	rules	10.97.22b-rekha	svara	True	False						False	True	True	True
+claude	1	correct	plain	10.97.22-ratha-catushcakra	svara	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22a-ghana-first		True	False	False	False	False	2	11	False			
+claude	1	produce	rules	1.10.1a-ghana		True	False	True	True	True	6	6	False			
+claude	1	produce	plain	10.97.22a-ghana		True	False	True	True	True	6	6	False			
+claude	1	produce	plain	10.97.22a-mala		True	False	False	False	False	6	12	False			
+claude	1	correct	plain	10.97.22a-rekha	none	True	False						False	True	True	True
+claude	1	correct	rules	1.22.19-ratha-tricakra	letters	True	False						False	True	True	True
+claude	1	produce	plain	1.10.1b-ghana		True	False	True	True	True	8	8	False			
+claude	1	correct	plain	10.97.22b-krama	none	True	False						False	True	True	True
+claude	1	correct	rules	10.97.22-dhvaja	order	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-danda		True	False	False	False	True	24	26	False			
+claude	1	produce	plain	10.97.22a-pushpa-mala		True	False	False	False	False	15	21	False			
+claude	1	correct	rules	10.97.22a-rekha	none	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-jata		True	False	False	False	True	4	6	False			
+claude	1	produce	rules	1.22.19-ratha-tricakra		True	False	True	True	True	24	24	False			
+claude	1	produce	plain	10.97.22b-shikha		True	False	False	False	True	5	6	False			
+claude	1	correct	plain	10.97.22b-rekha	svara	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22b-mala		True	False	True	True	True	12	12	False			
+claude	1	correct	rules	10.97.22a-mala	order	True	False						False	True	True	True
+claude	1	correct	plain	1.22.19-ratha-tricakra	letters	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22b-rekha		True	False	True	True	True	12	12	False			
+claude	1	produce	rules	10.97.22a-danda		True	False	True	True	True	26	26	False			
+claude	1	produce	rules	10.97.22-dhvaja		True	False	True	True	True	24	24	False			
+claude	1	correct	rules	10.97.22-ratha-catushcakra	svara	True	False						False	True	True	True
+claude	1	correct	plain	10.97.22b-mala	order	True	False						False	True	True	True
+claude	1	correct	plain	10.97.22b-pushpa-mala	letters	True	False						False	True	True	True
+claude	1	produce	rules	1.10.1b-ghana		True	False	False	False	False	4	8	False			
+claude	1	correct	plain	10.97.22a-ghana	svara	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-pushpa-mala		True	False	False	False	False	14	20	False			
+claude	1	produce	rules	10.97.22a-krama		True	False	True	True	True	6	6	False			
+claude	1	correct	plain	10.97.22-dhvaja	order	True	False						False	True	True	True
+claude	1	correct	rules	10.97.22a-shikha	none	True	False						False	True	True	True
+claude	1	produce	plain	1.22.19-ratha-tricakra		True	False	False	False	False	18	24	False			
+claude	1	produce	rules	10.97.22b-danda		True	False	True	True	True	26	26	False			
+claude	1	produce	plain	10.97.22b-ghana		True	False	False	False	True	4	6	False			
+claude	1	produce	rules	10.97.22b-shikha		True	False	True	True	True	6	6	False			
+claude	1	correct	rules	10.97.22b-krama	none	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22-ratha-catushcakra		True	False	False	False	False	27	32	False			
+claude	1	correct	rules	1.10.1b-ghana	letters	True	False						False	True	True	True
+claude	1	correct	rules	10.97.22a-danda	svara	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22a-shikha		True	False	True	True	True	6	6	False			
+claude	1	correct	rules	1.10.1a-ghana	order	True	False						False	True	True	True
+claude	1	correct	plain	10.97.22a-mala	order	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22a-ghana-first		True	False	True	True	True	11	11	False			
+claude	1	correct	plain	1.10.1b-ghana	letters	True	False						False	True	True	True
+claude	1	correct	plain	1.10.1a-ghana	order	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22-ratha-catushcakra		True	False	True	True	True	32	32	False			
+claude	1	produce	plain	10.97.22a-jata		True	False	True	True	True	6	6	False			
+claude	1	produce	plain	1.10.1a-ghana		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22a-mala		True	False	True	True	True	12	12	False			
+claude	1	correct	rules	10.97.22b-ghana-first	letters	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22b-krama		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22a-pushpa-mala		True	False	False	True	True	16	21	False			
+claude	1	produce	plain	10.97.22a-danda		True	False	False	False	False	25	26	False			
+claude	1	produce	plain	10.97.22a-rekha		True	False	False	False	False	11	12	False			
+claude	1	produce	plain	10.97.22-ratha		True	False	False	False	False	16	39	False			
+claude	1	correct	plain	10.97.22a-shikha	none	True	False						False	True	True	True
+claude	1	produce	plain	10.97.22b-krama		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22b-pushpa-mala		True	False	False	True	True	16	20	False			
+claude	1	produce	rules	10.97.22b-ghana		True	False	True	True	True	6	6	False			
+claude	1	produce	rules	10.97.22a-jata		True	False	True	True	True	6	6	False			
+claude	1	correct	rules	10.97.22a-pushpa-mala	none	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22-ratha		True	False	True	True	True	39	39	False			
+claude	1	correct	rules	10.97.22b-pushpa-mala	letters	True	False						False	True	True	True
+claude	1	produce	rules	10.97.22b-jata		True	False	True	True	True	6	6	False			
+claude	1	produce	plain	10.97.22-dhvaja		True	False	False	False	False	14	24	False			
+claude	1	produce	plain	1.1.1+1.20.1-ratha-dvicakra-two-mantras		True	False	False	False	False	35	63	False			
