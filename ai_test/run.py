@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RUNS, SEED, TIMEOUT, TRIES = 3, 108, 1200, 3
+RUNS, SEED, TIMEOUT, TRIES = 1, 108, 1200, 3
 MODELS = {"claude": "claude-sonnet-5-6", "agy": "gemini-helium-high"}
 VERSIONS = {"claude": "2.1.357", "agy": "1.6.3"}
 SYSTEM = "You are answering a question from your own knowledge. You have no tools."

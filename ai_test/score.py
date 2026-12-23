@@ -18,7 +18,6 @@ from shiksha_vedanga.check import compare, tidy
 from shiksha_vedanga.exam import _split
 from shiksha_vedanga.recite import Part
 
-RUNS = 3
 SIBLINGS = {"mala": "pushpa-mala", "pushpa-mala": "mala", "ghana": "ghana-first", "ghana-first": "ghana"}
 
 
@@ -101,7 +100,13 @@ def main():
     asked = {q["id"]: q for q in map(json.loads, (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
     rows, lines = [], []
     for file in sorted((HERE / "answers").glob("*.jsonl")):
+        first = {}
         for a in map(json.loads, file.read_text(encoding="utf-8").splitlines()):
+            first.setdefault(a["id"], a)  # the first recorded run of each question, never a chosen one
+        if set(first) != set(asked):
+            lines.append(f"{file.stem}: {len(first)} of {len(asked)} questions answered, so not scored yet")
+            continue
+        for a in first.values():
             q = asked[a["id"]]
             given = None if a["used_tool"] else final(a["text"])
             s = produce(q["answer"], given) if q["task"] == "produce" else correct(q["answer"], given)
@@ -125,17 +130,17 @@ def main():
                 total.update(steps=r["steps"], of=r["of"], other=r["other_kind"])
                 for k in wins:
                     wins[k][r["item"]] += r[k]
-            good = {k: sum(n >= 2 for n in w.values()) for k, w in wins.items()}
+            good = {k: sum(w.values()) for k, w in wins.items()}
             star = "  <- main score" if condition == "plain" else ""
-            lines.append(f"  produce, {condition}: right in 2 of {RUNS} runs, of 25: letters and svara {good['svara']}{star}; letters {good['letters']}; "
-                         f"order {good['order']}. Runs right {sum(r['svara'] for r in made)} of {len(made)}. Steps right {total['steps']} of {total['of']}. "
+            lines.append(f"  produce, {condition}: one run each, of 25: letters and svara {good['svara']}{star}; letters {good['letters']}; "
+                         f"order {good['order']}. Steps right {total['steps']} of {total['of']}. "
                          f"Another kind of the pāṭha given: {total['other']}")
             fixed = [r for r in mine if r["task"] == "correct"]
             bad, clean = ([r for r in fixed if (r["kind"] == "none") == c] for c in (False, True))
-            lines.append(f"  correct, {condition}: of {len(bad)} runs with a mistake: line {sum(r['line'] for r in bad)}, word {sum(r['found'] for r in bad)}, "
-                         f"correction {sum(r['right'] for r in bad)}. Not cleared as right: {sum(not r['right'] for r in clean)} of {len(clean)} clean runs")
+            lines.append(f"  correct, {condition}: of {len(bad)} texts with a mistake: line {sum(r['line'] for r in bad)}, word {sum(r['found'] for r in bad)}, "
+                         f"correction {sum(r['right'] for r in bad)}. Not cleared as right: {sum(not r['right'] for r in clean)} of {len(clean)} clean texts")
         mine = [r for r in rows if r["tool"] == tool]
-        lines.append(f"  runs {len(mine)} of {RUNS * len(asked)}; no answer in the asked form {sum(not r['answered'] for r in mine)}; used a tool {sum(r['used_tool'] for r in mine)}")
+        lines.append(f"  questions {len(mine)}, one run each, rough counts; no answer in the asked form {sum(not r['answered'] for r in mine)}; used a tool {sum(r['used_tool'] for r in mine)}")
     (HERE / "results.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))
 

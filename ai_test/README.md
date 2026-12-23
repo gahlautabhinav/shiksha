@@ -7,7 +7,7 @@ This is the protocol. It was written before any model was called. The design com
 - **Produce, 25 items.** Every item is a pāṭha printed in Sātavaḷekar's Ṛgveda (1940), pp. 792-806. The model gets the padapāṭha, the saṃhitā and the name of the pāṭha, and writes the pāṭha with svara.
 - **Correct, 16 items,** drawn from the 25 by script (seed 108). The model gets the pāṭha and has to find one mistake: 4 of order, 4 of letters, 4 of svara, and 4 texts with none.
 - **Two conditions.** *Plain*: the question alone. *Rules*: the same question with the order of the words and the joining rules (`rules.txt`) added. Nothing else differs.
-- That makes 82 questions, each asked 3 times of each tool: 246 runs a tool, 492 in all. They are in `questions.jsonl`, with the answers, made by `build.py`.
+- That makes 82 questions, each asked once of each tool: **one run each, rough counts.** That is 164 runs in all. They are in `questions.jsonl`, with the answers, made by `build.py`.
 
 ## Models
 
@@ -22,7 +22,7 @@ These are **not** the strongest models. The owner chose Claude Sonnet 5.6 at med
 
 ## How the runs are made
 
-- `run.py` asks one question in one new session, in an empty folder, and keeps the raw answer. Runs go round by round, in an order fixed by the seed.
+- `run.py` asks one question in one new session, in an empty folder, and keeps the raw answer. The order of the questions is fixed by the seed.
 - **No tools, web or files.** `claude`: all tools off, and the owner's settings and instructions not loaded. `agy`: an empty home folder, and file, web page, command and MCP access denied. Its web search has no documented switch. It runs from a copy with updates turned off, because it had updated itself from 1.6.2 to 1.6.3 on 2026-12-23, before the first call.
 - Every run's log is searched for tool use. A run that used a tool is thrown away and asked again, up to 3 tries; after that it counts as wrong. The number is reported.
 - A run over 20 minutes is stopped and tried again, up to 3 tries; after that it counts as wrong. A run that fails because of a limit, the login or the network is not counted and is asked again later.
@@ -33,15 +33,18 @@ These are **not** the strongest models. The owner chose Claude Sonnet 5.6 at med
 
 By `score.py`, never by hand. The answer is what stands between `<answer>` and `</answer>`; without them the run counts as wrong.
 
-- **Main score:** plain *produce*, letters and svara: how many of the 25 items are completely right in at least 2 of 3 runs.
+- **Main score:** plain *produce*, letters and svara: how many of the 25 items are completely right in the one run.
 - **Also for produce:** letters right; order right; steps right; the same with the rules given. "Order right" is a rough measure: no stretch of three or more letters in a row is missing, added or different. An answer that is right for another printed kind of the same pāṭha (mālā, ghana) counts as wrong and is also counted separately.
 - **For correct:** right line; wrong word found; right correction; and how many clean texts were not cleared.
 - Spaces, commas and ऽ are not looked at, nor whether a pause is । or ॥. ं and the matching nasal are the same, and so are final म् and ं at a pause.
 - Where the page has a slip listed in `docs/rules.md`, the printed and the corrected form both count as right. Fourteen steps that are not on the page (13 in one ratha, 1 in a puṣpa-mālā) must be there, but how they are written is not scored.
-- Results are given as counts, for all runs. There is no test of significance.
+- The first recorded run of each question is scored, never a chosen one. A tool is scored only when all 82 questions are answered.
+- Results are given as counts. There is no test of significance.
 
 ## Limits
 
+- **One run each, rough counts.** A single run can be right or wrong by luck, so small differences mean nothing. Three runs were planned; the owner cut them to one on 2026-12-23, after 17 calls and before any answer was scored.
+- **The results are for Claude Sonnet 5.6 at medium effort and Gemini Helium at high effort,** not for AI models in general.
 - **The printed answers are online** and may be in the models' training data. A high score would not prove that a model knows the rules.
 - **The set is small,** and narrow: 21 of the 25 items are one mantra, RV 10.97.22. The results say nothing about the Ṛgveda as a whole.
 - The project that built the engine also made the test, and the engine was itself written with Claude Opus 5.6, from the same family as one of the models tested.
