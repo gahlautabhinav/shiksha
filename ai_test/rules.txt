@@ -1,0 +1,13 @@
+How to read the order: the words are numbered from 1. "2-1" is one step: word 2 and then word 1, said together without a pause. "·" is a pause between steps. "6=6" is a step made of the word, इति, and the word again. "iti" is the word इति alone. A new line is also a pause.
+
+Joining rules (Ṛgveda, Śākala):
+1. Inside a step every word is joined to the next by sandhi. Across a pause there is no sandhi: the word before the pause has its pause form, and the word after it begins afresh.
+2. A join of two words in their natural order is made as in the saṃhitā. Lengthening, ṣ for s and ṇ for n appear only when the word that causes them stands next to the word in that step.
+3. A join in reversed order, or of a word with itself, is made afresh from the separate words by the general rules of sandhi. Special changes that belong only to the saṃhitā (lengthening, ṣ for s, ṇ for n) are not made in it.
+4. Vowels: like vowels become one long vowel; a or ā with i, u, e, o gives e, o, ai, au; i and u before an unlike vowel become y and v. In a reversed join, initial a is absorbed after e and o, and ऽ is written.
+5. Visarga: aḥ becomes o before a voiced consonant and before a; aḥ becomes a before any other vowel; āḥ becomes ā before a voiced sound; after other vowels visarga becomes r before a voiced sound. It becomes s before t. It stays before k, kh, p, ph and before sibilants. saḥ loses its visarga before a consonant.
+6. Final m becomes anusvāra before a consonant and joins to a following vowel. Before a pause it is written म्.
+7. Final n before t becomes ंस् in a reversed join.
+8. The step "6=6": the word is joined to इति, and इति to the word again. For a compound, ऽ stands between its parts the second time only. A word that already has इति in the padapāṭha is said as it stands there.
+9. Svara: after a pause the step gets its svara from its own words only. Each word keeps the udātta it has in the padapāṭha, whatever the order. ॒ marks a low syllable (anudātta), ॑ marks a svarita, and the udātta has no mark. A low syllable directly after an udātta becomes svarita, unless an udātta or a svarita follows it. Low syllables after a svarita are unmarked, except the last one before an udātta or a svarita, which keeps ॒. Low syllables at the beginning of a step, before the first udātta, are all marked ॒.
+10. When two vowels become one and either was udātta, the result is udātta; svarita with a low vowel gives svarita. When an udātta i or u becomes y or v before a low vowel, that vowel becomes svarita. The same holds when an udātta e or o absorbs a low a.

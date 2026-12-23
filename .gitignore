@@ -21,5 +21,8 @@ AGENTS.md
 GEMINI.md
 handoff/
 
+# failed calls of the AI test: may hold local paths
+ai_test/answers/*.failed.log
+
 # built by tools/build_corpus.py; large, and shared separately
 corpus/
