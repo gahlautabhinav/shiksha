@@ -15,14 +15,14 @@ This is the protocol. It was written before any model was called. The design com
 |---|---|---|---|
 | `claude` | 2.1.357 | `claude-opus-5-6` | high |
 | `codex` | 0.180.0 | `gpt-6-luna` | high |
-| `agy` | 1.6.2 | `gemini-helium-high` | high |
+| `agy` | 1.6.3 | `gemini-helium-high` | high |
 
 These are **not** all the strongest models. For `claude`, the owner chose Claude Opus 5.6 over the stronger and dearer Claude Fable 5.2, to spare the limits of the plan (2026-12-23, before any call). For `codex`, the owner's account is offered only `gpt-6-luna` and an older model, not OpenAI's strongest. For `agy`, Gemini Helium was taken as the stronger of the two families offered, from published comparisons, and at high effort, though xhigh is offered. So the results are about these models and settings, not about the best that each company has. If a model or version has to change, the change is written here, with its date, before the next call.
 
 ## How the runs are made
 
 - `run.py` asks one question in one new session, in an empty folder, and keeps the raw answer. Runs go round by round, in an order fixed by the seed.
-- **No tools, web or files.** `claude`: all tools off, and the owner's settings and instructions not loaded. `codex`: its optional features and web search off, a read-only sandbox, and a separate login folder without the owner's instructions. `agy`: an empty home folder, and file, web page, command and MCP access denied. Its web search has no documented switch.
+- **No tools, web or files.** `claude`: all tools off, and the owner's settings and instructions not loaded. `codex`: its optional features and web search off, a read-only sandbox, and a separate login folder without the owner's instructions. `agy`: an empty home folder, and file, web page, command and MCP access denied. Its web search has no documented switch. It runs from a copy with updates turned off, because it had updated itself from 1.6.2 to 1.6.3 on 2026-12-23, before the first call.
 - Every run's log is searched for tool use. A run that used a tool is thrown away and asked again, up to 3 tries; after that it counts as wrong. The number is reported.
 - A run over 20 minutes is stopped and tried again, up to 3 tries; after that it counts as wrong. A run that fails because of a limit, the login or the network is not counted and is asked again later.
 - After the first 10 calls of each tool the run stops, to report the usage. The answers are not scored at that point.

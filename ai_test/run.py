@@ -1,6 +1,6 @@
 """Test 4: ask the models. EVERY RUN USES THE OWNER'S LIMITS: start it only after the owner's go.
 
-    py -3.10 ai_test/run.py <claude|codex|agy> --home <folder> [--codex <codex.exe>] [--calls N]
+    py -3.10 ai_test/run.py <claude|codex|agy> --home <folder> [--exe <program>] [--calls N]
 
 Goes on where it stopped: a question already answered is not asked again. Answers are only added
 to ai_test/answers/<tool>.jsonl, never changed. --calls stops after that many new calls.
@@ -20,17 +20,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RUNS, SEED, TIMEOUT, TRIES = 3, 108, 1200, 3
 MODELS = {"claude": "claude-opus-5-6", "codex": "gpt-6-luna", "agy": "gemini-helium-high"}
-VERSIONS = {"claude": "2.1.357", "codex": "0.180.0", "agy": "1.6.2"}
+VERSIONS = {"claude": "2.1.357", "codex": "0.180.0", "agy": "1.6.3"}
 SYSTEM = "You are answering a question from your own knowledge. You have no tools."
 FROZEN = ["questions.jsonl", "rules.txt", "build.py", "score.py", "run.py", "README.md", "codex_off.txt"]
 DENY = [f"{a}(*)" for a in ("read_file", "write_file", "read_url", "execute_url", "download_url", "command", "mcp")]
 
 
-def command(tool, home, codex):
+def command(tool, home, exe):
     """(command, environment, does the prompt go to standard input?)"""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE", "OPENAI_", "GEMINI_", "GOOGLE_", "SHIKSHA_"))}
     if tool == "claude":
-        return [shutil.which("claude"), "-p", "--safe-mode", "--model", MODELS[tool], "--effort", "high", "--tools", "",
+        return [exe or shutil.which("claude"), "-p", "--safe-mode", "--model", MODELS[tool], "--effort", "high", "--tools", "",
                 "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
                 "--no-chrome", "--system-prompt", SYSTEM, "--output-format", "stream-json", "--verbose"], env, True
     if tool == "codex":
@@ -40,12 +40,13 @@ def command(tool, home, codex):
         off = [x for f in (HERE / "codex_off.txt").read_text(encoding="utf-8").split() for x in ("--disable", f)]
         no = [x for k in ("permissions_instructions", "environment_context", "apps_instructions", "collaboration_mode_instructions")
               for x in ("-c", f"include_{k}=false")]
-        return [codex, "exec", "-m", MODELS[tool], "-c", 'model_reasoning_effort="high"', "-c", 'web_search="disabled"', "-c",
+        return [exe, "exec", "-m", MODELS[tool], "-c", 'model_reasoning_effort="high"', "-c", 'web_search="disabled"', "-c",
                 f"model_instructions_file={json.dumps(str(system))}", "-c", "skills.include_instructions=false", *no, *off,
                 "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--json", "-"], env, True
     env["USERPROFILE"] = env["HOME"] = str(home)  # an empty home, so that the owner's own instructions are not read
+    env["AGY_CLI_DISABLE_AUTO_UPDATE"] = "1"
     settings = json.dumps({"permissions": {"deny": DENY}, "toolPermission": "strict"})
-    return [shutil.which("agy"), "--model", MODELS[tool], "--settings", settings, "--disable-slash-commands", "--no-server",
+    return [exe or shutil.which("agy"), "--model", MODELS[tool], "--settings", settings, "--disable-slash-commands", "--no-server",
             "--output-format", "stream-json", "--print"], env, False
 
 
@@ -89,14 +90,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("tool", choices=MODELS)
     p.add_argument("--home", required=True, type=Path)
-    p.add_argument("--codex", help="the codex.exe of the fixed version")
+    p.add_argument("--exe", help="the program of the fixed version, if it is not the installed one")
     p.add_argument("--calls", type=int, default=10**6)
     a = p.parse_args()
     if subprocess.run(["git", "status", "--porcelain", "--", *FROZEN], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip():
         sys.exit("The test is not committed as it stands. It has to be fixed before the first call.")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
     a.home.mkdir(parents=True, exist_ok=True)
-    run, env, by_input = command(a.tool, a.home.resolve(), a.codex)
+    run, env, by_input = command(a.tool, a.home.resolve(), a.exe)
     version = subprocess.run([run[0], "--version"], capture_output=True, text=True, env=env).stdout.strip()
     if VERSIONS[a.tool] not in version:
         sys.exit(f"{a.tool} is {version}, but the protocol says {VERSIONS[a.tool]}. Record the change in the protocol first.")
