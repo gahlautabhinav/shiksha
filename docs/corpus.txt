@@ -1,4 +1,4 @@
-Corpus built by tools/build_corpus.py, engine e0b4c6e.
+Corpus built by tools/build_corpus.py, engine 04c57b9.
 Mantras read: 10552. Without rows: 0.
 
 patha	source	printed	reviewed	rebuild-pass	generated	not established
