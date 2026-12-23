@@ -1,6 +1,6 @@
 """Test 4: ask the models. EVERY RUN USES THE OWNER'S LIMITS: start it only after the owner's go.
 
-    py -3.10 ai_test/run.py <claude|codex|agy> --home <folder> [--exe <program>] [--calls N]
+    py -3.10 ai_test/run.py <claude|agy> --home <folder> [--exe <program>] [--calls N]
 
 Goes on where it stopped: a question already answered is not asked again. Answers are only added
 to ai_test/answers/<tool>.jsonl, never changed. --calls stops after that many new calls.
@@ -19,10 +19,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS, SEED, TIMEOUT, TRIES = 3, 108, 1200, 3
-MODELS = {"claude": "claude-opus-5-6", "codex": "gpt-6-luna", "agy": "gemini-helium-high"}
-VERSIONS = {"claude": "2.1.357", "codex": "0.180.0", "agy": "1.6.3"}
+MODELS = {"claude": "claude-sonnet-5-6", "agy": "gemini-helium-high"}
+VERSIONS = {"claude": "2.1.357", "agy": "1.6.3"}
 SYSTEM = "You are answering a question from your own knowledge. You have no tools."
-FROZEN = ["questions.jsonl", "rules.txt", "build.py", "score.py", "run.py", "README.md", "codex_off.txt"]
+FROZEN = ["questions.jsonl", "rules.txt", "build.py", "score.py", "run.py", "README.md"]
 DENY = [f"{a}(*)" for a in ("read_file", "write_file", "read_url", "execute_url", "download_url", "command", "mcp")]
 
 
@@ -30,19 +30,10 @@ def command(tool, home, exe):
     """(command, environment, does the prompt go to standard input?)"""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE", "OPENAI_", "GEMINI_", "GOOGLE_", "SHIKSHA_"))}
     if tool == "claude":
-        return [exe or shutil.which("claude"), "-p", "--safe-mode", "--model", MODELS[tool], "--effort", "high", "--tools", "",
+        env["DISABLE_AUTOUPDATER"] = "1"
+        return [exe or shutil.which("claude"), "-p", "--safe-mode", "--model", MODELS[tool], "--effort", "medium", "--tools", "",
                 "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
                 "--no-chrome", "--system-prompt", SYSTEM, "--output-format", "stream-json", "--verbose"], env, True
-    if tool == "codex":
-        env["CODEX_HOME"] = str(home)  # a separate login, so that the owner's own instructions are not read
-        system = home / "system.txt"
-        system.write_text(SYSTEM, encoding="utf-8")
-        off = [x for f in (HERE / "codex_off.txt").read_text(encoding="utf-8").split() for x in ("--disable", f)]
-        no = [x for k in ("permissions_instructions", "environment_context", "apps_instructions", "collaboration_mode_instructions")
-              for x in ("-c", f"include_{k}=false")]
-        return [exe, "exec", "-m", MODELS[tool], "-c", 'model_reasoning_effort="high"', "-c", 'web_search="disabled"', "-c",
-                f"model_instructions_file={json.dumps(str(system))}", "-c", "skills.include_instructions=false", *no, *off,
-                "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--json", "-"], env, True
     env["USERPROFILE"] = env["HOME"] = str(home)  # an empty home, so that the owner's own instructions are not read
     env["AGY_CLI_DISABLE_AUTO_UPDATE"] = "1"
     settings = json.dumps({"permissions": {"deny": DENY}, "toolPermission": "strict"})
@@ -65,15 +56,6 @@ def read(tool, output):
                 used |= any(c.get("type") not in ("text", "thinking", "redacted_thinking") for c in e["message"].get("content", []))
             if e.get("type") == "result" and not e.get("is_error"):
                 text, usage, models = e.get("result"), e.get("usage", {}), set(e.get("modelUsage", {}))
-        elif tool == "codex":
-            item = e.get("item") or {}
-            if item.get("type") == "agent_message":
-                text = item.get("text")
-            elif item.get("type") not in (None, "reasoning", "error"):
-                used = True
-            usage = e.get("usage") or usage
-            if e.get("type") == "turn.failed":
-                return None, models, usage, used
         else:
             step = e.get("step_update") or {}
             used |= step.get("step_type") == "tool"

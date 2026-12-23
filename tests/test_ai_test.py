@@ -80,10 +80,6 @@ def test_reading_the_tools_output():
     assert run.read("claude", lines(ok)) == ("A", {"m"}, {"output_tokens": 5}, False)
     assert run.read("claude", lines({"type": "assistant", "message": {"content": [{"type": "tool_use"}]}}, ok))[3]
     assert run.read("claude", lines({"type": "result", "is_error": True, "result": "limit"}))[0] is None
-    said = {"type": "item.completed", "item": {"type": "agent_message", "text": "A"}}
-    assert run.read("codex", lines(said, {"type": "turn.completed", "usage": {"output_tokens": 5}}))[0] == "A"
-    assert run.read("codex", lines(said, {"type": "turn.failed"}))[0] is None
     assert run.read("agy", lines({"event": "result", "result": {"status": "ERROR", "response": ""}}))[0] is None
-    assert run.read("codex", lines({"type": "item.completed", "item": {"type": "command_execution"}}, said))[3]
     assert run.read("agy", lines({"event": "result", "result": {"status": "SUCCESS", "response": "A"}}))[0] == "A"
     assert run.read("agy", lines({"event": "step_update", "step_update": {"step_type": "tool"}}, {"event": "result", "result": {"status": "SUCCESS", "response": "A"}}))[3]
