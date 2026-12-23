@@ -24,6 +24,7 @@ OTHER = {"open:RV-SK-REV-10": "n_before_t", "open:RV-SK-REV-05": "keep_pragrhya"
 AVOID = {"samhita-differs", "source-corrected", "open:RPr-2.78"}
 SEEN = {"10.97.22", "1.1.1", "1.20.1", "1.22.19", "1.10.1", "3.62.10"}  # printed examples we have read
 KAMPA = re.compile("॒?[१३][॒॑]+")
+LONE_ITI = "पुष्पमाला, the इति after each group"
 NAMES = dict(krama="क्रम", jata="जटा", mala="माला", shikha="शिखा", rekha="रेखा", dhvaja="ध्वज", danda="दण्ड", ratha="रथ", ghana="घन")
 
 
@@ -149,6 +150,11 @@ def draw(csv_path, folder):
         if patha not in ("dhvaja", "ratha"):  # the first half-verse is enough
             units = [u for u in units if u[0].numbers[0] <= r.lengths[0]]
         out.append((heading, title, i, padas(i), (text(units),)))
+    # the next one drawn, so that the items above stay as they are; not one that has इति as a word
+    i = next(i for i in simple[len(NAMES) :] if "इति" not in padas(i))
+    r = reciter(i)
+    units = [u for u in r.say("pushpa-mala") if u[0].numbers[0] <= r.lengths[0]]
+    out.append(("च. पुष्पमाला में अकेला इति / The इति that stands alone in puṣpa-mālā", LONE_ITI, i, padas(i), (text(units),)))
     return out
 
 
@@ -185,7 +191,7 @@ def main():
             last = heading
         order = list(texts)
         rng.shuffle(order)
-        long = " long" if heading.startswith("ङ") else ""
+        long = " long" if heading[0] in "ङच" else ""
         label = f"{n}. ऋ. {id}" + (f" · {kind}" if long else "")
         lines = [f'<div class="item{long}"><b>{e(label)}</b>', f'<div class="pada">पद: {e(pada)}</div>']
         if len(texts) == 2:
@@ -193,9 +199,13 @@ def main():
             lines.append('<div class="mark">☐ (अ) ठीक &nbsp; ☐ (आ) ठीक &nbsp; ☐ दोनों चलते हैं / both &nbsp; ☐ कोई नहीं / neither: ______________</div></div>')
         else:
             lines.append(f'<div class="say">{e(texts[0])}</div>')
+            if kind == LONE_ITI:
+                lines.append("<p>हर समूह के बाद अकेला इति लिखा है। क्या वह बोला जाता है? यदि हाँ, तो किस स्वर से? / "
+                             "इति stands alone after each group. Is it recited? If so, with what svara?</p>")
+                lines.append('<div class="mark">☐ नहीं बोला जाता / not recited &nbsp; ☐ बोला जाता है / recited; स्वर सहित लिखें / write it with its svara: ______________</div>')
             lines.append('<div class="mark">☐ ठीक / right &nbsp; ☐ भूल है / wrong: ____________________________</div></div>')
         body.append("\n".join(lines))
-        key.append(f"{n}\t{id}\t{kind}\t{'अआ'[order.index(texts[0])] if len(texts) == 2 else ''}")
+        key.append(f"{n}\t{id}\t{kind}\t{'अआ'[order.index(texts[0])] if len(texts) == 2 else 'written without svara' if kind == LONE_ITI else ''}")
     (ROOT / "docs/reciter_sheet.html").write_text(PAGE.format(body="\n".join(body)), encoding="utf-8", newline="\n")
     (ROOT / "docs/reciter_sheet_key.tsv").write_text(f"# seed {SEED}\n" + "\n".join(key) + "\n", encoding="utf-8", newline="\n")
 

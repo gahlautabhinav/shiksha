@@ -153,6 +153,7 @@ All of these are **extensions**.
 | `RV-SK-ITI-07` | In the repetition these go back to the padapāṭha form: न् changed to a breathing or र्, long vowels, स् from visarga, retroflex sounds, contracted pragṛhya vowels, inserted sounds, र् from visarga before a voiceless consonant | RPr 10.20-22, 11.36-43 | T | High |
 | `RV-SK-ITI-08` | Repetition to show an indistinct final letter is approved by some | RPr 10.15, 11.27 | T | Off by default |
 | `RV-SK-ITI-09` | In a vikṛti the इति repetition of a word comes after the unit that starts with that word, not inside it | SAT 806: शतक्रतो इति शतऽक्रतो after unit 3 | P | Medium: few examples |
+| `RV-SK-ITI-10` | In puṣpa-mālā the इति that stands alone after each group is written without svara. **Our guess, not in the source:** it ends the group and is not recited | SAT 796, which prints it without svara; followed by the owner's ruling, 2026-12-23 | P | High for the writing. **Open:** whether it is recited, and with what svara (reciter's sheet, item 34) |
 
 ## Reversed joins
 

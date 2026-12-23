@@ -230,3 +230,11 @@ def test_notes_are_those_of_the_corpus():
                 rows, said = list(rows), service.say(patha, m.id)
                 assert {n["id"] for n in said["notes"]} == {n for r in rows for n in r["notes"].split()}, (m.id, patha)
                 assert {n["id"] for n in said["rules"]} == {n for r in rows for n in r["rules"].split()}, (m.id, patha)
+
+
+def test_the_lone_iti_has_its_own_rule():
+    said = service.say("pushpa-mala", pada=OSHADHI)
+    assert [s["text"] for u in said["units"] for s in u if s["words"] == "iti"] == ["इति"] * 10
+    assert "open:RV-SK-ITI-10" in [n["id"] for n in said["notes"]]
+    found = service.check("pushpa-mala", said["text"].replace("। इति ॥", "। इति॑ ॥", 1), pada=OSHADHI)["findings"]
+    assert "RV-SK-ITI-10" in [r["id"] for r in found[0]["rules"]]

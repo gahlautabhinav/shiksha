@@ -8,7 +8,7 @@ from .check import compare
 from .exam import _split
 from .exam import compare as rebuild
 from .labels import LABEL, NOTES, WHOLE, describe, rule_texts, said_before
-from .order import PATHAS, NotEstablished
+from .order import ITI, PATHAS, NotEstablished
 from .recite import Part, Reciter
 from .sandhi import samhita, share_of_eights
 from .text import load, pada_words
@@ -95,7 +95,7 @@ def _said(patha, mantra, pada, padas):
     if patha in WHOLE:
         stretches = [range(1, n + 1)]
     for stretch in stretches:  # as in the corpus
-        mine = [p for p in parts if p.numbers[0] in stretch]
+        mine = [p for p in parts if p.numbers[0] in stretch or p.numbers == (ITI,)]
         r, k = describe(mine, patha, reciter, stretch, len(halves), ends, id)
         rules |= r
         more |= k

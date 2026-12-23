@@ -159,7 +159,7 @@ def _words(part, lo, hi):
     """(word numbers, rules) of the units lo to hi of a part."""
     numbers = [n for n in part.numbers if n != ITI]
     if part.numbers == (ITI,):
-        return (), ()
+        return (), ("RV-SK-ITI-10",)
     if ITI in part.numbers:
         return (numbers[0],), ("RV-SK-ITI-05",)
     starts = part.starts

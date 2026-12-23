@@ -19,6 +19,7 @@ NOTES = {
     "open:longer-units": "Units of three or more words are not settled for this pāṭha.",
     "open:RPr-2.78": "A word here is split by another word; that order is not coded, so this text is wrong there.",
     "open:RV-SK-ITI-09": "Where इति repetitions stand inside this pāṭha is not settled.",
+    "open:RV-SK-ITI-10": "The इति that stands alone after each group is written as in print. Whether it is recited is not settled.",
     "open:RV-SK-KRM-03": "How two causes of a longer unit in a row are treated is not settled.",
     "open:RV-SK-KRM-06": "Repeated words here may be a samaya, which is not handled.",
     "open:RV-SK-REV-05": "Which pragṛhya words lose their hiatus in reversed joins is not settled.",
@@ -33,7 +34,10 @@ def describe(parts, patha, reciter, stretch, halves, ends, id=""):
     ends: the last word of each half-verse."""
     rules, notes = set(), set()
     for p in parts:
-        if ITI in p.numbers:
+        if p.numbers == (ITI,):
+            rules.add("RV-SK-ITI-10")
+            notes.add("open:RV-SK-ITI-10")
+        elif ITI in p.numbers:
             n = p.numbers[0]
             rules |= {"RV-SK-ITI-05", "RV-SK-ITI-03" if n in ends else "RV-SK-ITI-02" if n in reciter.passed else "RV-SK-ITI-01"}
         else:
