@@ -19,7 +19,7 @@ The number pattern of each is simple. The hard part is that a new word order nee
 |---|---|
 | Word orders of all 11 pāṭhas, with the named kinds of mālā, ratha and ghana | Working; tested against printed examples |
 | Joining words in their natural order, with sandhi and svara | Working; still being checked against the saṃhitā |
-| Joining words in reversed order, and इति repetitions | Working. On the few printed pages we have, 437 of 445 steps match; 6 of the others are slips shown by another page, and 2 are undecided. Not yet checked by a reciter |
+| Joining words in reversed order, and इति repetitions | Working. On the few printed pages we have, 437 of 445 steps match; the other 8 are slips of the print, 6 shown by another page and 2 ruled by the project owner. Not yet checked by a reciter |
 | Full text of the 11 pāṭhas | Working, with open questions marked. Repeated passages (samaya) are not yet handled in their special way. Ratha is made only where the parts have equal length |
 | Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. The pada rows are copied from the source. Nearly every other row outside saṃhitā is `generated`: made by rules only, checked by nobody |
 | A checker that finds the wrong word in a pasted pāṭha | Not built yet |

@@ -26,7 +26,7 @@ PADA = [
 MANTRAS = {"ओषधयः": ["10.97.22"], "अग्निम्": ["1.1.1", "1.20.1"], "विष्णोः": ["1.22.19"], "गायन्ति": ["1.10.1"]}
 
 # Slips of the print, docs/rules.md part 3: (page, pāṭha, step) -> the page that prints the engine's form,
-# or None where only the owner can rule.
+# or "owner" where the owner has ruled (2026-12-23).
 SLIPS = {
     (794, "jata", "1-2-2-1-1-2"): 797,
     (796, "pushpa-mala", "2-1"): 795,
@@ -34,8 +34,8 @@ SLIPS = {
     (798, "rekha", "2-3"): 792,
     (798, "rekha", "3-4"): 792,
     (805, "ghana", "2-3-3-2-2-3-4-4-3-2-2-3-4"): 794,
-    (804, "ratha-tricakra", "2-1"): None,
-    (806, "ghana", "12=12"): None,
+    (804, "ratha-tricakra", "2-1"): "owner",
+    (806, "ghana", "12=12"): "owner",
 }
 
 
@@ -79,7 +79,7 @@ def test_every_step_matches_the_page_but_the_listed_slips():
     rows = list(compared())
     assert {(page, patha, step) for page, patha, _, step, ok in rows if not ok} == set(SLIPS)
     raw = sum(ok for *_, ok in rows)
-    corrected = sum(ok or SLIPS[page, patha, step] is not None for page, patha, _, step, ok in rows)
+    corrected = sum(ok or bool(SLIPS[page, patha, step]) for page, patha, _, step, ok in rows)
     whole = {}
     for page, patha, k, _, ok in rows:
         whole[page, patha, k] = whole.get((page, patha, k), True) and ok
@@ -173,5 +173,5 @@ def test_reversed_join(pada, reversed_, source):
         assert "मो षु" in parts[0] and "सु मो" in " ".join(parts) and "नः॒ सु" in " ".join(parts)
 
 
-STEPS = (445, 437, 443)
+STEPS = (445, 437, 445)
 UNITS = (143, 135)
