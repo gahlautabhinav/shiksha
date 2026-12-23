@@ -22,10 +22,38 @@ def _pairs(w):
     return list(zip(w, w[1:]))
 
 
-# ponytail: plain two-word krama steps. P2 must pass in the real step list, because
-# units of 3+ words and iti after compounds (RV-SK-KRM-*, RV-SK-ITI-01/02) depend on the text.
+class _Words(list):
+    """Word numbers of one part of a mantra, with the words that are also repeated with iti."""
+
+    again = frozenset()
+
+    def __getitem__(self, i):
+        got = super().__getitem__(i)
+        if isinstance(i, slice):
+            got = _Words(got)
+            got.again = self.again
+        return got
+
+
+def _spread(w, pairs):
+    """The pairs, each with the iti step of its first word after it if that word needs one
+    (RV-SK-ITI-01, 09; print pp. 803, 806)."""
+    again = getattr(w, "again", ())
+    return [s for a, b in pairs for s in ([(a, b), _iti(a)] if a in again else [(a, b)])]
+
+
+# ponytail: two-word steps. Units of 3+ words (RV-SK-KRM-*) depend on the text and are not made yet.
 def _steps(w):
-    return _pairs(w) + [_iti(w[-1])]
+    return _spread(w, _pairs(w)) + [_iti(w[-1])]
+
+
+def _units(w, units):
+    """One unit for each word but the last, then the iti steps as units of their own."""
+    again = getattr(w, "again", ())
+    out = []
+    for a, unit in zip(w, units):
+        out += [unit, [_iti(a)]] if a in again else [unit]
+    return out + [[_iti(w[-1])]]
 
 
 def _samhita(w):
@@ -41,25 +69,22 @@ def _krama(w):
 
 
 def _jata(w):
-    return [[(a, b, b, a, a, b)] for a, b in _pairs(w)] + [[_iti(w[-1])]]
+    return _units(w, [[(a, b, b, a, a, b)] for a, b in _pairs(w)])
 
 
 def _krama_mala(w):
     if len(w) == 1:
         return _krama(w)
-    mirror = [_iti(w[-1])] + [(b, a) for a, b in reversed(_pairs(w))]
+    mirror = [s if ITI in s else s[::-1] for s in reversed(_steps(w))]
     return [list(row) for row in zip(_steps(w), mirror)]
 
 
 def _pushpa_mala(w):
-    return [[(a, b), (b, a), (a, b), (ITI,)] for a, b in _pairs(w)] + [[_iti(w[-1])]]
+    return _units(w, [[(a, b), (b, a), (a, b), (ITI,)] for a, b in _pairs(w)])
 
 
 def _shikha(w):
-    units = _jata(w)
-    for i in range(len(w) - 2):
-        units[i] = [units[i][0] + (w[i + 2],)]
-    return units
+    return _units(w, [[(a, b, b, a, a, b, *w[i + 2 : i + 3])] for i, (a, b) in enumerate(_pairs(w))])
 
 
 def _rekha(w):
@@ -67,7 +92,7 @@ def _rekha(w):
     for g in range(1, m + 1):
         group = tuple(w[g - 1 : 2 * g])
         units.append([group, group[::-1], group[:2]])
-    return units + [_steps(w)[m:]]
+    return units + [_steps(w[m:])]
 
 
 def _dhvaja(halves):
@@ -77,18 +102,23 @@ def _dhvaja(halves):
     return [[a, b] for a, b in zip(steps, reversed(steps))]
 
 
+def _said(w, pairs):
+    """A row of pairs. The last one's first word is repeated with iti only when more follows (p. 803)."""
+    return _spread(w, pairs[:-1]) + pairs[-1:]
+
+
 def _danda(w):
     pairs, units = _pairs(w), []
     if pairs:
         units.append(pairs[:1])
     for r in range(1, len(w)):
-        units.append([tuple(reversed(w[: r + 1]))] + pairs[: r + 1])
+        units.append([tuple(reversed(w[: r + 1]))] + _said(w, pairs[: r + 1]))
     return units + [[_iti(w[-1])]]
 
 
 def _ghana(w):
     units = [[(a, b, b, a, a, b, c, c, b, a, a, b, c)] for a, b, c in zip(w, w[1:], w[2:])]
-    return units + _jata(w[-2:])
+    return _units(w, units + [[(a, b, b, a, a, b)] for a, b in _pairs(w)[-1:]])
 
 
 def _ghana_first(w):
@@ -100,14 +130,18 @@ def _ratha(wheels, ending_by_wheel=False):
     if len({len(w) for w in wheels}) != 1:
         raise NotEstablished("ratha is established for the Ṛgveda only for wheels of equal length")
     n = len(wheels[0])
-    side_by_side = lambda steps: [s for row in zip(*steps) for s in row]
-    pairs = [_pairs(w) for w in wheels]
-    units = [
-        side_by_side([p[:r] for p in pairs]) + [tuple(reversed(w[: r + 1])) for w in wheels]
-        for r in range(1, n)
-    ]
-    steps = [_steps(w) for w in wheels]
-    return units + [[s for w in steps for s in w] if ending_by_wheel else side_by_side(steps)]
+    # wheels may differ in their iti steps, so go pair by pair and let the iti step follow its row
+
+    def rows(r, last):
+        out = []
+        for k in range(r):
+            out += [(w[k], w[k + 1]) for w in wheels]
+            if k + 1 < r or last:
+                out += [_iti(w[k]) for w in wheels if w[k] in getattr(w, "again", ())]
+        return out + ([_iti(w[-1]) for w in wheels] if last else [])
+
+    units = [rows(r, False) + [tuple(reversed(w[: r + 1])) for w in wheels] for r in range(1, n)]
+    return units + [[s for w in wheels for s in _steps(w)] if ending_by_wheel else rows(n - 1, True)]
 
 
 def _wheels(count, what, ending_by_wheel=False):
@@ -127,6 +161,12 @@ def _ratha_two_mantras(parts):
     return [u for a, b in zip(parts[:half], parts[half:]) for u in _ratha([a, b])]
 
 
+def _whole(halves):
+    out = _Words(x for w in halves for x in w)
+    out.again = getattr(halves[0], "again", frozenset())
+    return out
+
+
 def _each(make):
     return lambda halves: [u for w in halves for u in make(w)]
 
@@ -141,7 +181,7 @@ PATHAS = {
     "pushpa-mala": _each(_pushpa_mala),
     "shikha": _each(_shikha),
     "rekha": _each(_rekha),
-    "rekha-mantra": lambda halves: _rekha([x for w in halves for x in w]),
+    "rekha-mantra": lambda halves: _rekha(_whole(halves)),
     "dhvaja": _dhvaja,
     "dhvaja-varga": _dhvaja,  # give the half-verses of the whole varga
     "danda": _each(_danda),
@@ -154,15 +194,18 @@ PATHAS = {
 }
 
 
-def order(patha, lengths):
-    """Units of `patha` for a mantra whose parts have these numbers of words, e.g. [6, 6]."""
+def order(patha, lengths, again=()):
+    """Units of `patha` for a mantra whose parts have these numbers of words, e.g. [6, 6].
+
+    again: the words, besides the last of each part, that are repeated with iti (RV-SK-ITI-01)."""
     if patha not in PATHAS:
         raise ValueError(f"unknown pāṭha {patha!r}; known: {', '.join(PATHAS)}")
     if not lengths or any(not isinstance(n, int) or n < 1 for n in lengths):
         raise ValueError(f"lengths must be positive whole numbers, got {lengths!r}")
     parts, start = [], 1
     for n in lengths:
-        parts.append(list(range(start, start + n)))
+        parts.append(_Words(range(start, start + n)))
+        parts[-1].again = frozenset(again)
         start += n
     return PATHAS[patha](parts)
 

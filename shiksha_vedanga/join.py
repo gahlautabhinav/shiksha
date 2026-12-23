@@ -155,8 +155,8 @@ def _svara_marks(tokens):
     return marks
 
 
-def render(tokens):
-    """Render decoded tokens as Devanagari, including their svara marks."""
+def render(tokens, gaps=None):
+    """Render decoded tokens as Devanagari, including their svara marks. gaps: {index: text to put before it}."""
     chunks = []
     for index, token in enumerate(tokens):
         letter = token[0]
@@ -183,6 +183,8 @@ def render(tokens):
     marks = _svara_marks(tokens)
     output = []
     for index, chunk in enumerate(chunks):
+        if gaps and index in gaps:
+            output.append(gaps[index])
         output.append(chunk)
         if index in marks:
             output.append(marks[index])

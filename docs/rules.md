@@ -162,11 +162,12 @@ All of these are **extensions**.
 | `RV-SK-REV-02` | ṣatva, ṇatva and lengthening that krama sandhi has are not made in the reversed join | JPK 5 | T | High |
 | `RV-SK-REV-03` | Vowel sandhi such as kṣaipra is made in the reversed join | JPK 5, 10 | T | High |
 | `RV-SK-REV-04` | अ is absorbed after ए and ओ in the reversed join: ईळेऽग्निं | JPK 12; SAT 802 | T, P | High |
-| `RV-SK-REV-05` | Some pragṛhya words lose that status in the reversed join: pragṛhya vowels at the end of three-syllable words, उ, and vocatives | JPK 11 | T | Medium. **Open:** JPK reads त्र्यक्षरान्त, research reports another reading in VV, and TH verse 4 treats pragṛhya as in the saṃhitā |
-| `RV-SK-REV-06` | Kampa in reversed joins. JPK 13: not made in praśliṣṭa, kṣaipra and abhinihita, only in jātya. TH verse 8 seems to say the opposite: all svaras as in krama, kampas included | JPK 13; TH verse 8, p. 12 | T | **Open:** the two texts conflict |
-| `RV-SK-REV-07` | In units of three, four and five words, the turning is built from the first and last words with the middle reversed | JPK 7; TH verses 2 and 4 also treat this | T | **Open:** exact reading |
+| `RV-SK-REV-05` | Some pragṛhya words lose that status in the reversed join: उ, vocatives in ओ, and words like दम्पतीव. Other words in ई, ऊ, ए keep it | JPK 11; VV 13 with its commentary, p. 11 (इन्दो सूक्ताय: इन्दविन्दो) | T | Medium. Coded for उ and vocatives. **Open:** JPK reads त्र्यक्षरान्त where VV reads अक्षरान्त; TH verse 4 treats pragṛhya as in the saṃhitā |
+| `RV-SK-REV-06` | Kampa in reversed joins. JPK 13 and VV 15: not made in praśliṣṭa, kṣaipra and abhinihita, only in jātya. TH verse 8 seems to say the opposite: all svaras as in krama, kampas included | JPK 13; VV 15, p. 13; TH verse 8, p. 12 | T | **Open:** the texts conflict. Until the owner rules, the code makes kampa in reversed joins too |
+| `RV-SK-REV-07` | A unit of three, four or five words is said forward, fully reversed, and forward: वायवायाहि याह्यावायो वायवायाहि | VV 9 with its commentary, p. 8; JPK 7; TH verses 2 and 4 | T | Medium. Not coded yet |
 | `RV-SK-REV-08` | At a samaya, turn the first word with the simple form. A samaya is not entered without its first step | JPK 8-9 | T | **Open:** exact reading |
-| `RV-SK-REV-09` | Vocative ओ before a vowel other than अ becomes अव् in the reversed join | TH p. 12 | L | Not usable yet |
+| `RV-SK-REV-09` | Vocative ओ before a vowel other than अ becomes अव् in the reversed join | TH verse 10, p. 12; VV 13, p. 11 | T | Medium |
+| `RV-SK-REV-10` | In a reversed join न् before त् becomes ंस्: राजन् + तम् gives राजंस्तम्. In natural order the Prātiśākhya has this only for listed words | SAT 795, 796, 804 | P | Low: one pair of words. **Open** for all others |
 
 ## Sandhi
 
@@ -263,7 +264,7 @@ None of these blocks P1. All that touch joining must be settled or marked in P2.
 2. Samaya: a list of the repeated passages, and whether the project's padapāṭha gives them in full.
 3. JPK 7, 8, 9 and 16: exact readings, from a printed edition.
 4. JPK says पदवत् for the reversed join in verses 4 and 6 but क्रमवत् in verse 10. Our working reading: क्रमवत् covers vowel sandhi (`RV-SK-REV-03`), and पदवत् covers the rest.
-5. Which pragṛhya words lose their status in reversed joins.
+5. Which pragṛhya words, besides उ and vocatives, lose their status in reversed joins.
 6. How इति repetitions are placed in mālā, rekhā, dhvaja, daṇḍa and ratha when a compound falls inside a half-verse. SAT 802-803 shows it for ratha only.
 7. Pāda boundaries. Absorption of अ, loss of न्, ṣatva and several hiatus rules depend on them, and the project's text does not mark them. They must be worked out from metre and syllable counts in the padapāṭha, never by looking at the saṃhitā that the exam compares with.
 8. Kampa in reversed joins (`RV-SK-REV-06`), and two causes in a row in krama (`RV-SK-KRM-03`).

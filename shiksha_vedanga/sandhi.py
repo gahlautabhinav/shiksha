@@ -618,11 +618,30 @@ def samhita(words, lengthen=True, mantra="", stanza=(), eights=None):
     """
     if not words:
         return Joined()
+    forms, starts, names, longer = samhita_forms(words, mantra, stanza, eights, lengthen)
+    if not lengthen:
+        return _fold(forms, starts)
+    out = _fold([lengthened(g) if i in longer else g for i, g in enumerate(forms)], starts, names, mantra)
+    for i in longer:
+        out.joins[i][2].append("RV-SK-LEN-01")
+    return out
+
+
+def lengthened(group):
+    """The Forms of a word with its last vowel lengthened."""
+    tokens = [t[:] for t in group[-1].tokens]
+    tokens[-1][0] = TO_LONG.get(tokens[-1][0], tokens[-1][0])
+    return [*group[:-1], group[-1]._replace(tokens=tokens)]
+
+
+def samhita_forms(words, mantra="", stanza=(), eights=None, lengthen=True):
+    """(Forms of each word as in the saṃhitā but with its own last vowel, the words that begin a
+    pāda, the names of the words, the words whose last vowel is lengthened before the next word)."""
     plain, draft, _ = _draft(tuple(words))
     place = _places(words, stanza, eights)
     starts = {i for i, p in enumerate(place) if p.start and i}
     if not lengthen:
-        return _fold(plain, starts)
+        return plain, starts, None, set()
     names = ["u" if w.iti and w.letters in PARTICLE_U else w.letters for w in words]
     forms = []
     for i, w in enumerate(words):
@@ -637,19 +656,13 @@ def samhita(words, lengthen=True, mantra="", stanza=(), eights=None):
         absolutive = not words[i].iti and is_absolutive(decode(words[i].first))
         name = names[i] if last.whole != "u" else "u"
         if lengthens_final(name, names[:i], names[i + 1 :], place[i], light, single, absolutive, mantra):
-            tokens = [t[:] for t in last.tokens]
-            tokens[-1][0] = TO_LONG.get(tokens[-1][0], tokens[-1][0])
-            group[-1] = last._replace(tokens=tokens)
             longer.add(i)
     for i, group in enumerate(forms):
         letters = _letters(group[0].tokens)
         changed = rewrite(names, i, letters, mantra)
         if changed and changed != letters:
             group[0] = group[0]._replace(tokens=_respell(group[0].tokens, changed))
-    out = _fold(forms, starts, names, mantra)
-    for i in longer:
-        out.joins[i][2].append("RV-SK-LEN-01")
-    return out
+    return forms, starts, names, longer
 
 
 def _places(words, stanza, eights=None):

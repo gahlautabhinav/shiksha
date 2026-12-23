@@ -1,0 +1,110 @@
+"""Test 3 of docs/preregistration.md: the text of the pāṭhas against Sātavaḷekar 1940.
+
+The typed pages are not yet checked by the project owner, so these figures are provisional.
+"""
+import re
+
+import pytest
+
+from shiksha_vedanga.exam import units
+from shiksha_vedanga.recite import recite
+from shiksha_vedanga.text import pada_words, phonemes
+from test_order import PASSAGES
+
+PADA = [
+    ("1.1.1", "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् । य॒ज्ञस्य॑ । दे॒वम् । ऋ॒त्विज॑म्"),
+    ("1.1.1", "होता॑रम् । र॒त्न॒ऽधात॑मम्"),
+    ("1.10.1", "गाय॑न्ति । त्वा॒ । गा॒य॒त्रिणः॑ । अर्च॑न्ति । अ॒र्कम् । अ॒र्किणः॑"),
+    ("1.10.1", "ब्र॒ह्माणः॑ । त्वा॒ । श॒त॒क्र॒तो॒ इति॑ शतऽक्रतो । उत् । वं॒शम्ऽइ॑व । ये॒मि॒रे॒"),
+    ("1.20.1", "अ॒यम् । दे॒वाय॑ । जन्म॑ने । स्तोमः॑ । विप्रे॑भिः । आ॒स॒या"),
+    ("1.20.1", "अका॑रि । र॒त्न॒ऽधात॑मः"),
+    ("1.22.19", "विष्णोः॑ । कर्मा॑णि । प॒श्य॒त॒ । यतः॑ । व्र॒तानि॑ । प॒स्प॒शे"),
+    ("1.22.19", "इन्द्र॑स्य । युज्यः॑ । सखा॑"),
+    ("10.97.22", "ओष॑धयः । सम् । व॒द॒न्ते॒ । सोमे॑न । स॒ह । राज्ञा॑"),
+    ("10.97.22", "यस्मै॑ । कृ॒णोति॑ । ब्रा॒ह्म॒णः । तम् । रा॒ज॒न् । पा॒र॒या॒म॒सि॒"),
+]
+MANTRAS = {"ओषधयः": ["10.97.22"], "अग्निम्": ["1.1.1", "1.20.1"], "विष्णोः": ["1.22.19"], "गायन्ति": ["1.10.1"]}
+
+# Slips of the print, docs/rules.md part 3: (page, pāṭha, step) -> the page that prints the engine's form,
+# or None where only the owner can rule.
+SLIPS = {
+    (794, "jata", "1-2-2-1-1-2"): 797,
+    (796, "pushpa-mala", "2-1"): 795,
+    (796, "pushpa-mala", "11-10"): 795,
+    (798, "rekha", "2-3"): 792,
+    (798, "rekha", "3-4"): 792,
+    (805, "ghana", "2-3-3-2-2-3-4-4-3-2-2-3-4"): 794,
+    (804, "ratha-tricakra", "2-1"): None,
+    (806, "ghana", "12=12"): None,
+}
+
+
+def spelt(text):
+    """units() without the three spelling differences allowed for print."""
+    out = [list(u) for u in units(re.sub("[,;–()]", "", text))]
+    if out[-1][0] == "M":  # at a pause the print writes ं or म्
+        out[-1][0] = "m"
+    for u, following in zip(out, out[1:]):
+        if u[0] == "M" and following[0] == "s":
+            u[0] = "~"
+    return out
+
+
+def compared():
+    """(page, pāṭha, unit number, step, matches) for every step on the pages."""
+    for patha, page, lengths, words, rows in PASSAGES:
+        mantras = MANTRAS[words[0]]
+        halves = [pada_words(text + " ॥")[0] for id, text in PADA if id in mantras]
+        got = [p for unit in recite(halves, patha, mantras[0], lengths=lengths) for p in unit]
+        typed = []
+        for k, (numbers, text) in enumerate(rows):
+            steps = numbers.split(" · ")
+            texts = [t for t in re.split("[।॥]| – ", text) if phonemes(t)] if len(steps) > 1 else [text]
+            supplied = False
+            for step, t in zip(steps, texts, strict=True):
+                supplied |= "(" in t
+                typed.append((k, step, None if supplied else t))
+                supplied &= ")" not in t
+        for part, (k, step, text) in zip(got, typed, strict=True):
+            if text is not None:  # not on the page, so not compared
+                yield page, patha, k, step, spelt(part.text) == spelt(text)
+
+
+def test_every_step_matches_the_page_but_the_listed_slips():
+    rows = list(compared())
+    assert {(page, patha, step) for page, patha, _, step, ok in rows if not ok} == set(SLIPS)
+    raw = sum(ok for *_, ok in rows)
+    corrected = sum(ok or SLIPS[page, patha, step] is not None for page, patha, _, step, ok in rows)
+    whole = {}
+    for page, patha, k, _, ok in rows:
+        whole[page, patha, k] = whole.get((page, patha, k), True) and ok
+    assert (len(rows), raw, corrected) == STEPS
+    assert (len(whole), sum(whole.values())) == UNITS
+
+
+def test_a_repetition_already_in_the_padapatha_is_kept():
+    assert said("दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव । क्र॒तु॒ऽविदा॑", "jata")[1] == "दम्प॑ती इ॒वेति॒ दम्प॑तीऽइव"
+
+
+def said(pada, patha):
+    return [p.text for unit in recite([pada_words(pada + " ॥")[0]], patha) for p in unit]
+
+
+@pytest.mark.parametrize(
+    "pada, reversed_, source",
+    [
+        ("अ॒ग्निम् । ई॒ळे॒", "ई॒ळे॒ऽग्निम्", "REV-04; SAT 803"),
+        ("राज॑न् । तम्", "तं राज॑न्", "general rule"),
+        ("मो इति॑ । सु । नः॒", None, "VV 7: ṣatva and ṇatva only in natural order"),
+    ],
+)
+def test_reversed_join(pada, reversed_, source):
+    parts = said(pada, "mala")
+    if reversed_:
+        assert reversed_ in parts
+    else:
+        assert "मो षु" in parts[0] and "सु मो" in " ".join(parts) and "नः॒ सु" in " ".join(parts)
+
+
+STEPS = (445, 437, 443)
+UNITS = (143, 135)
