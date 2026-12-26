@@ -57,7 +57,7 @@ The number pattern of each is simple. The hard part is that a new word order nee
 | Joining words in their natural order, with sandhi and svara | Working; see the main result |
 | Joining words in reversed order, and इति repetitions | Working; checked only against a few printed pages |
 | Full text of the 11 pāṭhas | Working, with the gaps above; open questions are marked |
-| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). Not published. Of {{corpus.krama_rows}} krama rows, {{corpus.krama_generated}} are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where {{corpus.samhita_pass}} of {{corpus.halves}} rows match the source |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). [Download it](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1). Of {{corpus.krama_rows}} krama rows, {{corpus.krama_generated}} are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where {{corpus.samhita_pass}} of {{corpus.halves}} rows match the source |
 | A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
 
 ## Try it
@@ -148,4 +148,4 @@ The long-term aim is one engine for the Śikṣā and Prātiśākhya rules of al
 
 - **Code and documentation:** MIT, see [LICENSE](LICENSE). This does not cover the Vedic text quoted in them.
 - **Vedic text and pāṭhas in this repository** (in the tests, lists, sheet and AI questions): CC BY 4.0, with the same credit as the corpus.
-- **Corpus:** CC BY 4.0, see [LICENSE-CORPUS.md](LICENSE-CORPUS.md). Credit वेद.com for the source text and this project for the pāṭhas made from it. The corpus is not published yet.
+- **Corpus:** CC BY 4.0, see [LICENSE-CORPUS.md](LICENSE-CORPUS.md). Credit वेद.com for the source text and this project for the pāṭhas made from it. It is a [separate download](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1). No reciter has checked it, so keep its `trust` column with the text.
