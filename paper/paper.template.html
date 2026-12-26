@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Śikṣā: a rule engine for the eleven recitation paths of the Ṛgveda</title>
+<style>
+@font-face { font-family: Tiro; src: url(../site/fonts/tiro.woff2) }
+@font-face { font-family: Tiro; src: url(tiro-italic.woff2); font-style: italic }
+@page { size: A4; margin: 22mm 24mm 22mm }
+body { font: 10.4pt/1.45 Tiro, serif; color: #000; margin: 0; hyphens: auto; text-align: justify }
+b { font-weight: 400; font-style: italic }
+h1 { font-size: 20pt; line-height: 1.2; font-weight: 400; text-align: center; margin: 0 6mm 4mm }
+.by { text-align: center; margin: 0 0 6mm; line-height: 1.5 }
+h2 { font-size: 13.5pt; font-weight: 400; margin: 7mm 0 1.5mm; break-after: avoid; text-align: left }
+h3 { font-size: 10.8pt; font-weight: 400; font-style: italic; margin: 4mm 0 1mm; break-after: avoid; text-align: left }
+p { margin: 0 0 2.2mm; orphans: 3; widows: 3 }
+.abs { margin: 0 9mm 5mm; font-size: 9.8pt }
+table { border-collapse: collapse; margin: 1mm auto 0; font-size: 9.2pt; font-variant-numeric: tabular-nums lining-nums; text-align: left; line-height: 1.35 }
+th, td { padding: .8mm 2.2mm; vertical-align: top } th { font-weight: 400; border-top: .9pt solid; border-bottom: .5pt solid }
+tr:last-child td { border-bottom: .9pt solid } .n td:not(:first-child), .n th:not(:first-child) { text-align: right }
+.main td { background: #e9e6dc; print-color-adjust: exact }
+.sum td { border-top: .5pt solid }
+figure { margin: 4mm 0 5mm; break-inside: avoid } figcaption { font-size: 9.2pt; margin: 1.5mm 4mm 0; line-height: 1.4 } .top figcaption { margin: 0 4mm 1.5mm }
+img { width: 100%; display: block } .one { width: 78%; margin: auto } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm }
+.sa { font-size: 11pt; line-height: 1.75; text-align: left }
+ul { margin: 0 0 2.2mm; padding-left: 5mm } li { margin-bottom: .8mm }
+.refs { font-size: 8.8pt; line-height: 1.38; padding-left: 7mm; text-align: left; hyphens: none } .refs li { margin-bottom: 1mm; overflow-wrap: anywhere }
+</style>
+<h1>Śikṣā: a rule engine for the eleven recitation paths of the Ṛgveda, with sandhi and svara</h1>
+<p class="by">Abhinav Gahlaut<br>26 December 2026. Preprint, not peer reviewed</p>
+
+<div class="abs"><p>The Ṛgveda is recited not only as continuous text but along fixed paths (pāṭhas) that repeat and reverse its words. The order of the words is easy to compute. The text is not: each new pair of neighbours needs its own sandhi and its own accents (svara), and for the reversed pairs the source text gives no systematic check. We present Śikṣā, an engine that takes the word-separated text (padapāṭha) of the Śākala śākhā and generates all eleven paths by rule. The rule file has {{rules}} entries, each with a source, mostly the Ṛgveda-Prātiśākhya; a few are recorded but not yet coded. It uses no machine learning. On two maṇḍalas held out and opened once, {{holdout.join_letters}} of natural-order joins agree with the saṃhitā in letters and {{holdout.join_svara}} in letters and svara. All four targets fixed in advance were nevertheless missed. Against a printed edition that was also used in writing the rules, {{print.raw}} of {{print.all}} recitation steps agree. We release the engine, a checker, an interactive map, and a corpus of {{corpus.mantras}} mantras, covering all ten maṇḍalas, in which every row states how far it can be relied on. In a small test, two language models given only the question produced 7 of 25 passages correctly; given our rules, 22 and 21. No reciter has yet checked the output, and reversed joins remain largely unverified.</p></div>
+
+<h2>1. Introduction</h2>
+<p>The Ṛgveda has been handed down by mouth. UNESCO lists Vedic chanting as intangible heritage, noting that practitioners learn complex recitation techniques from childhood to keep the sound of each word unaltered [[unesco]]. Among these techniques are the pāṭhas: three natural ones (saṃhitā, pada, krama) and eight derived ones, the vikṛtis (jaṭā, mālā, śikhā, rekhā, dhvaja, daṇḍa, ratha, ghana). Staal describes krama, jaṭā and ghana as practised by reciters [[staal]]; for living recitation see also Howard [[howard]]. Neelakandhan states that the vikṛtis guard the words, syllables and accents of the Śākala text [[neel]], and Kashyap and Bell have proposed a likeness to error-correcting codes [[kashyap]].</p>
+<p>In jaṭā, words 1 and 2 are said forward, backward and forward again: 1&nbsp;2&nbsp;2&nbsp;1&nbsp;1&nbsp;2. A few lines of code give this order. The difficulty lies in the joins. Here is the first step of the Ṛgveda, अ॒ग्निम् । ई॒ळे॒, in jaṭā:</p>
+<p class="sa" style="text-align:center">{{jata1}}</p>
+<p>The step holds four joins between neighbours: 1–2, 2–2, 2–1 and 1–1 (then 1–2 again). Only the first is in this verse. Across the Ṛgveda, {{reversed}} of the pairs of different neighbouring words also occur somewhere in the opposite order, but that does not settle the reversed join. RV 3.27.2 has ईळे॑ अ॒ग्निम् with its अ kept, while in jaṭā the अ is absorbed, by the Jaṭāpaṭalakārikā [[jpk]] and the printed pages [[sat]]. At every join the accents are worked out afresh. A person must do this by rule and by training. A program must do it by rule, and must be able to say which rule.</p>
+<p>This paper makes four contributions:</p>
+<ul><li>an engine for all eleven paths of the Ṛgveda, Śākala śākhā, in which each rule carries its source and a confidence level (Section 3);</li>
+<li>an evaluation planned in advance, with a hold-out opened once, and its failures reported (Sections 4 and 5);</li>
+<li>an open corpus of the whole Ṛgveda with a trust level on every row, described maṇḍala by maṇḍala, and a map for reading it (Sections 6 and 7);</li>
+<li>a small test of two language models on the same task, with and without the rules (Section 8).</li></ul>
+
+<h2>2. Related work</h2>
+<p><b>Pāṭha software.</b> This is not the first program to generate pāṭhas. The Veda VMS project credits V. Raja with a program that produces Taittirīya jaṭā and ghana from the separate words, applying rules and marking svaras [[vms]]; we found no public code. <i>vyasa-patha</i> is an open-source generator of pada, krama and jaṭā in the manner of the Ṛgveda, with forward sandhi and accents [[vyasa]]. <i>VedicChant</i> generates the word orders of the eight vikṛtis and lists sandhi as not handled [[chant]]. We know of no published engine that covers all eleven paths of the Ṛgveda with cited rules for sandhi and svara, but our search was not exhaustive. We have not compared our output with that of these tools.</p>
+<p><b>Computational Sanskrit.</b> Much work on sandhi runs the other way, from joined text to words, with finite-state tools [[huet]], lexicon-driven interfaces [[goyal]] or neural networks [[hellwig]]. Rule-based systems have modelled Pāṇini's grammar, for example [[mishra]]. Our rules are those of a Prātiśākhya, which describes one śākhā. For Vedic there are a research platform [[vedaweb]] and a treebank [[treebank]], and recent work reports the difficulty of aligning padapāṭha data from different sources [[krishnan]]. Accents have been restored with neural models [[tsuka, rajeev]]. We start from an accented padapāṭha and derive the accents of each join by rule.</p>
+
+<h2>3. The engine</h2>
+<h3>Sources and scope</h3>
+<p>The engine covers one śākhā and does not borrow rules from other Vedas. Authority runs in this order: the Ṛgveda-Prātiśākhya of Śaunaka [[rpr]], the treatises on jaṭā and the other vikṛtis [[jpk, thibaut, vv]], and the recitation pages of Sātavaḷekar's edition [[sat]], which print all eleven paths of RV 10.97.22. Where the sources disagree or are silent, the point is marked open, or the author has chosen a reading and the output says so. The rule file lists each rule with its source, how that source was read, and our confidence. The main rules for reversed joins rest on the Jaṭāpaṭalakārikā, which we read only in an online copy that has not been checked against a printed edition.</p>
+<h3>Three layers</h3>
+<p><b>Order</b> maps a path and the number of words to a sequence of word numbers and pauses (Table 1). It contains no Sanskrit. <b>Join</b> takes neighbouring words and returns the joined text with svara and the ids of the rules used. <b>Text</b> reads and normalises the padapāṭha: compounds, words marked with इति, half-verses.</p>
+<h3>Forward and reversed joins</h3>
+<p>Forward joins follow krama. Reversed joins are made from the separate words. Changes that krama sandhi makes to ष and ण, and its lengthening of vowels, are not made there; vowel sandhi is. Some words lose their protection from sandhi (pragṛhya) when reversed. Whether kampa is kept in a reversed join is disputed between the sources; one reading was chosen, and every row it touches is marked. Certain words are repeated with इति, and some krama and jaṭā units take three or more words.</p>
+<p>Many facts are lexical: the Prātiśākhya names particular words and places. These sit in lists, apart from the general rules, and the hold-out score is also reported without them ({{exceptions}} entries). The tests guided which parts of the Prātiśākhya were read next, but a word entered a list only with a sūtra behind it. One exception is a list of 25 words in ओ, whose membership the project itself decided by meaning; leaving it out does not change the hold-out score. Some single words that the sūtras name are written into the code and stay in the score without lists.</p>
+<figure class="top"><figcaption><b>Table 1.</b> The eleven paths for a half-verse of six words. “6=6” is the last word repeated with इति. A single bar is a pause and a double bar ends a unit. Mālā, ratha and ghana have more than one printed kind; the default is shown.</figcaption>
+<table><tr><th>Path<th>Order
+<tr><td>saṃhitā<td>123456
+<tr><td>pada<td>1 । 2 । 3 । 4 । 5 । 6
+<tr><td>krama<td>12 । 23 । 34 । 45 । 56 । 6=6
+<tr><td>jaṭā<td>122112 ॥ 233223 ॥ 344334 ॥ 455445 ॥ 566556 ॥ 6=6
+<tr><td>mālā<td>12 । 6=6 ॥ 23 । 65 ॥ 34 । 54 ॥ 45 । 43 ॥ 56 । 32 ॥ 6=6 । 21
+<tr><td>śikhā<td>1221123 ॥ 2332234 ॥ 3443345 ॥ 4554456 ॥ 566556 ॥ 6=6
+<tr><td>rekhā<td>12 । 21 । 12 ॥ 234 । 432 । 23 ॥ 3456 । 6543 । 34 ॥ 45 । 56 । 6=6
+<tr><td>dhvaja<td>first krama step of the mantra with the last, second with the last but one, and so on
+<tr><td>daṇḍa<td>12 ॥ 21 । 12 । 23 ॥ 321 । 12 । 23 । 34 ॥ … ॥ 654321 । 12 । 23 । 34 । 45 । 56 ॥ 6=6
+<tr><td>ratha<td>daṇḍa on two equal halves, side by side
+<tr><td>ghana<td>1221123321123 ॥ 2332234432234 ॥ 3443345543345 ॥ 4554456654456 ॥ 566556 ॥ 6=6
+</table></figure>
+<h3>Checker</h3>
+<p>The checker takes a pasted recitation, aligns it by syllable with the engine's own text, and names the step, the word and the rules of the nearest join. It is available on the command line, as a local page and as a server for AI tools. Where the engine is wrong, the checker is wrong too.</p>
+
+<h2>4. How the engine was tested</h2>
+<p><b>Rebuild test.</b> We join the padapāṭha in natural order and compare the result with the saṃhitā. A join counts only if every letter agrees, and in the stricter score every svara as well. The text is that of <span class="sa" style="font-size:inherit;line-height:inherit">वेद</span>.com, used unchanged. Corrections approved by the author are kept in a separate list and are not used for the hold-out score.</p>
+<p><b>Hold-out.</b> Before any engine code was written, we fixed the targets, the eleven orders and the split in a dated document that is now public with its history: maṇḍalas 4 and 8 for the hold-out, the other eight for development. Earlier, characters, words and two spelling habits had been counted over the whole text, these two included. The Prātiśākhya describes the whole Ṛgveda, so its lists already contain irregular words of maṇḍalas 4 and 8. The hold-out therefore tests how well the rules were turned into code, not whether unknown exceptions would be found. It was opened once. Later rule changes are labelled as such, and the score was not replaced.</p>
+<p><b>Print test.</b> The recitation pages of [[sat]] were typed and compared step by step. An AI model did the typing and other AI sessions proofread it against the page images. The plan had the author check the typing before it counted; that was not done. The pages had been read before the rules were written, so this measures consistency and is not an independent test.</p>
+
+<h2>5. Results</h2>
+<figure class="top"><figcaption><b>Table 2.</b> Agreement with the saṃhitā. The first row is the result of this paper. The last three are context: the development part guided the rules, and the post-hold-out row follows changes made after its mismatches were read.</figcaption>
+<table class="n"><tr><th><th>Joins,<br>letters<th>Joins,<br>with svara<th>Half-verses,<br>letters<th>Half-verses,<br>with svara
+<tr class=main><td>Hold-out (maṇḍalas 4 and 8)<td>{{holdout.join_letters}}<td>{{holdout.join_svara}}<td>{{holdout.half_letters}}<td>{{holdout.half_svara}}
+<tr><td>Target fixed in advance<td>{{target.join_letters}}<td>{{target.join_svara}}<td>{{target.half_letters}}<td>{{target.half_svara}}
+<tr><td>Hold-out without word lists<td>{{bare.join_letters}}<td>{{bare.join_svara}}<td>{{bare.half_letters}}<td>{{bare.half_svara}}
+<tr><td>Development, text as typed<td>{{dev.join_letters}}<td>{{dev.join_svara}}<td>{{dev.half_letters}}<td>{{dev.half_svara}}
+<tr><td>Development, corrected text<td>{{fixed.join_letters}}<td>{{fixed.join_svara}}<td>{{fixed.half_letters}}<td>{{fixed.half_svara}}
+<tr><td>Post-hold-out<td>{{post.join_letters}}<td>{{post.join_svara}}<td>{{post.half_letters}}<td>{{post.half_svara}}
+</table></figure>
+<p>All four targets were missed (Table 2). Placing the words side by side without any change gives {{holdout.base_letters}} of the joins in letters. On the joins that do need a change, the engine reaches {{holdout.changed_letters}} in letters and {{holdout.changed_svara}} with svara. Half-verse scores are lower because one wrong join spoils the whole half.</p>
+<p>To see what lies behind the misses, {{sample.all}} hold-out mismatches were drawn by a rule fixed beforehand and sorted by an AI model. It judged {{sample.slips}} to be typing slips in the source text, 22 our own faults, 11 other spellings, 2 irregular words and 2 undecided. If such slips were removed throughout, the four figures would be about {{estimate.join_letters}}, {{estimate.join_svara}}, {{estimate.half_letters}} and {{estimate.half_svara}}. This is an estimate and not a score, and most of these slips have not been ruled on.</p>
+<p>In the print test, {{print.raw}} of {{print.all}} steps agree. The first run gave 355. The difference is one spelling habit, ं or म् for a final म् at a pause, which the print writes both ways and which we then chose to ignore; the plan had not foreseen it. We count the other {{print.slips}} as slips of the print: another page shows {{print.page}} of them, and the author ruled on {{print.owner}}. This is the only evidence we have on reversed joins.</p>
+
+<h2>6. The corpus, maṇḍala by maṇḍala</h2>
+<p>The engine was run over the whole Ṛgveda. The corpus has one file for each path and one row for each half-verse, or for the whole mantra where the path needs it. Each row holds the text, the rule ids, notes on open questions, and a trust level: <i>printed</i> (agrees with a printed page), <i>source</i> (copied padapāṭha), <i>rebuild-pass</i> (all joins natural and equal to the saṃhitā) or <i>generated</i> (rules only). In saṃhitā, {{corpus.samhita_pass}} of {{corpus.halves}} rows are rebuild-pass or printed. In krama, {{corpus.krama_generated}} of {{corpus.krama_rows}} are only generated, and the vikṛtis are alike. A further level, <i>reviewed</i>, is reserved for rows marked correct by a reciter. It is empty.</p>
+<figure class="top"><figcaption><b>Table 3.</b> The ten maṇḍalas. “Joins” and “Halves” give agreement with the saṃhitā in letters and svara, with the present rules and the approved corrections, so they describe the corpus and are not test results. “Links” counts pairs of hymns that share a half-verse of three words or more, or any five words in a row, within the maṇḍala and with others. † Hold-out maṇḍala; the rules were changed after it was opened.</figcaption>
+<table class="n"><tr><th>Maṇḍala<th>Hymns<th>Mantras<th>Half-verses<th>Words<th>Words per<br>mantra<th>Joins<th>Halves<th>Links<br>within<th>Links<br>outside
+{{mandala_rows}}
+</table></figure>
+<p>The short notes below are drawn from the corpus. Names are found by the beginning of the word form in the padapāṭha, so derived words and compounds are included. The traditional attributions are given only for orientation.</p>
+{{mandala_notes}}
+
+<h2>7. A map for reading</h2>
+<figure><img class="one" src="fig1.jpg"><figcaption><b>Figure 1.</b> The whole Ṛgveda. The {{hymns}} hymns stand in order round the wheel, clockwise from 1.1 at the top; numerals mark the ten maṇḍalas. Each branch is a mantra and each small star a word. Inside are names and a few frequent words, with a thread to every hymn that has a word beginning so. A name leans toward the maṇḍalas that use it more than the others do. Order, counts and threads are data; bends, depth and colours are only drawing.</figcaption></figure>
+<p>A corpus of about {{rows}} rows is hard to approach as files. We therefore made an interactive map (Figure 1) that runs in a browser at <b>gahlautabhinav.github.io/shiksha</b>. The idea of showing a corpus as one connected body came from the wiring diagram of the fruit fly's brain [[flywire]]; no scientific likeness is meant. A reader can open any mantra in any path that exists for it, watch the recitation move from word to word in the exact order of the path, see the rules used and the trust level, and follow links to hymns that share a passage. Searching for a word lights up every hymn that has it (Figure 2).</p>
+<figure><div class="two"><img src="fig2a.jpg"><img src="fig2b.jpg"></div><figcaption><b>Figure 2.</b> Left: hymns with a word beginning अग्नि. Right: hymns with a word beginning इन्दु. Maṇḍala 9, at the left of the wheel, is almost dark in the first and bright in the second.</figcaption></figure>
+
+<h2>8. Can language models do this?</h2>
+<p>We asked Claude Sonnet 5.6 (medium effort) and Gemini Helium (high effort) to produce 25 passages whose answer is known from print, and to correct 16 texts, 12 with one planted mistake and 4 clean. Each question was put twice: alone, and with a statement of our rules. Sonnet had no tools. Gemini's web search has no documented switch, so its logs were searched for tool use, and none was found. There was one run for each of the {{questions}} questions. Three had been planned; the number was cut to save usage before anything was scored.</p>
+<figure class="top"><figcaption><b>Table 4.</b> Language models on the same task. One run each; rough counts.</figcaption>{{ai_table}}</figure>
+<p>Without the rules, neither model got any mālā, rekhā, daṇḍa, dhvaja or ratha passage completely right. With the rules, both improved greatly, and both corrected all planted mistakes in either condition. Related work asks how far models learn a language from a grammar placed in the prompt [[tanzer]] and finds that worked examples matter more than explanation [[aycock]], and that applying given rules is not automatic [[arena]]. Our prompt states rules and orders; we did not separate the effect of its parts.</p>
+<p>The limits are plain. Of the {{ai.items}} passages, {{ai.one_mantra}} come from one mantra. The printed answers are online and may be in the training data. A few failures are open to dispute: some rest on a single printed form, and two in each model follow from a gap in our own rules text. The scores were left unchanged. With one run each, the difference between the two models means nothing.</p>
+
+<h2>9. Limitations</h2>
+<ul><li><b>No reciter has checked the text.</b> A sheet of 34 items is ready. Until it is marked, the output is “generated by the cited rules” and nothing more. It does not replace learning from a teacher.</li>
+<li><b>Reversed joins</b> cannot be tested against the saṃhitā and rest on few printed pages.</li>
+<li><b>Ratha</b> is missing for {{corpus.no_ratha}} mantras, because we found no Ṛgveda source for halves of unequal length.</li>
+<li><b>Repeated passages</b> (samaya) are flagged in {{corpus.samaya}} half-verses but not given their special treatment.</li>
+<li><b>Units of three or more words</b> are made only in krama and jaṭā. Words split by another word are not handled, so paths of RV 5.2.7, 9.86.42 and 10.64.3 come out wrong.</li>
+<li>In {{corpus.differs}} of {{corpus.halves}} half-verses the engine's saṃhitā is not exactly that of the source.</li>
+<li>Many rules were read in scanned text and not on the page image. The rule file says which.</li></ul>
+
+<h2>10. Conclusion</h2>
+<p>The word orders of the pāṭhas are simple, and the joins are not. A set of cited rules can produce most natural-order joins of the Ṛgveda correctly, though not as many as we had aimed for, and it can show its reasons. For the reversed joins the rules exist but the evidence is thin, and only reciters can supply it. The next step is therefore not more code but a reciter's judgement, after which the corpus will be rebuilt and its trust levels raised where they deserve it. The longer aim is to treat the other Vedas in the same way, each by its own Prātiśākhya.</p>
+
+<h2>Availability</h2>
+<p>Code, rules, tests, plan and AI answers: github.com/gahlautabhinav/shiksha (MIT). Corpus: release <i>corpus-1</i> there (CC BY 4.0). The credit for the source text goes to वेद.com.</p>
+<h2>Use of AI</h2>
+<p>Much of the code, the rule lists, the documentation and the draft of this paper were written with AI models, mainly Claude, under the author's direction. The author decided the questions of tradition that were raised and approved the eleven orders one by one; the joining rules were not approved one by one. Claude belongs to the same family as one of the two models tested in Section 8. Fresh AI sessions reviewed the work; this is a self-audit and not an independent one.</p>
+<h2>References</h2>
+{{refs}}
+</html>

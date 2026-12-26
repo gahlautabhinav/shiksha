@@ -31,3 +31,4 @@ ai_test/answers/*.failed.log
 # built by tools/build_corpus.py; large, and shared separately
 corpus/
 _site/
+paper/paper.html

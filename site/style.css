@@ -1,7 +1,7 @@
 @font-face { font-family: Tiro; src: url(fonts/tiro.woff2) format("woff2"); font-display: swap }
-:root { --ink: #f4f0e4; --soft: #bdb7a6; --line: #4a463c; --c: #ffd93b; color-scheme: dark; accent-color: var(--c) }
+:root { --ink: #f4f0e4; --soft: #bdb7a6; --line: #4a463c; --c: #e8b860; --bg: #080705; color-scheme: dark; accent-color: var(--c) }
 * { box-sizing: border-box }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--ink); font: 1.0625rem/1.5 Tiro, serif }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 1.0625rem/1.5 Tiro, serif }
 ::selection { background: var(--c); color: #000 }
 :focus-visible { outline: 2px solid var(--c); outline-offset: 3px }
 [hidden] { display: none !important }
@@ -22,11 +22,12 @@ button:hover { border-color: var(--ink) }
 button:disabled { opacity: .4; cursor: default }
 .link { border: 0; padding: 0; min-height: 0 }
 .icon { border: 0; padding: .6rem; line-height: 0; min-width: 2.75rem }
-input, select { background: #000; border: 1px solid var(--line); border-radius: 3px; padding: .45rem .7rem; min-height: 2.6rem; caret-color: var(--c) }
+input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: .45rem .7rem; min-height: 2.6rem; caret-color: var(--c) }
 input::placeholder { color: #a39d8d; opacity: 1 }
 
-header { position: fixed; left: clamp(1rem, 3vw, 2.5rem); top: clamp(1rem, 3vw, 2rem); width: min(21rem, calc(100vw - 2rem)); pointer-events: none; text-shadow: 0 1px 10px #000 }
+header { position: fixed; left: clamp(1rem, 3vw, 2.5rem); top: clamp(1rem, 3vw, 2rem); width: min(21rem, calc(100vw - 2rem)); z-index: 1; pointer-events: none; text-shadow: 0 1px 10px #000 }
 header > p { color: var(--ink); text-wrap: pretty }
+.near header > p { visibility: hidden }
 #find { position: fixed; right: clamp(1rem, 3vw, 2.5rem); top: clamp(1rem, 3vw, 2rem); width: min(21rem, calc(100vw - 2rem)) }
 .reading #find { right: auto; left: clamp(1rem, 3vw, 2.5rem); top: auto; bottom: 8.5rem }
 .reading #strip { right: calc(min(30rem, 40vw) + 1.5rem) }
@@ -41,12 +42,16 @@ header > p { color: var(--ink); text-wrap: pretty }
 #strip button:hover, #strip button[aria-pressed=true] { border-top-width: 12px }
 footer { position: fixed; left: clamp(1rem, 3vw, 2.5rem); bottom: 1rem; display: flex; gap: 1.6rem; color: var(--soft); font-size: 1rem }
 
-#tip { position: fixed; z-index: 3; pointer-events: none; padding: .15rem .55rem; background: #000; border: 1px solid var(--c); border-radius: 3px; white-space: nowrap }
+#tip { position: fixed; z-index: 3; pointer-events: none; padding: .15rem .55rem; background: var(--bg); border: 1px solid var(--c); border-radius: 3px; white-space: nowrap }
+#names button, #names span { position: fixed; left: 0; top: 0; visibility: hidden; white-space: nowrap; text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg) }
+#names button { border: 0; padding: .15rem .3rem; min-height: 0; line-height: 1.1; color: #e9dfc6 }
+#names button:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em }
+#names span { font-size: 1.5rem; pointer-events: none }
 #words { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
 #words span { position: absolute; left: 0; top: 0; font-size: 1.05rem; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 4px #000, 0 1px 8px #000; color: var(--soft) }
 #words span.on { color: #fff; font-size: 1.6rem }
 
-#panel { position: fixed; z-index: 2; right: 0; top: 0; bottom: 0; width: min(30rem, 40vw); background: #000; border-left: 1px solid var(--line); overflow-y: auto; padding: 1.8rem 1.8rem 2.5rem; scrollbar-color: var(--line) #000 }
+#panel { position: fixed; z-index: 2; right: 0; top: 0; bottom: 0; width: min(30rem, 40vw); background: var(--bg); border-left: 1px solid var(--line); overflow-y: auto; padding: 1.8rem 1.8rem 2.5rem; scrollbar-color: var(--line) #000 }
 #close { position: absolute; right: .8rem; top: 1.2rem }
 .meta { color: var(--soft) }
 .step { display: flex; gap: .5rem; margin: 1.2rem 0 }
@@ -63,7 +68,7 @@ fieldset input:disabled + span { color: #8b8678; text-decoration: line-through }
 .text { font-size: 1.45rem; line-height: 2; margin: 1.3rem 0 .4rem; overflow-wrap: anywhere }
 .text b { font-weight: 400; border-radius: 3px; padding: .1em .12em; margin: 0 -.12em }
 .text b.on { background: var(--c); color: #000 }
-.trust { margin: .4rem 0 1rem }
+.text .trust { font-size: 1rem; line-height: 1.45; margin: .3rem 0 1.1rem }
 .trace { display: flex; align-items: center; gap: .9rem }
 .trace button { background: var(--c); border-color: var(--c); color: #000 }
 .trace output { font-size: 1.3rem; font-variant-numeric: tabular-nums lining-nums; min-width: 0 }
@@ -74,7 +79,7 @@ summary { cursor: pointer; color: var(--c) }
 details li { padding: .45rem 0; overflow-wrap: anywhere }
 .more { max-height: 60vh; overflow-y: auto }
 
-dialog { width: min(38rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); background: #000; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 1.8rem; overscroll-behavior: contain }
+dialog { width: min(38rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 1.8rem; overscroll-behavior: contain }
 dialog::backdrop { background: rgb(0 0 0 / .7) }
 dialog p { margin-top: .7rem; max-width: 65ch } dialog h3 + p { margin-top: 0 }
 dialog form { margin-top: 1.6rem }

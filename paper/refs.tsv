@@ -1,0 +1,26 @@
+staal	J. F. Staal. <i>Nambudiri Veda Recitation</i>. Mouton, 's-Gravenhage, 1961.
+howard	W. Howard. <i>Veda Recitation in Vārāṇasī</i>. Motilal Banarsidass, Delhi, 1986.
+unesco	UNESCO. Tradition of Vedic chanting. Representative List of the Intangible Cultural Heritage of Humanity, 2008. ich.unesco.org/en/RL/tradition-of-vedic-chanting-00062
+neel	C. M. Neelakandhan. Techniques for the Recitation of Śākalasaṃhitā Prevalent in Kerala Tradition. Vedic Heritage Portal, no date.
+kashyap	R. L. Kashyap and M. R. Bell. Error correcting code-like chanting procedures in ancient India. In <i>Mathematics</i>, Sri Aurobindo Kapali Shastry Institute of Vedic Culture, Bangalore, no date.
+rpr	Mangal Deva Shastri (ed. and tr.). <i>The Ṛgveda-Prātiśākhya with the Commentary of Uvaṭa</i>. Vol. 2, 1931; vol. 3 (English), 1937.
+vv	Satyavrata Sāmaśramin (ed.). <i>Vikṛtivallī</i>. 1890. archive.org/details/vikrtivalli
+jpk	<i>जटापटलकारिका</i> (Jaṭāpaṭalakārikā). Sanskrit Wikisource, sa.wikisource.org. Online transcription, no printed edition named.
+thibaut	G. Thibaut (ed.). <i>Das Jaṭāpaṭala</i>. F. A. Brockhaus, Leipzig, 1870.
+sat	Shripad Damodar Sātavaḷekar (ed.). <i>Ṛgveda-saṃhitā</i>. Svādhyāya Maṇḍala, Aundh, 1940.
+huet	G. Huet. A functional toolkit for morphological and phonological processing, application to a Sanskrit tagger. <i>Journal of Functional Programming</i> 15(4): 573–614, 2005. doi:10.1017/S0956796804005416
+goyal	P. Goyal and G. Huet. Design and analysis of a lean interface for Sanskrit corpus annotation. <i>Journal of Language Modelling</i> 4(2), 2016. doi:10.15398/jlm.v4i2.108
+hellwig	O. Hellwig and S. Nehrdich. Sanskrit Word Segmentation Using Character-level Recurrent and Convolutional Neural Networks. <i>EMNLP</i>, 2754–2763, 2018. doi:10.18653/v1/D18-1295
+mishra	A. Mishra. Simulating the Pāṇinian System of Sanskrit Grammar. In <i>Sanskrit Computational Linguistics</i>, LNCS, 127–138, 2009. doi:10.1007/978-3-642-00155-0_4
+vedaweb	B. Kiss, D. Kölligan, F. Mondaca, C. Neuefeind, U. Reinöhl and P. Sahle. It Takes a Village: Co-developing VedaWeb, a Digital Research Platform for Old Indo-Aryan Texts. <i>DHN Publications</i> 2(2): 35–44, 2019. doi:10.5617/dhnbpub.11130
+treebank	O. Hellwig, S. Scarlata, E. Ackermann and P. Widmer. The Treebank of Vedic Sanskrit. <i>LREC</i>, 2020. aclanthology.org/2020.lrec-1.632
+krishnan	S. Krishnan, S. Gayathri, A. Kulkarni and O. Hellwig. Challenges in Processing Vedic Sanskrit: Towards creating a normalized dataset for the Ṛgveda-saṃhitā. <i>Computational Sanskrit and Digital Humanities, WSC</i>, 131–147, 2025. aclanthology.org/2025.wsc-csdh.9
+tsuka	Y. Tsukagoshi and I. Ohmukai. Automatic Accent Restoration in Vedic Sanskrit with Neural Language Models. <i>BHASHA</i>, 83–90, 2025. doi:10.18653/v1/2025.bhasha-1.7
+rajeev	Akhil Rajeev P and A. Kulkarni. Accent Placement Models for Rigvedic Sanskrit Text. <i>BHASHA</i>, 122–126, 2025. doi:10.18653/v1/2025.bhasha-1.11
+vms	Veda VMS. Taittirīya Saṃhitā 5.1, Jaṭā (Malayalam), version 1.0, 2024. vedavms.in
+vyasa	Project Vyasa. <i>vyasa-patha</i>, software, 2026. github.com/project-vyasa/vyutils
+chant	D. Miriyala. <i>VedicChant</i>, software, 2017. github.com/mdileep/VedicChant
+tanzer	G. Tanzer, M. Suzgun, E. Visser, D. Jurafsky and L. Melas-Kyriazi. A Benchmark for Learning to Translate a New Language from One Grammar Book. arXiv:2309.16575, 2023.
+aycock	S. Aycock, D. Stap, D. Wu, C. Monz and K. Sima'an. Can LLMs Really Learn to Translate a Low-Resource Language from One Grammar Book? arXiv:2409.19151, 2024.
+arena	R. Zhou, W. Hua, L. Pan, S. Cheng, X. Wu, E. Yu and W. Y. Wang. RuleArena: A Benchmark for Rule-Guided Reasoning with LLMs in Real-World Scenarios. <i>ACL</i>, 550–572, 2025. doi:10.18653/v1/2025.acl-long.27
+flywire	S. Dorkenwald, A. Matsliah, A. R. Sterling, P. Schlegel et al. Neuronal wiring diagram of an adult brain. <i>Nature</i> 634: 124–138, 2024. doi:10.1038/s41586-024-07558-y

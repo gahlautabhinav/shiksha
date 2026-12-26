@@ -4,6 +4,8 @@
 
 **Status: in development.** Version 1 covers one Veda and one śākhā: the Ṛgveda, Śākala śākhā. **No reciter has checked its text yet.**
 
+The work is described in a [paper](paper/shiksha.pdf) (preprint, not peer reviewed), and the whole text can be read in an [interactive map](https://gahlautabhinav.github.io/shiksha/).
+
 ## Main result
 
 The engine joins the separate words of the padapāṭha and is compared with the saṃhitā, letter by letter and svara by svara. The rules were written on eight maṇḍalas. The other two (4 and 8) were the hold-out, opened once. (Before the engine existed, characters, words and two spelling habits had been counted over the whole text, these two included.) The targets were fixed before the engine was written.
@@ -16,7 +18,7 @@ The engine joins the separate words of the padapāṭha and is compared with the
 
 **{{verdict.all}}** For comparison, writing the words side by side with no change gets {{holdout.base_letters}} of the joins right in letters. On the joins that need a change, the engine gets {{holdout.changed_letters}} right in letters and {{holdout.changed_svara}} with svara. Without the exceptions (rules and lists for particular words, mostly from the Prātiśākhya), the four scores are {{bare.join_letters}}, {{bare.join_svara}}, {{bare.half_letters}} and {{bare.half_svara}}.
 
-This says nothing about reversed joins, which the saṃhitā does not contain.
+This says nothing about reversed joins. Some of those word pairs occur elsewhere in the saṃhitā, but often with other sandhi, so it is no test of them.
 
 **Other figures. None of them is the result:**
 
@@ -36,7 +38,7 @@ What was fixed in advance, and the later changes to the rules, the tests and the
 - **Ratha is missing for {{corpus.no_ratha}} of {{corpus.mantras}} mantras,** because we found no Ṛgveda source for halves of unequal length.
 - **Repeated passages (samaya) are only flagged,** not handled in their special way: {{corpus.samaya}} half-verses.
 - **Units of three or more words** are made only in krama and jaṭā. In the other vikṛtis this is not settled ({{corpus.longer}} half-verses in ghana).
-- **A word split by another word** (RPr 2.78) is not handled, so RV 5.2.7, 9.86.42 and 10.64.3 come out wrong.
+- **A word split by another word** (RPr 2.78) is not handled, so pāṭhas of RV 5.2.7, 9.86.42 and 10.64.3 come out wrong.
 - **In {{corpus.differs}} of {{corpus.halves}} half-verses** the engine's saṃhitā is not exactly that of the source, so a join there may be wrong in every pāṭha.
 - Some rules are a choice between sources, or rest on a single example. The places we know of are marked in the output, and the open questions are listed in [docs/rules.md](docs/rules.md).
 
@@ -47,7 +49,7 @@ The Ṛgveda is recited in 11 ways, called pāṭhas:
 - three natural ones: saṃhitā, pada, krama
 - eight built from them: jaṭā, mālā, śikhā, rekhā, dhvaja, daṇḍa, ratha, ghana
 
-The number pattern of each is simple. The hard part is that a new word order needs new sandhi and new svara, and the reversed joins do not occur in the saṃhitā at all. The engine works these out by rules, and names the rule behind a join. It uses no machine learning.
+The number pattern of each is simple. The hard part is that a new word order needs new sandhi and new svara, and the saṃhitā gives no systematic check of the reversed joins. The engine works these out by rules, and names the rule behind a join. It uses no machine learning.
 
 ## What works today
 
@@ -57,7 +59,7 @@ The number pattern of each is simple. The hard part is that a new word order nee
 | Joining words in their natural order, with sandhi and svara | Working; see the main result |
 | Joining words in reversed order, and इति repetitions | Working; checked only against a few printed pages |
 | Full text of the 11 pāṭhas | Working, with the gaps above; open questions are marked |
-| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). [Download it](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1), or read it in the [map of the Ṛgveda](https://gahlautabhinav.github.io/shiksha/), where each hymn is drawn as a neuron (`site/`, built by `tools/build_site.py`). Of {{corpus.krama_rows}} krama rows, {{corpus.krama_generated}} are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where {{corpus.samhita_pass}} of {{corpus.halves}} rows match the source |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). [Download it](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1), or read it in the [map of the Ṛgveda](https://gahlautabhinav.github.io/shiksha/), where every word is a star and the hymns stand in order round a wheel (`site/`, built by `tools/build_site.py`). Of {{corpus.krama_rows}} krama rows, {{corpus.krama_generated}} are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where {{corpus.samhita_pass}} of {{corpus.halves}} rows match the source |
 | A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
 
 ## Try it

@@ -7,11 +7,7 @@ const DEVA = '०१२३४५६७८९', deva = n => String(n).replace(/\d
 const count = (n, one) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`
 const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(`${r.status} ${url}`); return r.json() }
 
-const COLOUR = ['#ff5a4f', '#ff9838', '#ffd93b', '#a9e34b', '#3fd67f', '#2ed3c6', '#3db0ff', '#7d86ff', '#bd74ff', '#ff62b8']
-// Where each maṇḍala sits: centre and radii. Artistic; only the size follows the number of words.
-const PLACE = [
-  [-2.12, .1, 0, .64, 1.18, .76], [-.84, -.34, .12, .62, .46, .5], [-1.0, .36, 0, .62, .5, .52], [-.4, .6, -.08, .56, .5, .5], [.4, .6, -.08, .56, .5, .5],
-  [1.0, .36, 0, .62, .52, .54], [.86, -.36, .12, .66, .5, .54], [0, -.66, .1, .84, .5, .56], [0, .02, .2, .66, .42, .46], [2.12, .1, 0, .62, 1.12, .74]]
+const COLOUR = ['#d98a5a', '#dd975a', '#e0a45c', '#e2b062', '#dfba6c', '#d6c07c', '#c8c08a', '#b3b699', '#e6dcc0', '#d39a72']
 const PATHA = { samhita: 'saṃhitā', pada: 'pada', krama: 'krama', jata: 'jaṭā', mala: 'mālā', shikha: 'śikhā', rekha: 'rekhā', dhvaja: 'dhvaja', danda: 'daṇḍa', ratha: 'ratha', ghana: 'ghana' }
 const TRUST = {
   printed: 'Matches a printed page.', source: 'Copied from the padapāṭha, not made by rules.',
@@ -26,116 +22,120 @@ const books = COLOUR.map((c, i) => { const h = hymns.filter(h => h.m === i + 1);
 /* ---------- shapes ---------- */
 function random(seed) { return () => { seed = seed + 0x6d2b79f5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-const F = 14 // floats per segment: from 3, to 3, width, time, hymn, branch, colour 3, spare
-const seg = [], soma = [], wordAt = [], mantraFrom = []
-let words = 0
+const F = 14 // floats per line: from 3, to 3, width, time, hymn, branch (or the other end), colour 3, kind
+const D = 10 // floats per star: place 3, size, hymn (or name), mantra, colour 3, kind
+const seg = [], star = [], wordAt = [], mantraFrom = [], glow = (c, k) => c.map(x => x * k)
+const RING = 1.27, GAP = .02, OPEN = .2, total = books.reduce((s, b) => s + b.words, 0)
+let words = 0, turn = OPEN / 2 // the opening at the top is where 10.191 ends and 1.1 begins
 for (const book of books) {
-  const [cx, cy, cz, rx, ry, rz] = PLACE[COLOUR.indexOf(book.c)], base = rgb(book.c), side = Math.abs(cx) > 2 ? Math.sign(cx) : 0
-  book.h.forEach((h, k) => {
-    const r = random(h.i * 7919 + 17), g = () => r() + r() + r() - 1.5
-    // cell bodies sit on the rind, fibres run inward, as in an insect brain
-    const u = 1 - 2 * (k + .5) / book.h.length, a = k * 2.39996 + r() * .5, s = Math.sqrt(1 - u * u)
-    let p = [s * Math.cos(a), u, s * Math.sin(a)]
-    if (side) p[0] = side * Math.abs(p[0]) * .8 + side * .25
-    p = p.map(x => x * (.97 + r() * .1))
-    const tint = .72 + r() * .5, white = Math.max(0, r() - .55) * .7, col = base.map((c, j) => Math.min(1, (c * tint + (base[(j + 1) % 3] - c) * .16 * g()) * (1 - white) + white))
-    const real = q => [cx + q[0] * rx - side * q[1] * q[1] * .28, cy + q[1] * ry, cz + q[2] * rz]
-    const put = (a, b, w, t, mi) => seg.push(...real(a), ...real(b), w, t, h.i, mi, ...col, 0)
-    const size = h.sizes.reduce((a, b) => a + b)
-    soma.push(...real(p), .010 + Math.cbrt(size) * .0019, h.i, ...col)
-    const goal = side ? [-side * (.2 + r() * .6), p[1] * .85, p[2] * .55] : [g() * .45, g() * .45, g() * .45]
-    const nodes = []; let q = p, d = [0, 0, 0]
-    const thick = .0055 + Math.sqrt(size) * .00022, trunk = 12
-    for (let i = 0; i < trunk; i++) {
-      const n = q.map((x, j) => x + (goal[j] - x) / (trunk - i) + g() * .035); put(q, n, thick * (1 - i / trunk * .45), i / trunk * .3, -1); q = n
-      nodes.push([q, d, .3 * (i + 1) / trunk])
-    }
-    h.hub = real(q); h.p = real(p)
-    mantraFrom[h.i] = []
-    const step = side ? .052 : .06
+  const base = rgb(book.c)
+  book.from = turn
+  book.h.forEach(h => {
+    // the wheel: hymns stand in order, clockwise from the top, each as wide as its share of the words
+    const r = random(h.i * 7919 + 17), g = () => r() + r() + r() - 1.5, size = h.sizes.reduce((a, b) => a + b)
+    const wide = size / total * (2 * Math.PI - OPEN - (books.length - 1) * GAP), a = turn + wide / 2; turn += wide
+    const out = [Math.sin(a), Math.cos(a)], along = [out[1], -out[0]], room = Math.max(.07, wide * .8)
+    const place = (rad, off, z) => [out[0] * rad + along[0] * off, out[1] * rad + along[1] * off, z]
+    const col = base.map(c => Math.min(1, c * (.85 + r() * .3)))
+    const put = (a, b, w, t, mi) => seg.push(...a, ...b, w, t, h.i, mi, ...col, 0)
+    const p = place(RING + g() * .11, 0, g() * .34), goal = place(1.5 + r() * .3, g() * room, p[2] * 1.1), nodes = []
+    h.a = a; h.p = p; mantraFrom[h.i] = []
+    star.push(...p, .005 + Math.cbrt(size) * .0011, h.i, -1, ...col.map(c => c * .8 + .2), 1)
+    let q = p
+    for (let i = 0; i < 8; i++) { const n = q.map((x, j) => x + (goal[j] - x) / (8 - i) + g() * .012); put(q, n, .0032, i / 8 * .3, -1); q = n; nodes.push([q, .3 * (i + 1) / 8]) }
     h.sizes.forEach((n, mi) => {
       mantraFrom[h.i].push(words)
-      let [o, , t] = nodes[Math.floor(nodes.length * (nodes.length < 16 ? .3 + .7 * r() : r()))], at = o
-      const reach = side ? .85 : r() < .16 ? 1.5 : .95 // some branches run on into the neighbours
-      let v = [g(), g() * (side ? 1.4 : 1), g()], L = Math.hypot(...v) || 1; v = v.map(x => x / L)
+      let [at, t] = nodes[Math.floor(nodes.length * (nodes.length < 12 ? .3 + .7 * r() : r()))], L
+      let v = [out[0] * .9 + g(), out[1] * .9 + g(), g()]; L = Math.hypot(...v) || 1; v = v.map(x => x / L)
+      const free = room * (r() < .2 ? 3 : 1.2), end = 1.95 + r() * .42
       for (let w = 0; w < n; w++) {
         for (let half = 0; half < 2; half++) {
-          const far = Math.hypot(...at), pull = far > reach ? (far - reach) * 4 : 0
-          v = v.map((x, j) => x + g() * .42 - at[j] * pull); L = Math.hypot(...v); v = v.map(x => x / L)
-          const to = at.map((x, j) => x + v[j] * step * .5)
-          t += .7 / (2 * n + 6); put(at, to, thick * (.5 - .36 * w / n), Math.min(t, 1), mi); at = to
+          const rad = at[0] * out[0] + at[1] * out[1], off = at[0] * along[0] + at[1] * along[1]
+          const pr = rad > end ? (end - rad) * 9 : rad < 1.42 ? (1.42 - rad) * 9 : 0, po = Math.abs(off) > free ? -(off - Math.sign(off) * free) * 9 : 0
+          const pz = Math.abs(at[2]) > .34 ? -(at[2] - Math.sign(at[2]) * .34) * 9 : 0
+          v = [v[0] + g() * .4 + out[0] * pr + along[0] * po, v[1] + g() * .4 + out[1] * pr + along[1] * po, v[2] + g() * .4 + pz]; L = Math.hypot(...v); v = v.map(x => x / L)
+          const to = at.map((x, j) => x + v[j] * .026)
+          t += .7 / (2 * n + 6); put(at, to, .0022, Math.min(t, 1), mi); at = to
         }
-        wordAt.push(...real(at)); words++
-        if (w % 5 === 2) nodes.push([at, v, t])
+        wordAt.push(...at); words++
+        star.push(...at, w ? .0036 : .0058, h.i, mi, ...col, 0)
+        if (w % 5 === 2) nodes.push([at, t])
       }
     })
   })
+  book.to = turn; turn += GAP
 }
-const curve = (a, b, n, r) => { // a fibre between two hymns, drawn through the middle so that fibres bundle
-  const c = [(a[0] + b[0]) * .3, (a[1] + b[1]) * .3 + .12 + (r() - .5) * .16, (a[2] + b[2]) * .3 - .25 + (r() - .5) * .2], out = []
-  for (let i = 0; i <= n; i++) { const t = i / n, s = 1 - t; out.push(a.map((x, j) => s * s * x + 2 * s * t * c[j] + t * t * b[j])) }
-  return out
-}
-const fibre = []
-{ const r = random(5)
+// The names. Each stands on the side of the hymns that use it more than the rest do; names used evenly stand near the middle.
+const GOLD = [1, .8, .42], names = map.names.map(([latin, deva, starts, list]) => ({ latin, deva, starts, list }))
+{ const r = random(11), mean = list => [Math.sin, Math.cos].map(f => list.reduce((s, h) => s + f(h.a), 0) / list.length), all = mean(hymns)
+  for (const n of names) n.lean = mean(n.list.map(i => hymns[i])).map((x, j) => x - all[j])
+  ;[...names].sort((a, b) => Math.hypot(...a.lean) - Math.hypot(...b.lean)).forEach((n, k) => { const L = Math.hypot(...n.lean), d = .98 * Math.sqrt((k + .4) / names.length); n.p = [n.lean[0] / L * d, n.lean[1] / L * d, (r() - .5) * .5] })
+  for (let t = 0; t < 400; t++) for (const a of names) {
+    for (const b of names) if (a !== b) { const dx = a.p[0] - b.p[0], dy = (a.p[1] - b.p[1]) * 1.6, d = Math.hypot(dx, dy) || 1; if (d < .42) { a.p[0] += dx / d * (.42 - d) * .1; a.p[1] += dy / d * (.42 - d) * .07 } }
+    const d = Math.hypot(a.p[0], a.p[1]); if (d > 1.02) { a.p[0] *= 1.02 / d; a.p[1] *= 1.02 / d }
+  }
+  names.forEach((n, k) => { star.push(...n.p, .02 + Math.sqrt(n.list.length) * .0019, k, -1, ...GOLD, 2); for (const i of n.list) seg.push(...n.p, ...hymns[i].p, .0022, 0, i, k, ...GOLD.map((c, j) => (c + rgb(COLOUR[hymns[i].m - 1])[j]) / 2), 2) }) }
+{ const r = random(5) // hymns that share a passage: an arc a little way into the wheel
   for (const [a, b, n] of map.links) {
-    const pts = curve(hymns[a].hub, hymns[b].hub, 18, r), w = .002 + Math.min(n, 12) * .0005
-    for (let i = 0; i < 18; i++) fibre.push(...pts[i], ...pts[i + 1], w, i / 18, a, b, ...rgb(COLOUR[hymns[a].m - 1]).map((c, j) => .45 * c + .5 * [.96, .9, .78][j]), 1)
+    const [A, B] = [hymns[a].p, hymns[b].p], near = Math.hypot(A[0] - B[0], A[1] - B[1]), k = .5 * Math.max(.1, 1 - near * .4), c = [(A[0] + B[0]) * k + (r() - .5) * .2, (A[1] + B[1]) * k + (r() - .5) * .2, (r() - .5) * .6]
+    let q = A
+    for (let i = 1; i <= 14; i++) { const t = i / 14, s = 1 - t, to = A.map((x, j) => s * s * x + 2 * s * t * c[j] + t * t * B[j]); seg.push(...q, ...to, .0016 + Math.min(n, 12) * .0003, t, a, b, ...rgb(COLOUR[hymns[a].m - 1]), 1); q = to }
   } }
 
-/* ---------- drawing ---------- */
-const canvas = $('brain'), gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+/* ---------- drawing: light on black, added up ---------- */
+const canvas = $('brain'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform mat4 V; uniform vec2 view; uniform vec2 shift; uniform float zoom, grow, time, pass; uniform vec2 pick; uniform sampler2D lit;
+uniform mat4 V; uniform vec2 view, shift; uniform float zoom, grow, time, name, focal; uniform vec2 pick; uniform sampler2D lit;
 float light(float i){ return texelFetch(lit, ivec2(int(i), 0), 0).r; }
-vec4 cam(vec3 p){ vec4 c = V * vec4(p, 1.); return c; }
 `
 const LINE = HEAD + `
 layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec4 q; layout(location=3) in vec4 col;
 out vec3 c; out float side;
 void main(){
-  vec4 A = cam(a), B = cam(b); vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  vec4 A = V * vec4(a, 1), B = V * vec4(b, 1); vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  gl_Position = vec4(2, 2, 2, 1); c = vec3(0); side = 0.; if (A.w < .03 || B.w < .03) return;
   vec2 d = (B.xy / B.w - A.xy / A.w) * view; d = length(d) > 1e-5 ? normalize(d) : vec2(1, 0);
-  vec4 P = corner.x < .5 ? A : B; float px = q.x * zoom / P.w, wide = max(px, 1.1);
-  side = corner.y * 2. - 1.;
-  P.xy += (vec2(-d.y, d.x) * side * wide * .5 + d * (corner.x * 2. - 1.) * wide * .25) / view * 2. * P.w;
-  P.xy += shift * P.w;
-  float on, fog = clamp(1.25 - (P.w - V[3][3] + 1.6) * .26, .22, 1.);
-  if (col.w > .5) { // a fibre between two hymns
-    float s = pick.x; bool mine = s >= 0. && (q.z == s || q.w == s);
-    on = s >= 0. ? (mine ? .95 : 0.) : .5 * min(light(q.z), light(q.w));
-    if ((pass > .5) != mine) on = 0.;
-    if (grow < 1.) on *= smoothstep(.75, 1., grow);
+  vec4 P = corner.x < .5 ? A : B; float px = q.x * zoom / P.w, wide = clamp(px, 1.5, 3.4), on, s = pick.x; side = corner.y * 2. - 1.;
+  if (col.w > 1.5) { // a name and a hymn that uses it: brightest at the name
+    float mine = s >= 0. ? (q.z == s ? 1.6 : 0.) : name >= 0. ? (q.w == name ? 1.1 : 0.) : .17 * light(q.z);
+    on = mine * mix(1., .28, corner.x) * smoothstep(.55, 1., grow);
+  } else if (col.w > .5) { // two hymns that share a passage
+    on = (s >= 0. ? (q.z == s || q.w == s ? .8 : 0.) : name >= 0. ? 0. : .022 * min(light(q.z), light(q.w))) * smoothstep(.7, 1., grow);
   } else {
-    float phase = fract(q.z * .61803), fire = fract(time * .07 + phase) * 7.;
-    on = light(q.z) * (1. + 2.2 * exp(-pow((q.y - fire) * 9., 2.)));
-    if (pass > .5) { if (q.z != pick.x) on = 0.; else on = pick.y < 0. ? 1. : q.w == pick.y ? 1.25 : q.w < 0. ? .6 : .2; }
+    float fire = fract(time * .06 + fract(q.z * .61803)) * 7.;
+    on = .22 * light(q.z) * (1. + 2.5 * exp(-pow((q.y - fire) * 8., 2.)));
+    if (q.z == s) on = pick.y < 0. ? .5 : q.w == pick.y ? 1.3 : .16;
     if (q.y > grow * 1.05) on = 0.;
   }
-  c = col.rgb * on * fog * min(1., .35 + .65 * px / wide);
-  if (pass < .5 && col.w < .5) P.z = mix(P.w * .9995, P.z, clamp(light(q.z) * 1.6, 0., 1.)); // dim neurons never hide lit ones
-  gl_Position = on <= 0.004 ? vec4(2, 2, 2, 1) : P;
+  c = col.rgb * on * clamp(1.35 - abs(P.w - focal) * .3, .3, 1.) * clamp(px / wide * 1.2, col.w > .5 ? .5 : .1, 1.);
+  P.xy += (vec2(-d.y, d.x) * side * wide * .5) / view * 2. * P.w; P.xy += shift * P.w;
+  if (on > .002) gl_Position = P;
 }`
 const LINE_F = `#version 300 es
-precision highp float; in vec3 c; in float side; out vec4 o;
-void main(){ float r = sqrt(max(0., 1. - side * side)); o = vec4(c * (.38 + .72 * r) + pow(r, 12.) * .10 * c, 1); }`
+precision highp float; in vec3 c; in float side; out vec4 o; void main(){ o = vec4(c * (1. - side * side), 1); }`
 const DOT = HEAD + `
-layout(location=0) in vec4 a; layout(location=1) in float id; layout(location=2) in vec3 col; out vec3 c; out float glow;
-void main(){ vec4 P = cam(a.xyz); gl_PointSize = clamp(a.w * zoom / P.w * 2., 2., 90.); P.xy += shift * P.w; float on = 1.;
-  if (id >= 0.) { on = light(id) * smoothstep(0., .12, grow); if (pass > .5) on = id == pick.x ? 1.1 : 0.; }
-  glow = id < -1.5 ? 1. : 0.; on *= id < 0. ? 1. : clamp(1.25 - (P.w - V[3][3] + 1.6) * .26, .22, 1.);
-  if (pass < .5 && id >= 0.) P.z = mix(P.w * .9995, P.z, clamp(light(id) * 1.6, 0., 1.));
-  c = col * on; gl_Position = on <= .004 ? vec4(2, 2, 2, 1) : P; }`
+layout(location=0) in vec4 a; layout(location=1) in vec2 who; layout(location=2) in vec4 col; out vec3 c; out float soft;
+void main(){
+  vec4 P = V * vec4(a.xyz, 1); gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 1.; c = vec3(0); soft = 0.; if (P.w < .03) return;
+  float s = pick.x, on, px = a.w * zoom / P.w * 2., blur = max(0., abs(P.w - focal) - .55) / P.w * zoom * .012; // out of focus: wider and fainter
+  if (col.w > 2.5) on = 1.;
+  else if (col.w > 1.5) on = (s >= 0. ? .16 : name >= 0. ? (who.x == name ? 1.5 : .14) : 1.) * smoothstep(.5, .9, grow);
+  else if (col.w > .5) on = (who.x == s ? 1.4 : light(who.x) * .62) * smoothstep(0., .15, grow);
+  else on = (who.x == s ? (who.y == pick.y ? 1.5 : pick.y < 0. ? .8 : .22) : light(who.x) * .34) * smoothstep(.1, .8, grow);
+  float full = max(px, 2.2) * (col.w > 1.5 ? 4.2 : col.w > .5 ? 3.4 : 2.) + blur; soft = col.w;
+  on *= pow(clamp(px / 2.2, .03, 1.), col.w > .5 ? .6 : 1.55) * pow(full / (full + blur * 1.5), 2.);
+  gl_PointSize = min(full, 160.); c = col.rgb * on; P.xy += shift * P.w; if (on > .004) gl_Position = P;
+}`
 const DOT_F = `#version 300 es
-precision highp float; in vec3 c; in float glow; out vec4 o;
-void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r = dot(p, p); if (r > 1.) discard;
-  if (glow > .5) { float k = pow(1. - r, 2.); o = vec4(mix(c, vec3(1), smoothstep(.55, .95, 1. - r)) * k, k); return; }
-  float l = max(0., dot(vec3(p.x, -p.y, sqrt(1. - r)), normalize(vec3(-.4, .6, .8)))); o = vec4(c * (.3 + .9 * l), 1); }`
+precision highp float; in vec3 c; in float soft; out vec4 o;
+void main(){ float r = length(gl_PointCoord * 2. - 1.); if (r > 1.) discard;
+  float halo = pow(1. - r, 3.) * (soft > .5 ? .55 : 1.), core = soft > .5 ? smoothstep(.27, .1, r) : smoothstep(.6, .2, r) * .6;
+  o = vec4(c * halo + mix(c, vec3(dot(c, vec3(.4))) , .35) * core * 1.1, 1); }`
 let draw = () => {}
 const state = new Float32Array(hymns.length).fill(1), wish = new Float32Array(hymns.length).fill(1)
-const eye = { yaw: 0, pitch: .06, far: 6, at: [0, 0, 0] }, aim = { yaw: 0, pitch: .06, far: 6, at: [0, 0, 0] }
-let V = null, shift = 0, lift = 0, wide = 1, high = 1, pulse = [], picked = -1, branch = -1
+const eye = { yaw: 0, pitch: -.38, far: 6, at: [0, 0, 0] }, aim = { yaw: 0, pitch: -.38, far: 6, at: [0, 0, 0] }
+let V = null, shift = 0, lift = 0, wide = 1, high = 1, pulse = [], picked = -1, branch = -1, focus = -1
 function camera() { // perspective * orbit, column order
   const [x, y] = [eye.yaw, eye.pitch], cy = Math.cos(x), sy = Math.sin(x), cp = Math.cos(y), sp = Math.sin(y), f = 2.4, as = wide / high
   const R = [cy, 0, sy, sp * sy, cp, -sp * cy, -cp * sy, sp, cp * cy] // rows: right, up, toward the eye
@@ -153,7 +153,7 @@ if (gl) {
     const p = gl.createProgram()
     for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh) }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p))
-    p.u = Object.fromEntries(['V', 'view', 'shift', 'zoom', 'grow', 'time', 'pass', 'pick'].map(n => [n, gl.getUniformLocation(p, n)])); return p
+    p.u = Object.fromEntries(['V', 'view', 'shift', 'zoom', 'grow', 'time', 'name', 'focal', 'pick'].map(n => [n, gl.getUniformLocation(p, n)])); return p
   }
   const line = program(LINE, LINE_F), dot = program(DOT, DOT_F)
   const buffer = (data, stride, parts, step) => {
@@ -161,40 +161,36 @@ if (gl) {
     let at = 0; parts.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, at * 4); gl.vertexAttribDivisor(i, step); at += n })
     return { vao, b, n: data.length / stride }
   }
-  const segs = buffer(new Float32Array(seg), F, [3, 3, 4, 4], 1), fibres = buffer(new Float32Array(fibre), F, [3, 3, 4, 4], 1)
-  const bodies = buffer(new Float32Array(soma), 8, [4, 1, 3], 0), sparks = buffer(new Float32Array(8), 8, [4, 1, 3], 0)
+  const lines = buffer(new Float32Array(seg), F, [3, 3, 4, 4], 1), stars = buffer(new Float32Array(star), D, [4, 2, 4], 0), sparks = buffer(new Float32Array(D), D, [4, 2, 4], 0)
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.ONE, gl.ONE)
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE)
   draw = now => {
     const dpr = Math.min(devicePixelRatio, 2), W = Math.round(wide * dpr), H = Math.round(high * dpr)
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H }
-    gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.viewport(0, 0, W, H); gl.clearColor(.03, .027, .02, 1); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, state.length, 1, 0, gl.RED, gl.FLOAT, state)
     const x = Math.min(1, (now - born) / 4200), grow = calm ? 1 : 1 - Math.pow(1 - x, 2.4)
-    const use = (p, pass) => { gl.useProgram(p); const u = p.u; gl.uniformMatrix4fv(u.V, false, V); gl.uniform2f(u.view, W, H); gl.uniform2f(u.shift, shift, lift); gl.uniform1f(u.zoom, H * 1.2); gl.uniform1f(u.grow, grow); gl.uniform1f(u.time, calm ? 0 : now / 1000); gl.uniform1f(u.pass, pass); gl.uniform2f(u.pick, picked, branch) }
-    const lines = s => { gl.bindVertexArray(s.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.n) }
-    for (const pass of picked < 0 ? [0] : [0, 1]) {
-      if (pass) gl.clear(gl.DEPTH_BUFFER_BIT)
-      use(line, pass); lines(segs); lines(fibres)
-      use(dot, pass); gl.bindVertexArray(bodies.vao); gl.drawArrays(gl.POINTS, 0, bodies.n)
-    }
-    if (pulse.length) {
-      gl.bindVertexArray(sparks.vao); gl.bindBuffer(gl.ARRAY_BUFFER, sparks.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pulse), gl.DYNAMIC_DRAW)
-      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.drawArrays(gl.POINTS, 0, pulse.length / 8); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST)
-    }
+    const use = p => { gl.useProgram(p); const u = p.u; gl.uniformMatrix4fv(u.V, false, V); gl.uniform2f(u.view, W, H); gl.uniform2f(u.shift, shift, lift); gl.uniform1f(u.zoom, H * 1.2); gl.uniform1f(u.grow, grow); gl.uniform1f(u.time, calm ? 0 : now / 1000); gl.uniform1f(u.name, focus); gl.uniform1f(u.focal, eye.far); gl.uniform2f(u.pick, picked, branch) }
+    use(line); gl.bindVertexArray(lines.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lines.n)
+    use(dot); gl.bindVertexArray(stars.vao); gl.drawArrays(gl.POINTS, 0, stars.n)
+    if (pulse.length) { gl.bindVertexArray(sparks.vao); gl.bindBuffer(gl.ARRAY_BUFFER, sparks.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pulse), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, pulse.length / D) }
   }
 } else $('said').textContent = 'This browser cannot draw the map (no WebGL 2). You can still open any mantra here.'
 
 /* ---------- what is shown ---------- */
 let book = 0, found = null, open = null, data = null, mantra = 0, patha = 'samhita', labels = [], run = null, touched = calm
-const far = () => 5.5 * Math.max(1, 1.38 / (wide / high)) // the whole brain fits the width
+const far = () => Math.max(7.5, 6.5 / (wide / high))
 function look() {
   hymns.forEach(h => wish[h.i] = open ? .1 : found ? (found.has(h.i) ? 1.25 : .07) : book && h.m !== book ? .08 : 1)
   picked = open ? open.i : -1; branch = open && data ? mantra : -1
 }
 function go(at, distance) { aim.at = at; aim.far = distance }
-function home() { if (book) go(PLACE[book - 1].slice(0, 3), Math.max(...PLACE[book - 1].slice(3)) * 4.4 * Math.max(1, .9 / (wide / high))); else go([0, 0, 0], far()) }
-function mark(n) { book = n; for (const b of $('strip').children) b.setAttribute('aria-pressed', +b.dataset.m === n) }
+function home() {
+  if (!book) return go([0, 0, 0], far())
+  const b = books[book - 1], a = (b.from + b.to) / 2, half = Math.min(1.6, (b.to - b.from) / 2)
+  go([Math.sin(a) * 1.55, Math.cos(a) * 1.55, 0], Math.max(3, 5.6 * Math.sin(half)) * Math.max(1, .95 / (wide / high)))
+}
+function mark(n) { book = n; document.body.classList.toggle('near', !!n); for (const b of $('strip').children) b.setAttribute('aria-pressed', +b.dataset.m === n) }
 function choose(n) {
   mark(book === n && !open ? 0 : n); found = null
   if (book) { const b = books[book - 1]; $('said').textContent = `Maṇḍala ${book}: ${count(b.h.length, 'hymn')}, ${count(b.mantras, 'mantra')}, ${count(b.words, 'word')}.` } else $('said').textContent = ''
@@ -206,7 +202,13 @@ books.forEach((b, i) => {
   t.style.setProperty('--m', b.c); t.style.flexGrow = b.words / 1000; $('strip').append(t)
 })
 function stop() { clearInterval(run?.id); run = null; pulse = []; document.querySelectorAll('.on').forEach(e => e.classList.remove('on')); const b = $('play'); if (b) b.textContent = `Trace the ${PATHA[patha]}`; if ($('beat')) $('beat').textContent = '' }
-function close() { stop(); open = data = null; labels = []; $('words').replaceChildren(); $('panel').hidden = true; document.body.classList.remove('reading'); history.replaceState(null, '', location.pathname) }
+function name(k) {
+  close(); mark(0); focus = k; const n = names[k]; found = new Set(n.list); look(); home()
+  $('said').textContent = `${n.latin}: words beginning ${n.starts.join(', ')} are in ${count(n.list.length, 'hymn')}. Click a point of light to read one.`
+}
+const tags = names.map((n, k) => { const e = el('button', { onclick: () => name(k) }, n.latin); e.style.fontSize = `${.92 + Math.sqrt(n.list.length) * .016}rem`; $('names').append(e); return e })
+const marks = books.map((b, i) => { const e = el('span', { textContent: deva(i + 1) }); e.style.color = b.c; $('names').append(e); return e })
+function close() { focus = -1; stop(); open = data = null; labels = []; $('words').replaceChildren(); $('panel').hidden = true; document.body.classList.remove('reading'); history.replaceState(null, '', location.pathname) }
 $('close').onclick = () => { close(); look(); home(); canvas.focus() }
 
 async function show(id, m = 0) {
@@ -215,7 +217,7 @@ async function show(id, m = 0) {
   document.documentElement.style.setProperty('--c', COLOUR[h.m - 1])
   $('panel').hidden = false; document.body.classList.add('reading'); $('panel').scrollTop = 0
   $('read').replaceChildren(el('h2', { textContent: `Hymn ${id}` }), el('p', { className: 'meta', textContent: 'Loading the text…' }))
-  look(); go(h.hub, 1.9)
+  look(); go(h.p.map(x => x * 1.3), 2)
   try { const d = await get(`data/${id.replace('.', '/')}.json`); if (open !== h) return; data = d; page() } catch {
     if (open !== h) return
     $('read').replaceChildren(el('h2', { textContent: `Hymn ${id}` }), el('p', { textContent: 'The text of this hymn did not load. Check your connection, then try again.' }), el('p', {}, el('button', { textContent: 'Try again', onclick: () => show(id, m) })))
@@ -224,26 +226,26 @@ async function show(id, m = 0) {
 const at = n => { const i = (mantraFrom[open.i][mantra] + n - 1) * 3; return wordAt.slice(i, i + 3) }
 const PARTS = / ([।॥]) /
 function page() {
+  const held = $('read').contains(document.activeElement) && document.activeElement.id
   stop()
   const [id, says] = data.mantras[mantra], size = open.sizes[mantra]
   if (!says[patha]) patha = 'samhita'
   history.replaceState(null, '', `#${id}/${patha}`)
-  const pick = el('select', { onchange: e => { mantra = +e.target.value; page() } }); pick.setAttribute('aria-label', 'Mantra')
+  const pick = el('select', { id: 'pick', onchange: e => { mantra = +e.target.value; page() } }); pick.setAttribute('aria-label', 'Mantra')
   data.mantras.forEach(([m], i) => pick.append(el('option', { value: i, textContent: `Mantra ${m}`, selected: i === mantra })))
-  const move = (d, text) => el('button', { textContent: text, disabled: !data.mantras[mantra + d], onclick: () => { mantra += d; page() } })
+  const move = (d, text) => el('button', { id: text.toLowerCase(), textContent: text, disabled: !data.mantras[mantra + d], onclick: () => { mantra += d; page() } })
   const kinds = el('fieldset', {}, el('legend', { textContent: 'Pāṭha' }))
   for (const p in PATHA) kinds.append(el('label', { title: says[p] ? '' : 'No Ṛgveda source gives this pāṭha for a mantra of this shape' }, el('input', { type: 'radio', name: 'patha', value: p, checked: p === patha, disabled: !says[p], onchange: () => { patha = p; page(); document.querySelector('fieldset input:checked').focus() } }), el('span', { textContent: PATHA[p] })))
   const steps = [], body = el('div', { className: 'text', lang: 'sa' })
-  for (const [text, order] of says[patha]) {
+  for (const [text, order, trust, , notes] of says[patha]) {
     const p = el('p'), bits = text.split(PARTS), nums = order ? order.split(' ') : []
     bits.forEach((bit, i) => {
       if (i % 2) { p.append(` ${bit} `); if (bit === '॥') p.append(el('br')); return }
       const b = el('b', { textContent: bit }); p.append(b)
       for (const n of (nums[i / 2] || '').split(/[-=]/)) if (+n) steps.push([+n, b])
     })
-    body.append(p)
+    body.append(p, el('p', { className: 'trust meta', lang: 'en', textContent: [TRUST[trust], trust === 'generated' ? '' : 'Not checked by a reciter.', notes.includes('source-corrected') ? 'The source text has an approved correction in this mantra.' : ''].filter(Boolean).join(' ') }))
   }
-  const levels = [...new Set(says[patha].map(r => r[2]))]
   const near = el('ul', { className: 'plain' }), rules = el('details', {}, el('summary', { textContent: 'Rules behind this text' }))
   for (const [i, , mine, theirs] of data.near.slice(0, 12)) near.append(el('li', {}, el('button', { className: 'link', textContent: theirs, onclick: () => show(hymns[i].id, +theirs.split('.')[2] - 1) }), ` with ${mine} here`))
   rules.addEventListener('toggle', async () => {
@@ -259,9 +261,9 @@ function page() {
   $('read').replaceChildren(
     el('h2', { textContent: `Hymn ${open.id}` }), el('p', { className: 'meta', textContent: `Maṇḍala ${open.m}, ${count(open.sizes.length, 'mantra')}, ${count(open.sizes.reduce((a, b) => a + b), 'word')}` }),
     el('div', { className: 'step' }, move(-1, 'Previous'), pick, move(1, 'Next')), kinds, body,
-    ...levels.map(t => el('p', { className: 'trust meta', textContent: TRUST[t] + (t === 'generated' || t === 'printed' ? '' : ' Not checked by a reciter.') })),
     el('div', { className: 'trace' }, el('button', { id: 'play', textContent: `Trace the ${PATHA[patha]}`, disabled: !steps.length || !gl, onclick: () => run ? stop() : trace(steps) }), el('output', { id: 'beat' })),
     rules, ...(data.near.length ? [el('h3', { textContent: 'Shares words with' }), near, ...(data.near.length > 12 ? [el('p', { className: 'meta', textContent: `and ${data.near.length - 12} more hymns` })] : [])] : []))
+  if (held) ($(held)?.disabled ? $('pick') : $(held))?.focus()
   // the words themselves, beside their points on the branch
   const pada = says.pada.flatMap(r => r[0].split(' । '))
   labels = pada.length === size ? pada.map((w, i) => ({ e: el('span', { textContent: w, lang: 'sa' }), p: at(i + 1) })) : []
@@ -284,7 +286,7 @@ function trace(steps) {
 function spark(now) {
   pulse = []; if (!run || !open) return
   const c = rgb(COLOUR[open.m - 1]), here = at(run.steps[run.i][0]), prev = at(run.steps[Math.max(0, run.i - 1)][0]), x = calm ? 1 : Math.min(1, (now - run.t) / 260), k = 1 - Math.pow(1 - x, 3)
-  for (let j = 0; j < 7; j++) { const t = Math.max(0, k - j * .07); pulse.push(...here.map((v, i) => prev[i] + (v - prev[i]) * t), .017 * (1 - j * .11), -2, ...c.map(v => v * (1 - j * .13))) }
+  for (let j = 0; j < 7; j++) { const t = Math.max(0, k - j * .07); pulse.push(...here.map((v, i) => prev[i] + (v - prev[i]) * t), .012 * (1 - j * .1), -1, -1, ...c.map(v => v * (1 - j * .13)), 3) }
 }
 
 /* ---------- finding ---------- */
@@ -308,7 +310,7 @@ $('find').onsubmit = async e => {
     const all = await (get.words ??= get('data/words.json')); const hit = new Set(); let forms = 0
     for (const f in all) if (f.startsWith(w)) { forms++; all[f].forEach(i => hit.add(i)) }
     if (!hit.size) return say(`No word of the padapāṭha begins with ${w}.`)
-    close(); mark(0); found = hit; look(); home(); say(`${count(hit.size, 'hymn')} lit: ${count(forms, 'form')} beginning with ${w}. Click a neuron to read it.`)
+    close(); mark(0); found = hit; look(); home(); say(`${count(hit.size, 'hymn')} lit: ${count(forms, 'form')} beginning with ${w}. Click a point of light to read one.`)
   } catch { get.words = null; say('The word list did not load. Check your connection, then try again.') }
 }
 $('about-open').onclick = () => $('about').showModal()
@@ -317,7 +319,7 @@ $('about-open').onclick = () => $('about').showModal()
 const down = new Map(); let moved = 0, pinch = 0, hover = null
 const under = (x, y, reach) => {
   let best = null, near = 1e9
-  for (let i = 0; i < seg.length; i += F * 2) {
+  for (let i = 0; i < seg.length && !seg[i + 13]; i += F * 2) {
     const h = seg[i + 8]; if (wish[h] < .5 && h !== picked && !open) continue
     const s = screen(seg[i], seg[i + 1], seg[i + 2]); if (!s) continue
     const d = Math.abs(s[0] - x) + Math.abs(s[1] - y); if (d < reach) { const c = s[2] + d * .04; if (c < near) { near = c; best = [h, seg[i + 9]] } }
@@ -354,13 +356,19 @@ let last = 0
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now
   const k = calm ? 1 : 1 - Math.exp(-dt * 5)
-  if (!touched && now - born > 1500) aim.yaw = Math.sin((now - born - 1500) / 9000) * .45
+  if (!touched && now - born > 1500) aim.yaw = Math.sin((now - born - 1500) / 9000) * .3
   for (const j of ['yaw', 'pitch', 'far']) eye[j] += (aim[j] - eye[j]) * k
   eye.at = eye.at.map((x, j) => x + (aim.at[j] - x) * k)
   for (let i = 0; i < state.length; i++) state[i] += (wish[i] - state[i]) * k
   shift += ((open && !phone.matches ? -Math.min(480, wide * .4) / wide : 0) - shift) * k
-  lift += ((phone.matches ? (open ? .58 : -.06) : open ? 0 : -.09) - lift) * k
+  lift += ((phone.matches ? (open ? .58 : -.12) : open ? 0 : .09) - lift) * k
   camera(); spark(now); draw(now)
+  const whole = !open && now - born > (calm ? 0 : 2600), boxes = [...document.querySelectorAll('header h1, header > p, #find')].map(e => e.getBoundingClientRect()).map(b => [b.x + b.width / 2 - 20, b.y + b.height / 2, b.width, b.height])
+  names.map((n, k) => [k, screen(...n.p)]).sort((a, b) => names[b[0]].list.length - names[a[0]].list.length).forEach(([k, s]) => {
+    const e = tags[k], w = names[k].latin.length * 8.5 + 14, hide = !s || !whole || (focus >= 0 && focus !== k) || (phone.matches && focus !== k && names[k].list.length < 170) || boxes.some(t => Math.abs(t[0] - s[0]) < (t[2] + w) / 2 && Math.abs(t[1] - s[1]) < 11 + (t[3] || 20) / 2)
+    e.style.visibility = hide ? 'hidden' : 'visible'; if (!hide) { boxes.push([s[0], s[1], w]); e.style.transform = `translate(${s[0] + 9}px, ${s[1]}px) translateY(-50%)`; e.style.opacity = Math.max(.55, Math.min(1, 1.25 - Math.abs(s[2] - eye.far) * .5)) }
+  })
+  marks.forEach((e, i) => { const a = (books[i].from + books[i].to) / 2, s = whole && !book && screen(Math.sin(a) * 2.52, Math.cos(a) * 2.52, 0); e.style.visibility = s ? 'visible' : 'hidden'; if (s) e.style.transform = `translate(${s[0]}px, ${s[1]}px) translate(-50%, -50%)` })
   const taken = []
   labels.forEach((l, i) => {
     let s = screen(...l.p); const on = l.e.classList.contains('on')
@@ -376,5 +384,10 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 measure(); home(); Object.assign(eye, { far: aim.far * (calm ? 1 : 1.25) }); requestAnimationFrame(frame)
-const link = decodeURIComponent(location.hash).match(/^#(\d+\.\d+)(?:\.(\d+))?(?:\/(\w+))?$/)
-if (link && indexOf.has(link[1])) { if (PATHA[link[3]]) patha = link[3]; const n = hymns[indexOf.get(link[1])].sizes.length; show(link[1], Math.min(n, Math.max(1, +link[2] || 1)) - 1) }
+function follow() { // an address such as #10.129.1/jata
+  const link = location.hash.match(/^#(\d+\.\d+)(?:\.(\d+))?(?:\/(\w+))?$/)
+  if (!link || !indexOf.has(link[1])) return
+  if (Object.hasOwn(PATHA, link[3] || '')) patha = link[3]
+  show(link[1], Math.min(hymns[indexOf.get(link[1])].sizes.length, Math.max(1, +link[2] || 1)) - 1)
+}
+addEventListener('hashchange', follow); follow()
