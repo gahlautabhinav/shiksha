@@ -15,6 +15,9 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 junit.xml
+
+# answer key of the reciter's sheet: local until a reciter has marked it
+docs/reciter_sheet_key.tsv
 .hypothesis/
 
 # prompt files for other AI tools: local only

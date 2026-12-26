@@ -147,6 +147,7 @@ The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/READM
 ## Credits
 
 - The saṃhitā and padapāṭha text comes from [वेद.com](https://www.xn--j2b3a4c.com). Suspected typing errors are kept in a separate list, `shiksha_vedanga/corrections.tsv`, and only after the project owner approves them; the svara corrections were approved as one group. The source text itself is never changed.
+- The printed recitation examples are from pp. 792-806 of the Ṛgveda-saṃhitā edited by Shripad Damodar Sātavaḷekar (Svādhyāya Maṇḍala, Aundh, 1940). They were typed from the page images and are in `tests/data/satavalekar_1940/`. This project claims no rights in that edition.
 - [VedaWeb](https://github.com/VedaWebProject/vedaweb-data)'s padapāṭha (CC BY-NC-SA 4.0) was used only to compare doubtful places. None of its files are in this repository.
 - Questions of tradition are decided by Abhinav Gahlaut, who owns the project.
 - AI assistance: much of the code, the rule lists and the documentation was written with AI models (mainly Claude, with some use of Gemini), under Abhinav's direction.

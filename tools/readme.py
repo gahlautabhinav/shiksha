@@ -17,7 +17,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "ai_test")]
 FOUR = ("join_letters", "join_svara", "half_letters", "half_svara")
 # The only places where a digit may be typed into the template: names, places in texts, versions. Results may not.
 ALLOWED = (
-    "Version 1 covers", "(4 and 8)", "11 pāṭhas", "11 ways", "RPr 2.78", "RV 5.2.7, 9.86.42 and 10.64.3", "Python 3.10", "PYTHONUTF8=1", "`4=4`",
+    "Version 1 covers",
+    "pp. 792-806 of", "Aundh, 1940)", "`tests/data/satavalekar_1940/`", "(4 and 8)", "11 pāṭhas", "11 ways", "RPr 2.78", "RV 5.2.7, 9.86.42 and 10.64.3", "Python 3.10", "PYTHONUTF8=1", "`4=4`",
     "`--mantra 1.1.1`", "Sonnet 5.6", "CC BY 4.0", "CC BY-NC-SA 4.0",
 )
 
