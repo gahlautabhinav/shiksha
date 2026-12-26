@@ -59,3 +59,6 @@ They explain the score and do not change it. `results.txt` and `results.tsv` are
 
 - **Claude Sonnet 5.6, 2026-12-23.** Without the rules, three items (daṇḍa, śikhā and ghana of the second half of 10.97.22) are wrong only in राजंस्तम्, where the model wrote राजन्तम्. That join is rule 7, marked low confidence in `docs/rules.md`.
 - With the rules, both puṣpa-mālā items are wrong only because the model wrote इति॑ for the इति that stands alone. The page prints it without svara. Rule 9 as given would lead to इति॑, so this is a gap in our rules text, not clearly a mistake of the model.
+- **Gemini Helium, 2026-12-26.** 64 questions were answered on 2026-12-23 and 18 on 2026-12-26, after the weekly limit was renewed, with the same version (1.6.3) and settings. All were answered at the first try, and no log shows tool use.
+- Without the rules, one item (śikhā of the second half of 10.97.22) is wrong only in राजंस्तम्. For both items of the first kind of ghana it gave the other printed kind, which counts as wrong.
+- With the rules, both puṣpa-mālā items are wrong only in इति॑, as with Sonnet. The other two failures, ghana and śikhā of the first half of 10.97.22, have सं once too often in the first step.

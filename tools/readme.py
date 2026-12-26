@@ -104,32 +104,36 @@ def ai():
             cells.append(f"{sum(x[column] == 'True' for x in r)} of {len(r)}")
         return " | ".join(cells)
 
-    done = [t for t in names if sum(r["tool"] == t for r in rows) == len(asked)]
-    for t in done:
+    items = {q["item"] for q in asked.values() if q["task"] == "produce"}
+    out = {"items": len(items), "one_mantra": sum(i.startswith("10.97.22") for i in items)}
+    for t in names:
+        if sum(r["tool"] == t for r in rows) != len(asked):
+            sys.exit(f"{t}: not every question is answered, so it cannot be reported")
         table += [f"| {names[t]} | Write the pāṭha, all letters and svara right | {count(t, 'produce', 'svara')} |",
                   f"| {names[t]} | Find and correct one planted mistake | {count(t, 'correct', 'right', False)} |",
                   f"| {names[t]} | Clear a text that has no mistake | {count(t, 'correct', 'right', True)} |"]
-    if "agy" not in done:
-        table.append("| Gemini Helium, high | all | *not finished* | *not finished* |")
-    # what Sonnet's wrong answers differ in
-    only = Counter()
-    for a in map(json.loads, read("ai_test/answers/claude.jsonl").splitlines()):
-        q = asked[a["id"]]
-        given = score.final(a["text"])
-        if q["task"] == "produce" and not score.produce(q["answer"], given)["svara"]:
+        only = Counter()  # what the wrong answers differ in
+        for a in map(json.loads, read(f"ai_test/answers/{t}.jsonl").splitlines()):
+            q = asked[a["id"]]
+            given = score.final(a["text"])
+            if q["task"] != "produce":
+                continue
+            if score.produce(q["answer"], given)["svara"]:
+                only[q["condition"], "right"] += 1
+                if q["condition"] == "plain" and q["patha"].split("-")[0] not in ("krama", "jata", "shikha", "ghana"):
+                    sys.exit(f"{a['id']} is right: the sentence in the README about which pāṭhas were right no longer holds")
+                continue
             steps = [t for u in q["answer"]["units"] for t in u]
             errors = compare([[Part((k + 1,), t, ()) for k, t in enumerate(steps)]], given).errors
             only[q["condition"], "wrong"] += 1
             only[q["condition"], "nt"] += all("rAjaMst" in phonemes(steps[e.part - 1]) and e.expected.startswith("स्त") and e.given.startswith("त") for e in errors)
             only[q["condition"], "iti"] += all(steps[e.part - 1] == "इति" and e.given == "ति॑" for e in errors)
-    items = {q["item"] for q in asked.values() if q["task"] == "produce"}
-    right = sum(r["svara"] == "True" for r in rows if (r["tool"], r["task"], r["condition"]) == ("claude", "produce", "plain"))
-    return {
-        "table": "\n".join(table), "plain": right, "nt": only["plain", "nt"], "iti": only["rules", "iti"],
-        "plain_wrong": only["plain", "wrong"], "rules_wrong": only["rules", "wrong"],
-        "items": len(items), "one_mantra": sum(i.startswith("10.97.22") for i in items),
-        "gemini": "" if "agy" in done else "**Place kept for Gemini Helium.** Its runs are not finished. It is not scored or reported before every question is answered.",
-    }
+        out[t] = {
+            "plain": only["plain", "right"], "nt": only["plain", "nt"], "iti": only["rules", "iti"],
+            "plain_wrong": only["plain", "wrong"], "rules_wrong": only["rules", "wrong"],
+            "other": sum(r["other_kind"] == "True" for r in rows if (r["tool"], r["condition"]) == (t, "plain")),
+        }
+    return out | {"table": "\n".join(table)}
 
 
 def example(template):

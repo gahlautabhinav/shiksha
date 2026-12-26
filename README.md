@@ -124,19 +124,22 @@ To run the tests: `pip install -e ".[test]"`, then `pytest`. Tests that need the
 
 ## Can AI models do this?
 
-**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort, and for Gemini Helium at high effort once it is finished. They are not about AI models in general. Three runs were planned; the project owner cut them to one, to save usage, before anything was scored. Sonnet had no tools or web access. Gemini's web search has no documented switch, so its logs are searched for tool use instead. The engine and this test were built with Claude, which belongs to the same family as Sonnet.
+**One run each, rough counts.** These results are for Claude Sonnet 5.6 at medium effort and Gemini Helium at high effort. They are not about AI models in general, and they do not show which of the two is better: with one run each, a difference of an item or two means nothing. Three runs were planned; the project owner cut them to one, to save usage, before anything was scored. Sonnet had no tools or web access. Gemini's web search has no documented switch, so its logs were searched for tool use, and none was found. The engine and this test were built with Claude, which belongs to the same family as Sonnet.
 
 | Model | Task | Question alone | With the word order and joining rules given |
 |---|---|---|---|
 | Claude Sonnet 5.6, medium | Write the pāṭha, all letters and svara right | 7 of 25 | 22 of 25 |
 | Claude Sonnet 5.6, medium | Find and correct one planted mistake | 12 of 12 | 12 of 12 |
 | Claude Sonnet 5.6, medium | Clear a text that has no mistake | 4 of 4 | 4 of 4 |
-| Gemini Helium, high | all | *not finished* | *not finished* |
+| Gemini Helium, high | Write the pāṭha, all letters and svara right | 7 of 25 | 21 of 25 |
+| Gemini Helium, high | Find and correct one planted mistake | 12 of 12 | 12 of 12 |
+| Gemini Helium, high | Clear a text that has no mistake | 4 of 4 | 4 of 4 |
 
-**Place kept for Gemini Helium.** Its runs are not finished. It is not scored or reported before every question is answered.
-
-- Sonnet's 7 right answers without the rules are all krama, jaṭā, śikhā or ghana. It got none of the mālā, rekhā, daṇḍa, dhvaja and ratha items completely right.
-- **Two points of dispute, found after scoring; the score is unchanged.** 3 of Sonnet's 18 failures without the rules differ from the page only in राजंस्तम्, which this project itself rests on one printed pair of words. 2 of its 3 failures with the rules differ only in writing इति॑ where the page has इति, and the rules we gave would support इति॑.
+- Without the rules, everything that either model got completely right is krama, jaṭā, śikhā or ghana (7 items for Sonnet, 7 for Gemini). Neither got any of the mālā, rekhā, daṇḍa, dhvaja and ratha items completely right.
+- **Points of dispute, found after scoring; the scores are unchanged.**
+  - राजंस्तम्: 3 of Sonnet's 18 failures without the rules, and 1 of Gemini's 18, differ from the page only here. This project itself rests the form on one printed pair of words.
+  - इति॑ where the page has इति: 2 of Sonnet's 3 failures with the rules, and 2 of Gemini's 4, differ only here. The rules we gave would support इति॑.
+  - Two kinds: in 2 of Gemini's failures without the rules, the answer is right for the other printed kind of the same pāṭha.
 - The set is small: 21 of the 25 items are one mantra. The printed answers are online and may be in the training data.
 
 The questions, raw answers, scoring and limits are in [`ai_test/`](ai_test/README.md).
