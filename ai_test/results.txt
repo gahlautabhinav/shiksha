@@ -1,3 +1,4 @@
+agy: 64 of 82 questions answered, so not scored yet
 claude
   produce, plain: one run each, of 25: letters and svara 7  <- main score; letters 7; order 11. Steps right 288 of 407. Another kind of the pāṭha given: 0
   correct, plain: of 12 texts with a mistake: line 12, word 12, correction 12. Not cleared as right: 0 of 4 clean texts
