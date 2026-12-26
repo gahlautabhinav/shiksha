@@ -82,24 +82,30 @@ from shiksha_vedanga.text import pada_words
 
 print(show(order("jata", [4])))  # word order of jaṭā for four words
 
-words = pada_words("अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥")[0]
-print(render(samhita(words).tokens))
-print(recite([words], "jata")[0][0].text)
+# Ṛgveda 1.1.1, the whole mantra
+halves = [pada_words(half)[0] for half in (
+    "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् । य॒ज्ञस्य॑ । दे॒वम् । ऋ॒त्विज॑म्",
+    "होता॑रम् । र॒त्न॒ऽधात॑मम्",
+)]
+for words in halves:
+    print(render(samhita(words).tokens))
+for steps in recite(halves, "jata"):
+    print(" ॥ ".join(step.text for step in steps))
 ```
 
 ```
 {{example}}
 ```
 
-`4=4` is the last word repeated with इति. The joined text has no spaces between words.
+`4=4` is the last word repeated with इति. `render` puts no spaces between words.
 
 ### Say or check a pāṭha
 
 From the project folder:
 
 ```
-python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥" > my_text.txt
-python -m shiksha_vedanga check jata my_text.txt --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् ॥"
+python -m shiksha_vedanga say jata --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् । य॒ज्ञस्य॑ । दे॒वम् । ऋ॒त्विज॑म् ॥ होता॑रम् । र॒त्न॒ऽधात॑मम् ॥" > my_text.txt
+python -m shiksha_vedanga check jata my_text.txt --pada "अ॒ग्निम् । ई॒ळे॒ । पु॒रःऽहि॑तम् । य॒ज्ञस्य॑ । दे॒वम् । ऋ॒त्विज॑म् ॥ होता॑रम् । र॒त्न॒ऽधात॑मम् ॥"
 python -m shiksha_vedanga rule RV-SK-REV-04
 python -m shiksha_vedanga page
 python -m shiksha_vedanga mcp

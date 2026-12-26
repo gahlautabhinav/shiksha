@@ -33,6 +33,12 @@ REFRAINS = {
 }
 
 
+FIRST = {  # ratha is missing: the halves of 1.1.1 are unequal
+    "saṃhitā": "samhita", "pada": "pada", "krama": "krama", "jaṭā": "jata", "mālā": "mala", "śikhā": "shikha",
+    "rekhā": "rekha", "dhvaja": "dhvaja", "daṇḍa": "danda", "ghana": "ghana",
+}
+
+
 def mandalas(corpus, site):
     s = defaultdict(Counter)
     for r in table(corpus / "samhita.tsv.gz"):
@@ -65,6 +71,18 @@ def mandalas(corpus, site):
         for name in NAMES:
             s[a][name] = len(named[a, name])
     return s
+
+
+def first(corpus, pathas):
+    """RV 1.1.1 whole, one table row for each path that the corpus has for it."""
+    out = []
+    for name, key in pathas.items():
+        text = [r["text"] + ("\u00a0॥" if i else "\u00a0।") for i, r in enumerate(x for x in table(corpus / f"{key}.tsv.gz") if x["mantra"] == "1.1.1")]
+        if len(text) == 1:
+            text = [text[0][:-1] + "॥"]
+        text = [re.sub(" (?=[।॥])", "\u00a0", t) for t in text]  # no line may begin with a bar
+        out.append(f"<tr><td>{name}<td lang=sa>" + "<br>".join(text))
+    return "\n".join(out)
 
 
 def reversed_share(corpus):
@@ -140,6 +158,7 @@ def fill(corpus, site):
         "questions": len((ROOT / "ai_test/questions.jsonl").read_text(encoding="utf-8").splitlines()),
         "rows": f"{round(sum(1 for p in PATHAS for _ in table(corpus / f'{p}.tsv.gz')), -3):,}",
         "jata1": next(table(corpus / "jata.tsv.gz"))["text"].split(" ॥ ")[0],
+        "first3": first(corpus, {k: v for k, v in FIRST.items() if v in ("samhita", "pada", "jata")}), "first": first(corpus, FIRST),
         "reversed": reversed_share(corpus), "mandala_rows": mandala_rows(s), "mandala_notes": mandala_notes(s),
         "ai_table": "<table><tr>" + "".join(f"<th>{c}" for c in lines[0]) + "".join("<tr>" + "".join(f"<td>{c}" for c in x) for x in lines[2:]) + "</table>",
     }

@@ -16,9 +16,11 @@ table { border-collapse: collapse; margin: 1mm auto 0; font-size: 9.2pt; font-va
 th, td { padding: .8mm 2.2mm; vertical-align: top } th { font-weight: 400; border-top: .9pt solid; border-bottom: .5pt solid }
 tr:last-child td { border-bottom: .9pt solid } .n td:not(:first-child), .n th:not(:first-child) { text-align: right }
 .main td { background: #e9e6dc; print-color-adjust: exact }
+.first { width: 100%; margin: 1mm 0 3mm; text-align: left } .first td { padding: 1mm 2.2mm } .first td:first-child { width: 14mm } .first td:last-child { font-size: 10.4pt; line-height: 1.7 } .first tr:first-child td { border-top: .9pt solid }
 .sum td { border-top: .5pt solid }
 figure { margin: 4mm 0 5mm; break-inside: avoid } figcaption { font-size: 9.2pt; margin: 1.5mm 4mm 0; line-height: 1.4 } .top figcaption { margin: 0 4mm 1.5mm }
 img { width: 100%; display: block } .one { width: 78%; margin: auto } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm }
+.ten { break-inside: avoid }
 .sa { font-size: 11pt; line-height: 1.75; text-align: left }
 ul { margin: 0 0 2.2mm; padding-left: 5mm } li { margin-bottom: .8mm }
 .refs { font-size: 8.8pt; line-height: 1.38; padding-left: 7mm; text-align: left; hyphens: none } .refs li { margin-bottom: 1mm; overflow-wrap: anywhere }
@@ -30,9 +32,9 @@ ul { margin: 0 0 2.2mm; padding-left: 5mm } li { margin-bottom: .8mm }
 
 <h2>1. Introduction</h2>
 <p>The Ṛgveda has been handed down by mouth. UNESCO lists Vedic chanting as intangible heritage, noting that practitioners learn complex recitation techniques from childhood to keep the sound of each word unaltered [[unesco]]. Among these techniques are the pāṭhas: three natural ones (saṃhitā, pada, krama) and eight derived ones, the vikṛtis (jaṭā, mālā, śikhā, rekhā, dhvaja, daṇḍa, ratha, ghana). Staal describes krama, jaṭā and ghana as practised by reciters [[staal]]; for living recitation see also Howard [[howard]]. Neelakandhan states that the vikṛtis guard the words, syllables and accents of the Śākala text [[neel]], and Kashyap and Bell have proposed a likeness to error-correcting codes [[kashyap]].</p>
-<p>In jaṭā, words 1 and 2 are said forward, backward and forward again: 1&nbsp;2&nbsp;2&nbsp;1&nbsp;1&nbsp;2. A few lines of code give this order. The difficulty lies in the joins. Here is the first step of the Ṛgveda, अ॒ग्निम् । ई॒ळे॒, in jaṭā:</p>
-<p class="sa" style="text-align:center">{{jata1}}</p>
-<p>The step holds four joins between neighbours: 1–2, 2–2, 2–1 and 1–1 (then 1–2 again). Only the first is in this verse. Across the Ṛgveda, {{reversed}} of the pairs of different neighbouring words also occur somewhere in the opposite order, but that does not settle the reversed join. RV 3.27.2 has ईळे॑ अ॒ग्निम् with its अ kept, while in jaṭā the अ is absorbed, by the Jaṭāpaṭalakārikā [[jpk]] and the printed pages [[sat]]. At every join the accents are worked out afresh. A person must do this by rule and by training. A program must do it by rule, and must be able to say which rule.</p>
+<p>In jaṭā, words 1 and 2 are said forward, backward and forward again: 1&nbsp;2&nbsp;2&nbsp;1&nbsp;1&nbsp;2. A few lines of code give this order. The difficulty lies in the joins. Here is the first mantra of the Ṛgveda, 1.1.1, whole: as continuous text, as separate words and in jaṭā. The appendix gives it in every path the engine makes for it.</p>
+<table class="first">{{first3}}</table>
+<p>Take the first step of the jaṭā, {{jata1}}. It holds four joins between neighbours: 1–2, 2–2, 2–1 and 1–1 (then 1–2 again). Only the first is in this verse. Across the Ṛgveda, {{reversed}} of the pairs of different neighbouring words also occur somewhere in the opposite order, but that does not settle the reversed join. RV 3.27.2 has ईळे॑ अ॒ग्निम् with its अ kept, while in jaṭā the अ is absorbed, by the Jaṭāpaṭalakārikā [[jpk]] and the printed pages [[sat]]. At every join the accents are worked out afresh. A person must do this by rule and by training. A program must do it by rule, and must be able to say which rule.</p>
 <p>This paper makes four contributions:</p>
 <ul><li>an engine for all eleven paths of the Ṛgveda, Śākala śākhā, in which each rule carries its source and a confidence level (Section 3);</li>
 <li>an evaluation planned in advance, with a hold-out opened once, and its failures reported (Sections 4 and 5);</li>
@@ -93,8 +95,11 @@ ul { margin: 0 0 2.2mm; padding-left: 5mm } li { margin-bottom: .8mm }
 <table class="n"><tr><th>Maṇḍala<th>Hymns<th>Mantras<th>Half-verses<th>Words<th>Words per<br>mantra<th>Joins<th>Halves<th>Links<br>within<th>Links<br>outside
 {{mandala_rows}}
 </table></figure>
+<div class="ten">
+<h3>The ten maṇḍalas, one by one</h3>
 <p>The short notes below are drawn from the corpus. Names are found by the beginning of the word form in the padapāṭha, so derived words and compounds are included. The traditional attributions are given only for orientation.</p>
 {{mandala_notes}}
+</div>
 
 <h2>7. A map for reading</h2>
 <figure><img class="one" src="fig1.jpg"><figcaption><b>Figure 1.</b> The whole Ṛgveda. The {{hymns}} hymns stand in order round the wheel, clockwise from 1.1 at the top; numerals mark the ten maṇḍalas. Each branch is a mantra and each small star a word. Inside are names and a few frequent words, with a thread to every hymn that has a word beginning so. A name leans toward the maṇḍalas that use it more than the others do. Order, counts and threads are data; bends, depth and colours are only drawing.</figcaption></figure>
@@ -123,6 +128,9 @@ ul { margin: 0 0 2.2mm; padding-left: 5mm } li { margin-bottom: .8mm }
 <p>Code, rules, tests, plan and AI answers: github.com/gahlautabhinav/shiksha (MIT). Corpus: release <i>corpus-1</i> there (CC BY 4.0). The credit for the source text goes to वेद.com.</p>
 <h2>Use of AI</h2>
 <p>Much of the code, the rule lists, the documentation and the draft of this paper were written with AI models, mainly Claude, under the author's direction. The author decided the questions of tradition that were raised and approved the eleven orders one by one; the joining rules were not approved one by one. Claude belongs to the same family as one of the two models tested in Section 8. Fresh AI sessions reviewed the work; this is a self-audit and not an independent one.</p>
+<h2>Appendix. The first mantra in full</h2>
+<p>RV 1.1.1 as it stands in the corpus. A line is a half-verse, or the whole mantra where the path runs over it. The saṃhitā equals that of the source and the pada is copied from it; the rest is generated by the cited rules, and no reciter has checked it. Ratha is not given, because the halves have six words and two (Section 9).</p>
+<table class="first">{{first}}</table>
 <h2>References</h2>
 {{refs}}
 </html>
