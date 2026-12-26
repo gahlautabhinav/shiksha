@@ -1,0 +1,24 @@
+name: site
+on:
+  push:
+    branches: [main]
+    paths: [site/**, tools/build_site.py, docs/rules.md, shiksha_vedanga/labels.py, .github/workflows/site.yml]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: gh release download corpus-1 --dir corpus --pattern "*.tsv.gz"
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: python tools/build_site.py corpus _site
+        env: { PYTHONUTF8: "1" }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

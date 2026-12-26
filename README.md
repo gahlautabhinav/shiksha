@@ -57,7 +57,7 @@ The number pattern of each is simple. The hard part is that a new word order nee
 | Joining words in their natural order, with sandhi and svara | Working; see the main result |
 | Joining words in reversed order, and इति repetitions | Working; checked only against a few printed pages |
 | Full text of the 11 pāṭhas | Working, with the gaps above; open questions are marked |
-| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). [Download it](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1). Of 21,035 krama rows, 21,033 are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where 19,627 of 21,035 rows match the source |
+| Corpus: the whole Ṛgveda in the 11 pāṭhas | Built by `tools/build_corpus.py`; counts in [docs/corpus.txt](docs/corpus.txt). [Download it](https://github.com/gahlautabhinav/shiksha/releases/tag/corpus-1), or read it in the [map of the Ṛgveda](https://gahlautabhinav.github.io/shiksha/), where each hymn is drawn as a neuron (`site/`, built by `tools/build_site.py`). Of 21,035 krama rows, 21,033 are `generated`: made by rules only, checked by nobody. The other pāṭhas are alike, except pada, which is copied from the source, and saṃhitā, where 19,627 of 21,035 rows match the source |
 | A checker that finds the wrong word in a pasted pāṭha and names the rule | Working: command line, a local page and an MCP server for AI tools. It compares with the engine's own text, so where the engine is wrong, the checker is wrong too |
 
 ## Try it
